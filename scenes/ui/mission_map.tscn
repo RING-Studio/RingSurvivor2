@@ -126,7 +126,7 @@ theme_override_constants/separation = 16
 
 [node name="Confirm" type="Button" parent="DetailPanel/MarginContainer/VBox/Buttons"]
 layout_mode = 2
-custom_minimum_size = Vector2(100, 35)
+custom_minimum_size = Vector2(200, 40)
 text = "确认出击"
 
 [node name="Cancel" type="Button" parent="DetailPanel/MarginContainer/VBox/Buttons"]

@@ -17,9 +17,7 @@ extends Node2D
 @export var qm_dialogue_resource: DialogueResource
 
 const MissionMapScene: PackedScene = preload("res://scenes/ui/mission_map.tscn")
-const ProgressionHUDScript: GDScript = preload("res://scenes/ui/progression_hud.gd")
 var _mission_map: MissionMap = null
-var _progression_hud: ProgressionHUD = null
 
 # NPC 对话序列定义（14.2）— 按顺序播放，每次对话推进索引
 # 格式: { "npc_id": [Array of dialogue title strings] }
@@ -31,8 +29,8 @@ const NPC_DIALOGUE_SEQUENCES: Dictionary = {
 
 func _ready() -> void:
 	Transitions.transition( Transitions.transition_type.Diamond , true)
-	_progression_hud = ProgressionHUDScript.new()
-	add_child(_progression_hud)
+	var hud := ProgressionHUD.new()
+	add_child(hud)
 	
 func depart():
 	if not can_depart():
@@ -54,22 +52,14 @@ func _open_mission_map() -> void:
 		_mission_map.canceled.connect(_on_mission_canceled)
 	_mission_map.open()
 	_set_player_control(false)
-	if _progression_hud:
-		_progression_hud.visible = false
 
 func _on_mission_confirmed(mission_id: String) -> void:
 	_set_player_control(true)
-	if _progression_hud:
-		_progression_hud.visible = true
-		_progression_hud.refresh()
 	if GameManager.select_mission(mission_id):
 		_start_depart()
 
 func _on_mission_canceled() -> void:
 	_set_player_control(true)
-	if _progression_hud:
-		_progression_hud.visible = true
-		_progression_hud.refresh()
 
 func _set_player_control(enabled: bool) -> void:
 	"""启用或禁用玩家移动与交互"""
@@ -130,16 +120,11 @@ func _start_npc_dialogue(npc_id: String, resource: DialogueResource) -> void:
 	if npc_char_right:
 		config["char_right"] = npc_char_right
 	_set_player_control(false)
-	if _progression_hud:
-		_progression_hud.visible = false
 	DialogueRunner.dialogue_ended.connect(_on_npc_dialogue_ended, CONNECT_ONE_SHOT)
 	DialogueRunner.start(resource, title, config)
 
 func _on_npc_dialogue_ended(_resource: DialogueResource) -> void:
 	_set_player_control(true)
-	if _progression_hud:
-		_progression_hud.visible = true
-		_progression_hud.refresh()
 
 func car_editor():
 	Transitions.set_next_scene(car_editor_scene)

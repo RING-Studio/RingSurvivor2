@@ -206,21 +206,33 @@ func _update_mission_info(index: int) -> void:
 		else:
 			text += "  %s %s\n" % [tag, obj_name]
 
+	# 出击条件
+	var cond_results: Array[Dictionary] = MissionData.evaluate_sortie_conditions(mission)
+	if cond_results.size() > 0:
+		text += "\n[u]出击条件[/u]\n"
+		for cr in cond_results:
+			var ccolor: String = "#88cc88" if cr["met"] else "#ff6666"
+			var mark: String = "✓" if cr["met"] else "✗"
+			text += "  [color=%s]%s %s[/color]\n" % [ccolor, mark, cr["display"]]
+
 	# 出击费用
 	var sortie_cost: Dictionary = GameManager.get_total_sortie_cost()
 	var cost_text: String = EquipmentCostData.format_cost(sortie_cost)
+	var can_afford: bool = EquipmentCostData.can_afford(sortie_cost, GameManager.money, GameManager.materials)
+	var cost_color: String = "#88cc88" if can_afford else "#ff6666"
 	text += "\n[u]出击费用[/u]\n"
-	text += "  %s\n" % cost_text
+	text += "  [color=%s]%s[/color]\n" % [cost_color, cost_text]
 	if not sortie_cost.is_empty():
-		text += "  金币余额：%d\n" % GameManager.money
 		for res_type in sortie_cost:
-			if res_type == "money":
-				continue
-			var owned: int = int(GameManager.materials.get(res_type, 0))
 			var needed: int = int(sortie_cost[res_type])
-			var color: String = "green" if owned >= needed else "red"
+			var owned: int = 0
+			if res_type == "money":
+				owned = GameManager.money
+			else:
+				owned = int(GameManager.materials.get(res_type, 0))
+			var rcolor: String = "#88cc88" if owned >= needed else "#ff6666"
 			text += "  %s：[color=%s]%d[/color] / %d\n" % [
-				EquipmentCostData.get_material_name(res_type), color, owned, needed]
+				EquipmentCostData.get_material_name(res_type), rcolor, owned, needed]
 
 	text += "\n消耗时段：%s\n" % str(time_cost)
 	text += "可出击时段：%s\n" % phase_labels_text
@@ -230,7 +242,10 @@ func _update_mission_info(index: int) -> void:
 	detail_info.bbcode_enabled = true
 	detail_info.text = text
 
-	# 未解锁任务显示解锁条件
+	# ---- 按钮状态 ----
+	var all_conditions_met: bool = MissionData.all_sortie_conditions_met(mission)
+
+	# 未解锁任务
 	if not GameManager.is_mission_unlocked(mid):
 		var unlock_hint: String = _get_unlock_hint(mission)
 		if not unlock_hint.is_empty():
@@ -238,16 +253,35 @@ func _update_mission_info(index: int) -> void:
 		detail_info.text = text
 		confirm_button.disabled = true
 		confirm_button.text = "尚未解锁"
+		confirm_button.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
 		return
 
-	# 检查能否出击
-	var reason: String = _get_unavailable_reason(mission)
-	if reason.is_empty():
-		confirm_button.disabled = false
-		confirm_button.text = "确认出击"
-	else:
+	# 时段/时间检查
+	if not MissionData.is_phase_allowed(mission, GameManager.time_phase):
 		confirm_button.disabled = true
-		confirm_button.text = reason
+		confirm_button.text = "当前时段不可出击"
+		confirm_button.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
+		return
+	var remaining_phases: int = GameManager.get_remaining_time_phases()
+	if time_cost > remaining_phases:
+		confirm_button.disabled = true
+		confirm_button.text = "剩余时段不足"
+		confirm_button.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
+		return
+
+	# 条件 + 费用 → 按钮
+	if not all_conditions_met:
+		confirm_button.disabled = true
+		confirm_button.text = "条件未满足 | %s" % cost_text
+		confirm_button.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
+	elif not can_afford:
+		confirm_button.disabled = true
+		confirm_button.text = "资源不足 | %s" % cost_text
+		confirm_button.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
+	else:
+		confirm_button.disabled = false
+		confirm_button.text = "确认出击 | %s" % cost_text
+		confirm_button.add_theme_color_override("font_color", Color(0.53, 0.8, 0.53))
 
 
 func _get_unlock_hint(mission: Dictionary) -> String:
@@ -269,19 +303,6 @@ func _get_unlock_hint(mission: Dictionary) -> String:
 			var req_m: Dictionary = MissionData.get_mission(str(rid))
 			names.append(str(req_m.get("name", rid)))
 		return "需要通关以下任一：%s" % ", ".join(names)
-	return ""
-
-func _get_unavailable_reason(mission: Dictionary) -> String:
-	var mid: String = str(mission.get("id", ""))
-	if not GameManager.is_mission_unlocked(mid):
-		return "尚未解锁"
-	if not MissionData.is_phase_allowed(mission, GameManager.time_phase):
-		return "当前时段不可出击"
-	var time_cost: int = MissionData.get_time_cost(mission)
-	if time_cost > GameManager.get_remaining_time_phases():
-		return "剩余时段不足"
-	if not GameManager.can_afford_sortie():
-		return "资源不足"
 	return ""
 
 

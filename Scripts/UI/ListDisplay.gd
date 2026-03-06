@@ -4,51 +4,18 @@ class_name ListDisplay
 @export var title: Label
 @export var icon: TextureRect
 @export var label : RichTextLabel
-@export var parts_unlock_button: Button
-@export var load_button: Button
-@export var unload_button: Button
+@export var action_button: Button
+@export var upgrade_button: Button
+@export var downgrade_button: Button
+@export var cost_label: RichTextLabel
 
 signal accessory_level_changed(accessory_id: String, new_level: int)
 
-var _level_container: HBoxContainer = null
-var _level_label: Label = null
-var _level_up_button: Button = null
-var _level_down_button: Button = null
 var _current_accessory_id: String = ""
 var _current_vehicle_id: int = 0
+var _current_state: String = ""
 
-func _ready() -> void:
-	_create_level_controls()
-
-func _create_level_controls() -> void:
-	_level_container = HBoxContainer.new()
-	_level_container.name = "LevelContainer"
-	_level_container.alignment = BoxContainer.ALIGNMENT_CENTER
-	_level_container.visible = false
-
-	_level_down_button = Button.new()
-	_level_down_button.text = "-"
-	_level_down_button.custom_minimum_size = Vector2(32, 32)
-	_level_down_button.pressed.connect(_on_level_down)
-
-	_level_label = Label.new()
-	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_level_label.custom_minimum_size = Vector2(120, 0)
-
-	_level_up_button = Button.new()
-	_level_up_button.text = "+"
-	_level_up_button.custom_minimum_size = Vector2(32, 32)
-	_level_up_button.pressed.connect(_on_level_up)
-
-	_level_container.add_child(_level_down_button)
-	_level_container.add_child(_level_label)
-	_level_container.add_child(_level_up_button)
-
-	var insert_idx: int = label.get_index() + 1 if label else get_child_count()
-	add_child(_level_container)
-	move_child(_level_container, insert_idx)
-
-func _on_level_up() -> void:
+func level_up() -> void:
 	if _current_accessory_id.is_empty():
 		return
 	var cur: int = GameManager.get_brought_in_accessory_level(_current_vehicle_id, _current_accessory_id)
@@ -56,7 +23,7 @@ func _on_level_up() -> void:
 		GameManager.set_accessory_level(_current_vehicle_id, _current_accessory_id, cur + 1)
 		accessory_level_changed.emit(_current_accessory_id, cur + 1)
 
-func _on_level_down() -> void:
+func level_down() -> void:
 	if _current_accessory_id.is_empty():
 		return
 	var cur: int = GameManager.get_brought_in_accessory_level(_current_vehicle_id, _current_accessory_id)
@@ -64,19 +31,20 @@ func _on_level_down() -> void:
 		GameManager.set_accessory_level(_current_vehicle_id, _current_accessory_id, cur - 1)
 		accessory_level_changed.emit(_current_accessory_id, cur - 1)
 
-func _update_level_controls(accessory_id: String, vehicle_id: int, equipped: bool) -> void:
-	if _level_container == null:
-		return
-	_current_accessory_id = accessory_id
-	_current_vehicle_id = vehicle_id
-	if not equipped or accessory_id.is_empty():
-		_level_container.visible = false
-		return
-	var lv: int = GameManager.get_brought_in_accessory_level(vehicle_id, accessory_id)
-	_level_container.visible = true
-	_level_label.text = "预升级 Lv.%d / %d" % [lv, EquipmentCostData.MAX_ACCESSORY_LEVEL]
-	_level_down_button.disabled = (lv <= 1)
-	_level_up_button.disabled = (lv >= EquipmentCostData.MAX_ACCESSORY_LEVEL)
+func get_action_state() -> String:
+	return _current_state
+
+func clear_info() -> void:
+	title.text = ""
+	icon.texture = null
+	label.text = ""
+	if cost_label:
+		cost_label.text = ""
+	action_button.visible = false
+	upgrade_button.visible = false
+	downgrade_button.visible = false
+	_current_state = ""
+	_current_accessory_id = ""
 
 func set_title(text:String) -> void:
 	title.text = text
@@ -130,40 +98,72 @@ func update_info(id: Variant, table_name: String, vehicle_id: int) -> Dictionary
 	var unlocked: bool = GameManager.is_parts_unlocked(table_name, id)
 	var equipped: bool = GameManager.is_equipped(vehicle_id, table_name, id)
 
-	# 描述：配件根据预升级等级展示数值
-	var display_level: int = 1
-	if table_name == "配件" and not upgrade_id.is_empty() and equipped:
-		display_level = GameManager.get_brought_in_accessory_level(vehicle_id, upgrade_id)
-	var raw_description: String = field.get("Remarks", "")
-	if not upgrade_id.is_empty():
-		raw_description = _process_description(raw_description, upgrade_id, display_level)
-	set_label_bbcode(raw_description)
+	_current_vehicle_id = vehicle_id
+	_current_accessory_id = upgrade_id if table_name == "配件" else ""
 
-	parts_unlock_button.visible = false
-
-	if not unlocked and table_name == "配件":
-		set_label_bbcode("[color=#888888]" + raw_description + "[/color]\n\n[color=#ffcc00]🔒 解锁条件：在任务中选取过此配件[/color]")
-	elif not unlocked:
-		parts_unlock_button.visible = true
-	elif unlocked:
-		var cost_text: String = _get_cost_bbcode(id, table_name, vehicle_id, equipped)
-		if not cost_text.is_empty():
-			var current_text: String = label.text
-			set_label_bbcode(current_text + "\n\n" + cost_text)
-
-	# 预升级等级控件（仅已装备的配件）
-	if table_name == "配件":
-		_update_level_controls(upgrade_id, vehicle_id, equipped)
+	# ---- 描述区域 ----
+	if not unlocked:
+		# 未解锁：显示解锁条件，不显示效果
+		_current_state = "locked"
+		if table_name == "配件":
+			set_label_bbcode("[color=#ffcc00]🔒 解锁条件：在任务中选取过此配件[/color]")
+		else:
+			set_label_bbcode("[color=#ffcc00]🔒 需要解锁后才能使用[/color]")
 	else:
-		_update_level_controls("", vehicle_id, false)
+		# 已解锁：显示效果描述
+		var display_level: int = 1
+		if table_name == "配件" and not upgrade_id.is_empty() and equipped:
+			display_level = GameManager.get_brought_in_accessory_level(vehicle_id, upgrade_id)
+		var raw_description: String = field.get("Remarks", "")
+		if not upgrade_id.is_empty():
+			raw_description = _process_description(raw_description, upgrade_id, display_level)
+		# 已装备配件：显示当前等级
+		var level_text: String = ""
+		if table_name == "配件" and equipped and not upgrade_id.is_empty():
+			level_text = "[color=#aaaaaa]当前等级: Lv.%d / %d[/color]\n" % [display_level, EquipmentCostData.MAX_ACCESSORY_LEVEL]
+		set_label_bbcode(level_text + raw_description)
+		_current_state = "equipped" if equipped else "unlocked"
 
-	load_button.visible = unlocked and !equipped
-	unload_button.visible = unlocked and equipped
+	# ---- 费用（显示在描述和按钮之间，解锁与未解锁均显示） ----
+	if cost_label:
+		cost_label.bbcode_enabled = true
+		cost_label.text = _get_cost_bbcode(id, table_name, vehicle_id, equipped)
+
+	# ---- 按钮状态 ----
+	_update_buttons(unlocked, equipped, table_name)
 
 	icon.use_parent_material = !unlocked
 	label.use_parent_material = !unlocked
 
 	return field
+
+func _update_buttons(unlocked: bool, equipped: bool, table_name: String) -> void:
+	# 选中部件时：所有按钮可见，根据状态启用/禁用
+	action_button.visible = true
+	upgrade_button.visible = true
+	downgrade_button.visible = true
+
+	# 主操作按钮
+	if not unlocked:
+		action_button.text = "解锁"
+		# 配件不能手动解锁（需在任务中获取），禁用
+		action_button.disabled = (table_name == "配件")
+	elif not equipped:
+		action_button.text = "装备"
+		action_button.disabled = false
+	else:
+		action_button.text = "卸下"
+		action_button.disabled = false
+
+	# 升级/降级按钮
+	if table_name == "配件" and equipped and not _current_accessory_id.is_empty():
+		var lv: int = GameManager.get_brought_in_accessory_level(_current_vehicle_id, _current_accessory_id)
+		upgrade_button.disabled = (lv >= EquipmentCostData.MAX_ACCESSORY_LEVEL)
+		downgrade_button.disabled = (lv <= 1)
+	else:
+		# 武器/装甲升级后续支持，当前禁用
+		upgrade_button.disabled = true
+		downgrade_button.disabled = true
 
 # ========== 描述占位符处理（车辆编辑器用，默认展示 Lv1 数值） ==========
 

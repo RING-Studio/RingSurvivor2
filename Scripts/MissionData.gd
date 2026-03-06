@@ -12,7 +12,7 @@ const DESTINATIONS: Array[Dictionary] = [
 		"name": "外围巡逻区",
 		"map_position": Vector2(0.2, 0.5),
 		"icon": "patrol",
-		"missions": ["recon_patrol"]
+		"missions": ["recon_patrol", "level_test"]
 	},
 	{
 		"id": "scrapyard",
@@ -208,6 +208,30 @@ const MISSIONS: Array[Dictionary] = [
 			{"id": "kill_120", "display_name": "击杀 200 只敌人", "primary": true},
 			{"id": "kill_15_elites", "display_name": "击杀 25 只精英敌人（额外奖励）", "primary": false}
 		]
+	},
+	{
+		"id": "level_test",
+		"name": "测试关卡",
+		"description": "用于测试出击条件和费用显示的关卡。",
+		"destination_id": "patrol_zone",
+		"difficulty": 1,
+		"time_cost": 1,
+		"allow_phases": [1, 2, 3],
+		"reward_preview": "能量 +100",
+		"pollution_rules": {
+			"victory": {"mult": 0.95, "add": 200},
+			"defeat": {"mult": 1.00, "add": 300}
+		},
+		"unlock_condition": {},
+		"sortie_conditions": [
+			{"type": "min_day", "value": 1, "display": "第 1 天以后"},
+			{"type": "max_pollution", "value": 5000, "display": "污染度 ≤ 5000"},
+			{"type": "min_money", "value": 50, "display": "金币 ≥ 50"}
+		],
+		"objectives": [
+			{"id": "test_survive", "display_name": "存活 60 秒", "primary": true},
+			{"id": "test_kill", "display_name": "击杀 10 只敌人（额外奖励）", "primary": false}
+		]
 	}
 ]
 
@@ -308,6 +332,54 @@ static func check_unlock_condition(mission: Dictionary) -> bool:
 			if GameManager.get_mission_clear_count(str(rid)) >= required_count:
 				return true
 		return false
+	return true
+
+# ========== 出击条件检查 ==========
+
+static func check_sortie_condition(cond: Dictionary) -> bool:
+	"""检查单个出击条件是否满足。"""
+	var cond_type: String = str(cond.get("type", ""))
+	var value: Variant = cond.get("value", 0)
+	match cond_type:
+		"min_pollution":
+			return GameManager.pollution >= int(value)
+		"max_pollution":
+			return GameManager.pollution <= int(value)
+		"min_day":
+			return GameManager.day >= int(value)
+		"max_day":
+			return GameManager.day <= int(value)
+		"has_weapon":
+			var config = GameManager.get_vehicle_config(GameManager.current_vehicle)
+			if config == null:
+				return false
+			return config.get("主武器类型", "") == str(value)
+		"has_armor":
+			var config = GameManager.get_vehicle_config(GameManager.current_vehicle)
+			if config == null:
+				return false
+			return config.get("装甲类型", "") == str(value)
+		"min_money":
+			return GameManager.money >= int(value)
+		"cleared_mission":
+			return GameManager.get_mission_clear_count(str(value)) > 0
+	return true
+
+static func evaluate_sortie_conditions(mission: Dictionary) -> Array[Dictionary]:
+	"""返回每个出击条件及其是否满足。[{display, met}]"""
+	var conditions: Array = mission.get("sortie_conditions", [])
+	var results: Array[Dictionary] = []
+	for cond in conditions:
+		var met: bool = check_sortie_condition(cond)
+		results.append({"display": str(cond.get("display", "")), "met": met})
+	return results
+
+static func all_sortie_conditions_met(mission: Dictionary) -> bool:
+	"""所有出击条件是否全部满足。"""
+	var conditions: Array = mission.get("sortie_conditions", [])
+	for cond in conditions:
+		if not check_sortie_condition(cond):
+			return false
 	return true
 
 static func calc_pollution_after(current_pollution: int, mission: Dictionary, result: String) -> int:

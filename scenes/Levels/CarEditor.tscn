@@ -30,7 +30,7 @@ shader = ExtResource("9_46m37")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wf7xt"]
 shader = ExtResource("9_46m37")
 
-[node name="CarEditor" type="Control" node_paths=PackedStringArray("vehicle_display", "vehicle_name", "car_name", "weapon_name", "property_list", "weapon_property_list", "property_list_button", "choice_list", "list_display", "vehicle_unlock_button", "ui_equipments")]
+[node name="CarEditor" type="Control" node_paths=PackedStringArray("vehicle_display", "car_name", "sortie_cost_label", "property_list", "property_list_button", "choice_list", "list_display", "vehicle_unlock_button", "ui_equipments")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -40,12 +40,10 @@ grow_vertical = 2
 theme = ExtResource("1_6xktn")
 script = ExtResource("2_ybk8i")
 vehicle_display = NodePath("HBoxContainer/PanelContainer/VBoxContainer/PanelContainer2/HBoxContainer/VehicleShowcase/TextureRect")
-vehicle_name = NodePath("HBoxContainer/PanelContainer/VBoxContainer/PanelContainer2/HBoxContainer/VehicleShowcase/TextureRect/VehicleName")
 car_name = NodePath("HBoxContainer/VBoxContainer/RichTextLabel")
-weapon_name = NodePath("HBoxContainer/VBoxContainer/RichTextLabel2")
+sortie_cost_label = NodePath("HBoxContainer/VBoxContainer/SortieCostLabel")
 back_scene = &"res://scenes/Levels/MilitaryCamp/MilitaryCamp.tscn"
 property_list = NodePath("HBoxContainer/VBoxContainer/PanelContainer/MarginContainer/GridContainer")
-weapon_property_list = NodePath("HBoxContainer/VBoxContainer/PanelContainer2/MarginContainer/GridContainer")
 property_list_button = NodePath("HBoxContainer/VBoxContainer/HBoxContainer/ScrollContainer/ChoiceList/Button")
 choice_list = NodePath("HBoxContainer/VBoxContainer/HBoxContainer/ScrollContainer/ChoiceList")
 list_display = NodePath("HBoxContainer/VBoxContainer/HBoxContainer/Display")
@@ -62,6 +60,7 @@ grow_vertical = 2
 color = Color(0.996, 0.863, 0.918, 0.723)
 
 [node name="Label" type="Label" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
@@ -258,17 +257,8 @@ mouse_filter = 2
 texture = ExtResource("8_61kah")
 expand_mode = 1
 
-[node name="VehicleName" type="Label" parent="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer2/HBoxContainer/VehicleShowcase/TextureRect"]
-layout_mode = 0
-offset_left = 385.467
-offset_top = 440.096
-offset_right = 498.467
-offset_bottom = 500.096
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_shadow_color = Color(0.845306, 0.365668, 0.43249, 1)
-text = "Name"
-
 [node name="UnlockButton" type="Button" parent="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer2/HBoxContainer/VehicleShowcase"]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 theme = ExtResource("10_jigr5")
@@ -281,66 +271,67 @@ texture_normal = ExtResource("10_5yjm6")
 
 [node name="PanelContainer3" type="PanelContainer" parent="HBoxContainer/PanelContainer/VBoxContainer"]
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 3
 size_flags_vertical = 6
 theme_override_styles/panel = SubResource("StyleBoxEmpty_5yjm6")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer3"]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/separation = 115
+size_flags_horizontal = 3
+theme_override_constants/separation = 200
+alignment = 1
 
 [node name="MainWeapon" type="TextureButton" parent="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer3/HBoxContainer"]
 z_index = 1
 z_as_relative = false
-custom_minimum_size = Vector2(300, 300)
+custom_minimum_size = Vector2(180, 180)
 layout_mode = 2
 ignore_texture_size = true
 stretch_mode = 5
 
 [node name="ColorRect" type="ColorRect" parent="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer3/HBoxContainer/MainWeapon"]
 z_index = -1
-custom_minimum_size = Vector2(300, 300)
+custom_minimum_size = Vector2(180, 180)
 layout_mode = 0
-offset_right = 300.0
-offset_bottom = 300.0
+offset_right = 180.0
+offset_bottom = 180.0
 mouse_filter = 2
 color = Color(0.169072, 0.213053, 0.0633335, 1)
 
 [node name="Label" type="Label" parent="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer3/HBoxContainer/MainWeapon"]
 layout_mode = 0
-offset_top = -3.22499
-offset_right = 301.0
-offset_bottom = 38.775
+offset_top = -3.0
+offset_right = 180.0
+offset_bottom = 35.0
 theme_override_colors/font_color = Color(0.669316, 0.669315, 0.669316, 1)
 theme_override_colors/font_shadow_color = Color(0.334122, 0.334122, 0.334122, 1)
-theme_override_font_sizes/font_size = 41
+theme_override_font_sizes/font_size = 28
 text = "车载主武器"
 horizontal_alignment = 1
 
 [node name="MainWeapon2" type="TextureButton" parent="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer3/HBoxContainer"]
 z_index = 1
-custom_minimum_size = Vector2(300, 300)
+custom_minimum_size = Vector2(180, 180)
 layout_mode = 2
 ignore_texture_size = true
 stretch_mode = 5
 
 [node name="ColorRect" type="ColorRect" parent="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer3/HBoxContainer/MainWeapon2"]
 z_index = -1
-custom_minimum_size = Vector2(300, 300)
+custom_minimum_size = Vector2(180, 180)
 layout_mode = 0
-offset_right = 300.0
-offset_bottom = 300.0
+offset_right = 180.0
+offset_bottom = 180.0
 mouse_filter = 2
 color = Color(0.169072, 0.213053, 0.0633335, 1)
 
 [node name="Label" type="Label" parent="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer3/HBoxContainer/MainWeapon2"]
 layout_mode = 0
-offset_top = -3.99999
-offset_right = 313.0
-offset_bottom = 45.0
+offset_top = -3.0
+offset_right = 180.0
+offset_bottom = 35.0
 theme_override_colors/font_color = Color(0.775063, 0.775063, 0.775063, 1)
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 28
 text = "装甲"
 horizontal_alignment = 1
 
@@ -357,11 +348,12 @@ layout_mode = 2
 
 [node name="HBoxContainer0" type="HBoxContainer" parent="HBoxContainer/VBoxContainer"]
 layout_mode = 2
+size_flags_vertical = 0
 
 [node name="Info" type="Label" parent="HBoxContainer/VBoxContainer/HBoxContainer0"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 56
-text = "配装信息"
+text = "装备信息"
 
 [node name="ReturnButton" type="Button" parent="HBoxContainer/VBoxContainer/HBoxContainer0"]
 custom_minimum_size = Vector2(120, 60)
@@ -372,15 +364,25 @@ theme = ExtResource("10_jigr5")
 text = "BACK"
 
 [node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/VBoxContainer"]
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_font_sizes/normal_font_size = 30
+theme_override_font_sizes/normal_font_size = 36
 bbcode_enabled = true
-text = "车型名称ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd33333333333"
+text = "车型名称"
+scroll_active = false
+
+[node name="SortieCostLabel" type="RichTextLabel" parent="HBoxContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 28
+bbcode_enabled = true
+text = "预估出击费用：免费"
+fit_content = true
 scroll_active = false
 
 [node name="PanelContainer" type="PanelContainer" parent="HBoxContainer/VBoxContainer"]
 layout_mode = 2
+size_flags_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_5yjm6")
 
 [node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/VBoxContainer/PanelContainer"]
@@ -400,42 +402,14 @@ theme_override_constants/v_separation = 2
 columns = 2
 script = ExtResource("9_5yjm6")
 
-[node name="RichTextLabel2" type="RichTextLabel" parent="HBoxContainer/VBoxContainer"]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-theme_override_font_sizes/normal_font_size = 30
-bbcode_enabled = true
-text = "主武器"
-scroll_active = false
-
-[node name="PanelContainer2" type="PanelContainer" parent="HBoxContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_5yjm6")
-
-[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/VBoxContainer/PanelContainer2"]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 10
-
-[node name="GridContainer" type="GridContainer" parent="HBoxContainer/VBoxContainer/PanelContainer2/MarginContainer"]
-custom_minimum_size = Vector2(600, 80)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/h_separation = 40
-theme_override_constants/v_separation = 2
-columns = 2
-script = ExtResource("9_5yjm6")
-
 [node name="HSeparator2" type="HSeparator" parent="HBoxContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="HBoxContainer" type="HBoxContainer" parent="HBoxContainer/VBoxContainer"]
 layout_mode = 2
-size_flags_vertical = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
 
 [node name="ScrollContainer" type="ScrollContainer" parent="HBoxContainer/VBoxContainer/HBoxContainer"]
 custom_minimum_size = Vector2(300, 400)
@@ -455,18 +429,18 @@ theme_override_font_sizes/font_size = 26
 text = "test"
 alignment = 0
 
-[node name="Display" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/HBoxContainer" node_paths=PackedStringArray("title", "icon", "label", "parts_unlock_button", "load_button", "unload_button")]
+[node name="Display" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/HBoxContainer" node_paths=PackedStringArray("title", "icon", "label", "action_button", "upgrade_button", "downgrade_button", "cost_label")]
 material = SubResource("ShaderMaterial_wf7xt")
 layout_mode = 2
 size_flags_horizontal = 6
-size_flags_vertical = 0
 script = ExtResource("11_jigr5")
 title = NodePath("PartName")
 icon = NodePath("TextureRect")
 label = NodePath("Label")
-parts_unlock_button = NodePath("../../HBoxContainer2/PartsUnlockButton")
-load_button = NodePath("../../HBoxContainer2/Load")
-unload_button = NodePath("../../HBoxContainer2/Unload")
+action_button = NodePath("HBoxContainer2/ActionButton")
+upgrade_button = NodePath("HBoxContainer2/UpgradeButton")
+downgrade_button = NodePath("HBoxContainer2/DowngradeButton")
+cost_label = NodePath("CostLabel")
 
 [node name="PartName" type="Label" parent="HBoxContainer/VBoxContainer/HBoxContainer/Display"]
 layout_mode = 2
@@ -484,34 +458,46 @@ expand_mode = 1
 [node name="Label" type="RichTextLabel" parent="HBoxContainer/VBoxContainer/HBoxContainer/Display"]
 custom_minimum_size = Vector2(500, 160)
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/normal_font_size = 32
 text = "有冷却时间，开启后对所有瞄准玩家的远程怪造成持续伤害"
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="HBoxContainer/VBoxContainer"]
+[node name="CostLabel" type="RichTextLabel" parent="HBoxContainer/VBoxContainer/HBoxContainer/Display"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_font_sizes/normal_font_size = 26
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="HBoxContainer/VBoxContainer/HBoxContainer/Display"]
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 10
+size_flags_vertical = 4
 
-[node name="PartsUnlockButton" type="Button" parent="HBoxContainer/VBoxContainer/HBoxContainer2"]
-custom_minimum_size = Vector2(150, 60)
+[node name="UpgradeButton" type="Button" parent="HBoxContainer/VBoxContainer/HBoxContainer/Display/HBoxContainer2"]
+custom_minimum_size = Vector2(120, 60)
 layout_mode = 2
 theme = ExtResource("10_jigr5")
-text = "解锁"
+text = "升级"
 
-[node name="Load" type="Button" parent="HBoxContainer/VBoxContainer/HBoxContainer2"]
+[node name="DowngradeButton" type="Button" parent="HBoxContainer/VBoxContainer/HBoxContainer/Display/HBoxContainer2"]
+custom_minimum_size = Vector2(120, 60)
+layout_mode = 2
+theme = ExtResource("10_jigr5")
+text = "降级"
+
+[node name="ActionButton" type="Button" parent="HBoxContainer/VBoxContainer/HBoxContainer/Display/HBoxContainer2"]
 custom_minimum_size = Vector2(150, 60)
 layout_mode = 2
 theme = ExtResource("10_jigr5")
 text = "装备"
 
-[node name="Unload" type="Button" parent="HBoxContainer/VBoxContainer/HBoxContainer2"]
-custom_minimum_size = Vector2(150, 60)
-layout_mode = 2
-theme = ExtResource("10_jigr5")
-text = "卸下"
-
 [node name="HSeparator3" type="HSeparator" parent="HBoxContainer/VBoxContainer"]
 layout_mode = 2
+size_flags_vertical = 10
+size_flags_stretch_ratio = 0.2
 
 [node name="VSeparator3" type="VSeparator" parent="HBoxContainer"]
 layout_mode = 2
@@ -526,6 +512,6 @@ layout_mode = 2
 [connection signal="button_up" from="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer3/HBoxContainer/MainWeapon" to="." method="switch_to_main_weapon"]
 [connection signal="button_up" from="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer3/HBoxContainer/MainWeapon2" to="." method="switch_to_armor"]
 [connection signal="button_up" from="HBoxContainer/VBoxContainer/HBoxContainer0/ReturnButton" to="." method="_back_to_menu"]
-[connection signal="button_up" from="HBoxContainer/VBoxContainer/HBoxContainer2/PartsUnlockButton" to="." method="unlock_part"]
-[connection signal="button_up" from="HBoxContainer/VBoxContainer/HBoxContainer2/Load" to="." method="equip_part"]
-[connection signal="button_up" from="HBoxContainer/VBoxContainer/HBoxContainer2/Unload" to="." method="unload_part"]
+[connection signal="button_up" from="HBoxContainer/VBoxContainer/HBoxContainer/Display/HBoxContainer2/UpgradeButton" to="." method="_on_upgrade_button"]
+[connection signal="button_up" from="HBoxContainer/VBoxContainer/HBoxContainer/Display/HBoxContainer2/DowngradeButton" to="." method="_on_downgrade_button"]
+[connection signal="button_up" from="HBoxContainer/VBoxContainer/HBoxContainer/Display/HBoxContainer2/ActionButton" to="." method="_on_action_button"]

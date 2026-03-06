@@ -1,12 +1,10 @@
 extends Control
 
 @export var vehicle_display: TextureRect
-@export var vehicle_name: Label
 @export var car_name: RichTextLabel
-@export var weapon_name: RichTextLabel
+@export var sortie_cost_label: RichTextLabel
 @export var back_scene: StringName = &""
 @export var property_list : PropertyList #车辆属性面板
-@export var weapon_property_list : PropertyList #主武器属性面板
 @export var property_list_button : Button
 @export var choice_list : Control
 @export var list_display : ListDisplay
@@ -17,7 +15,7 @@ extends Control
 
 @export var selected_slot : String = "主武器类型"
 
-var selected_part_id = 0
+var selected_part_id: Variant = null
 
 var vehicle_data: Array = []
 
@@ -29,25 +27,31 @@ func _ready() -> void:
 	if list_display:
 		list_display.accessory_level_changed.connect(_on_accessory_level_changed)
 	_update_vehicle_selection()
-	switch_to_main_weapon(true)
+	switch_to_main_weapon()
 
 func _on_accessory_level_changed(_accessory_id: String, _new_level: int) -> void:
 	_update_vehicle_selection()
 
 func switch_to_Accessories(_id: int = 0):
 	selected_slot = "配件"
+	selected_part_id = null
+	if list_display:
+		list_display.clear_info()
 	refresh_choice_list(selected_slot)
-	# 第一个配件已在 refresh_choice_list 内通过 _on_part_selected(first_accessory_id) 选中
 
-func switch_to_main_weapon(enter_scene: bool = false):
+func switch_to_main_weapon():
 	selected_slot = "主武器类型"
+	selected_part_id = null
+	if list_display:
+		list_display.clear_info()
 	refresh_choice_list(selected_slot)
-	_on_part_selected(0, not enter_scene)
 
 func switch_to_armor():
 	selected_slot = "装甲类型"
+	selected_part_id = null
+	if list_display:
+		list_display.clear_info()
 	refresh_choice_list(selected_slot)
-	_on_part_selected(0)
 
 func refresh_choice_list(slot:String) -> void:
 	for child in choice_list.get_children():
@@ -55,14 +59,11 @@ func refresh_choice_list(slot:String) -> void:
 
 	# 配件槽：从 AbilityUpgradeData 的 accessory 构建，id 为 upgrade_id（String）
 	if slot == "配件":
-		var first_accessory_id: String = ""
 		for entry in AbilityUpgradeData.entries:
 			if entry.get("upgrade_type", "") != "accessory":
 				continue
 			var part_name: String = entry.get("name", "")
 			var part_id: String = entry.get("id", "")
-			if first_accessory_id.is_empty():
-				first_accessory_id = part_id
 			var button: Button = property_list_button.duplicate()
 			var unlocked: bool = GameManager.is_parts_unlocked(slot, part_id)
 			if unlocked:
@@ -84,17 +85,6 @@ func refresh_choice_list(slot:String) -> void:
 					button.modulate = Color(0.4, 0.4, 0.4, 1)
 			else:
 				button.use_parent_material = true
-		# 保持当前选中项（如果仍在列表中），否则选第一个
-		var keep_current: bool = false
-		if selected_part_id is String and not (selected_part_id as String).is_empty():
-			for entry2 in AbilityUpgradeData.entries:
-				if entry2.get("upgrade_type", "") == "accessory" and entry2.get("id", "") == selected_part_id:
-					keep_current = true
-					break
-		if keep_current:
-			_on_part_selected(selected_part_id)
-		elif not first_accessory_id.is_empty():
-			_on_part_selected(first_accessory_id)
 		return
 
 	var table = JsonManager.get_category(slot)
@@ -128,12 +118,7 @@ func _bind_part_selected(part_id: Variant) -> Callable:
 
 
 func _on_part_selected( id, update_property_list: bool = true ) -> void:
-	var part_property = list_display.update_info( id, selected_slot, selected_vehicle)
-	
-	if selected_slot == "主武器类型":
-		weapon_name.text = part_property.get("Name", "未知车辆")
-		weapon_property_list.replace_property(part_property)
-	
+	list_display.update_info( id, selected_slot, selected_vehicle)
 	selected_part_id = id
 
 func refresh_card_data(id:int) -> void:
@@ -169,8 +154,8 @@ func right_button_pressed():
 	_update_vehicle_selection()
 
 func _update_vehicle_selection():
-	vehicle_name.text = str(selected_vehicle)
 	refresh_card_data(selected_vehicle)
+	_update_sortie_cost_label()
 
 	if GameManager.is_vehicle_unlocked(selected_vehicle):
 		vehicle_unlock_button.hide()
@@ -179,8 +164,23 @@ func _update_vehicle_selection():
 		vehicle_unlock_button.show()
 		enable_controls(false)
 
-	_on_part_selected(selected_part_id)
+	if selected_part_id != null:
+		_on_part_selected(selected_part_id)
 	refresh_choice_list( selected_slot )
+
+func _update_sortie_cost_label() -> void:
+	if not sortie_cost_label:
+		return
+	var config = GameManager.get_vehicle_config(selected_vehicle)
+	if config == null or not GameManager.is_vehicle_unlocked(selected_vehicle):
+		sortie_cost_label.text = ""
+		return
+	var cost: Dictionary = EquipmentCostData.calc_total_sortie_cost(config)
+	var cost_text: String = EquipmentCostData.format_cost(cost)
+	var can_afford: bool = EquipmentCostData.can_afford(cost, GameManager.money, GameManager.materials)
+	var color: String = "#88cc88" if can_afford else "#ff6666"
+	sortie_cost_label.bbcode_enabled = true
+	sortie_cost_label.text = "[color=#aaaaaa]预估出击费用：[/color][color=%s]%s[/color]" % [color, cost_text]
 
 func _goto_level(level_name: StringName):
 	if level_name.is_empty():
@@ -213,22 +213,34 @@ func unlock_vehicle():
 		enable_controls(true)
 		_update_vehicle_selection()
 
-func unlock_part():
-	if not GameManager.is_parts_unlocked(selected_slot, selected_part_id):
-		if not GameManager.unlocked_parts.has(selected_slot):
-			GameManager.unlocked_parts[selected_slot] = []
-		GameManager.unlocked_parts[selected_slot].append(selected_part_id)
-		_update_vehicle_selection()
-
-		
-func equip_part():
-	GameManager.equip_part( selected_vehicle, selected_slot, selected_part_id )
+func _on_action_button():
+	if selected_part_id == null:
+		return
+	var state: String = list_display.get_action_state()
+	match state:
+		"locked":
+			# 解锁
+			if not GameManager.is_parts_unlocked(selected_slot, selected_part_id):
+				if not GameManager.unlocked_parts.has(selected_slot):
+					GameManager.unlocked_parts[selected_slot] = []
+				GameManager.unlocked_parts[selected_slot].append(selected_part_id)
+		"unlocked":
+			# 装备
+			GameManager.equip_part( selected_vehicle, selected_slot, selected_part_id )
+		"equipped":
+			# 卸下
+			GameManager.unload_part( selected_vehicle, selected_slot, selected_part_id )
 	_update_vehicle_selection()
 
+func _on_upgrade_button():
+	if selected_part_id == null or not list_display:
+		return
+	list_display.level_up()
 
-func unload_part():
-	GameManager.unload_part( selected_vehicle, selected_slot, selected_part_id )
-	_update_vehicle_selection()
+func _on_downgrade_button():
+	if selected_part_id == null or not list_display:
+		return
+	list_display.level_down()
 
 
 #test only
