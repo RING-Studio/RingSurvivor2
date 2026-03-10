@@ -1,0 +1,64 @@
+ID,名称,品质,最大等级,类型,专属于,效果简述
+crit_rate,精准校射,蓝,∞,强化,—,暴击率+3%/lv
+crit_damage,要害瞄具,白,∞,强化,—,暴击伤害+6%/lv
+damage_bonus,增效装药,白,∞,强化,—,伤害+5%/lv
+health,加固结构,白,∞,强化,—,耐久+5/lv
+rapid_fire,高速供弹,白,∞,强化,—,射速+5%/lv
+chain_fire,连发回路,蓝,5,强化,—,射速-5%/lv;射击+3%射速叠层
+scatter_shot,余弹,蓝,5,强化,—,每N次射击额外射击
+burst_fire,应激扳机,紫,10,强化,—,暴击+4%射速叠层
+sweep_fire,伺服追踪,蓝,2,强化,—,旋转追踪;射速+50%/lv [方向互斥]
+chaos_fire,暴走,蓝,1,强化,—,随机方向;射速+100% [方向互斥]
+breakthrough,破竹,紫,3,强化,—,怪少→射速↑最多+25%/lv
+fire_suppression,火力压制,红,2,强化,—,配件数N→+5%*N*lv射速
+penetration,贯穿弹芯,蓝,5,强化,—,伤害-10%/lv 穿透+1/lv
+windmill,回转射界,蓝,1,强化,—,风车旋转[方向互斥];射速-50%伤害-20%弹道+2
+windmill_spread,回转·增程弹道,蓝,3,强化,windmill,弹道+/lv 伤害-%
+windmill_speed,回转·角速驱动,蓝,3,强化,windmill,射速+% 旋转速度+%/lv
+ricochet,跳弹寻的,紫,4,强化,—,命中(10+10lv)%弹射
+spread_shot,扇区弹幕,红,3,强化,—,弹道+1/2/3 伤害50/40/30%
+split_shot,破片分束,红,2,强化,—,暴击分裂2/3发50%伤害
+breath_hold,蓄势待发,紫,10,强化,—,未射击+10%/s/lv暴伤
+focus,锁定集火,紫,5,强化,—,连续命中同目标+1%/lv暴击
+harvest,战场回收,紫,5,强化,—,暴击击杀恢复1/lv耐久
+lethal_strike,终结射序,红,4,强化,—,每9/7/5/3次→100%暴击+双暴伤
+crit_conversion,暴击溢流,红,1,强化,—,暴击率→暴伤加成
+thermal_imager,先进热成像仪,蓝,1,强化,—,暴击率+5%
+laser_rangefinder,激光测距仪,白,1,强化,—,暴击率+4%
+sap_round,半穿甲弹,紫,5,强化,—,轻甲/无甲+10%/lv 暴伤+30%/lv
+extra_ammo_rack,额外弹药架,蓝,5,强化,—,耐久-5lv 移速-10% 射速+10%/lv
+long_barrel,长倍径炮管,蓝,5,强化,—,穿透+1/lv 伤害-5%/lv 射速+10%/lv
+tandem_heat,串联破甲,紫,5,强化,—,穿透+1/lv 穿甲倍率+20%/lv
+suppressive_net,压制网,蓝,5,强化,—,同时命中3+→射速+5%/lv
+ammo_belt,弹链优化,白,5,强化,—,装填速度+6%/lv
+stable_platform,稳定平台,蓝,5,强化,—,移动射击衰减-8%/lv
+multi_feed,多路供弹,紫,4,强化,—,15%/lv概率免费射击
+precision_bore,精密膛线,蓝,5,强化,—,暴击穿深+5%/lv
+detonation_link,连锁起爆,红,3,强化,—,暴击击杀AoE 20%/lv伤害
+shock_fragment,破片喷流,紫,5,强化,—,穿透后+30%/lv破片伤害
+fallback_firing,备用点射,白,5,强化,—,未命中→+20%/lv下发伤害
+thermal_bolt,热切换枪机,蓝,5,强化,—,连续暴击→+3%/lv射速/层
+armor_breaker,破甲尖锥,蓝,5,强化,—,对中重甲+8%/lv伤害
+weakpoint_strike,弱点标定,蓝,5,强化,—,连续命中第N发加成
+overdrive_trigger,超频扳机,紫,5,强化,—,满血射速/低血伤害+7%/lv
+recoil_compensator,后坐补偿器,白,5,强化,—,散布上限-20%/lv
+tracer_rounds,曳光校正,白,5,强化,—,子弹寿命+10%/lv
+shock_core,震荡芯体,紫,5,强化,—,命中减速0.4s/lv
+execution_protocol,处决协议,紫,5,强化,—,目标<20%HP→+6%/lv伤害
+hot_load,高装药,白,5,强化,—,弹速+10%/lv
+fin_stabilized,尾翼稳定器,蓝,5,强化,—,弹道扩散-20%/lv
+sharpened,破片嵌入,白,3,强化,—,暴击+1/lv层破片
+bloodletting,破片淬火,蓝,5,强化,sharpened,每层破片伤害+0.2/lv
+laceration,集束破片,紫,5,强化,sharpened,破片上限+1/lv并追加
+kill_chain,杀戮链,红,5,强化,—,5s内击杀→全伤害+6%/lv
+battle_awareness,战场感知,紫,5,强化,—,周围敌多→暴击率↑+2%/lv
+mg_overload,机炮·过载,蓝,3,强化,mg,射速+50%;射击叠层惩罚
+mg_heavy_round,机炮·重弹,紫,5,强化,mg,射速-10%/lv 基伤+1/lv
+mg_he_round,机炮·高爆弹,红,1,强化,mg,基伤+3 穿透固定1
+mg_programmed,机炮·编程弹,紫,5,强化,mg,轻甲+20%/lv 射速+10%/lv
+howitzer_reload,榴弹炮·装填,蓝,5,强化,howitzer,射速+10%/lv
+howitzer_radius,榴弹炮·爆炸半径,紫,5,强化,howitzer,范围+0.5m/lv
+tank_gun_depth,坦克炮·穿深,紫,5,强化,tank_gun,穿深+2mm/lv
+tank_gun_penetration,坦克炮·穿透,蓝,5,强化,tank_gun,穿透+1/lv
+missile_salvo,导弹·齐射,蓝,5,强化,missile,每次+1枚/lv
+missile_reload,导弹·装填,蓝,5,强化,missile,射速+10%/lv

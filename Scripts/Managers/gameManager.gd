@@ -79,12 +79,15 @@ var roll_points: int = 0
 # Debug模式
 var debug_mode: bool = false
 
-# 能量值(钱)
-var money: int = 100000
-
 # 素材库（局外持久化，由关卡结算写入）
 # 格式: { "material_id": amount, ... }
-var materials: Dictionary = {}
+# 污染能量（pollution_energy）也存储在此字典中，不再单独设 money 变量
+var materials: Dictionary = {"pollution_energy": 100000}
+
+## 污染能量快捷访问器
+var pollution_energy: int:
+	get: return int(materials.get("pollution_energy", 0))
+	set(value): materials["pollution_energy"] = value
 
 # ========== 单局会话数据（不存档，每局开始重置） ==========
 # 当局收集到的素材（类型 → 数量）
@@ -114,7 +117,7 @@ func init_game():
 	objectives = _default_objectives()
 	current_vehicle = 0
 	current_skill = ""
-	money = 100000
+	materials = {"pollution_energy": 100000}
 	mission_resolved = false
 	current_mission_id = ""
 	chapter = 1
@@ -477,19 +480,19 @@ const CHAPTER_DEFINITIONS: Dictionary = {
 	"1": {
 		"name": "第一章：初入荒野",
 		"required_missions": ["recon_patrol", "salvage_run"],
-		"rewards": {"money": 500, "materials": {"scrap_metal": 5}},
+		"rewards": {"materials": {"pollution_energy": 500, "scrap_metal": 5}},
 		"unlock_npc_dialogues": {"npc_mechanic": 2, "npc_quartermaster": 1},
 	},
 	"2": {
 		"name": "第二章：深入污染",
 		"required_missions": ["containment", "extermination", "outpost_defense"],
-		"rewards": {"money": 1000, "materials": {"bio_sample": 5, "acid_gland": 3}},
+		"rewards": {"materials": {"pollution_energy": 1000, "bio_sample": 5, "acid_gland": 3}},
 		"unlock_npc_dialogues": {"npc_mechanic": 3, "npc_quartermaster": 2},
 	},
 	"3": {
 		"name": "第三章：终局之战",
 		"required_missions": ["titan_hunt", "hive_assault"],
-		"rewards": {"money": 2000, "materials": {"spore_sample": 5, "energy_core": 5}},
+		"rewards": {"materials": {"pollution_energy": 2000, "spore_sample": 5, "energy_core": 5}},
 		"unlock_npc_dialogues": {"npc_quartermaster": 3},
 	}
 }
@@ -524,8 +527,6 @@ func _complete_chapter(ch_id: String) -> void:
 	
 	# 发放奖励
 	var rewards: Dictionary = ch_data.get("rewards", {})
-	if rewards.has("money"):
-		money += int(rewards["money"])
 	var mat_rewards: Dictionary = rewards.get("materials", {})
 	for mat_type in mat_rewards:
 		if not materials.has(mat_type):
@@ -593,30 +594,27 @@ func can_afford_sortie() -> bool:
 	var cost: Dictionary = get_total_sortie_cost()
 	if cost.is_empty():
 		return true
-	return EquipmentCostData.can_afford(cost, money, materials)
+	return EquipmentCostData.can_afford(cost, materials)
 
 func deduct_sortie_cost() -> bool:
 	"""扣除出击费用。返回 true 表示扣除成功。"""
 	var cost: Dictionary = get_total_sortie_cost()
 	if cost.is_empty():
 		return true
-	if not EquipmentCostData.can_afford(cost, money, materials):
+	if not EquipmentCostData.can_afford(cost, materials):
 		return false
 	for resource_type in cost:
 		var amount: int = int(cost[resource_type])
-		if resource_type == "money":
-			money -= amount
-		else:
-			if not materials.has(resource_type):
-				materials[resource_type] = 0
-			materials[resource_type] = int(materials[resource_type]) - amount
+		if not materials.has(resource_type):
+			materials[resource_type] = 0
+		materials[resource_type] = int(materials[resource_type]) - amount
 	print("[Sortie] 出击费用已扣除: %s" % EquipmentCostData.format_cost(cost))
 	return true
 
 func get_sortie_missing_resources() -> Array[String]:
 	"""获取出击费用不足的资源列表（供 UI 提示）。"""
 	var cost: Dictionary = get_total_sortie_cost()
-	return EquipmentCostData.get_missing_resources(cost, money, materials)
+	return EquipmentCostData.get_missing_resources(cost, materials)
 
 # ========== 关卡选择/出击/结算 ==========
 
@@ -819,15 +817,15 @@ func _build_settlement(result: String, completed_obj_ids: Array[String], victory
 				print("[Unlock] 配件已解锁: %s (%s)" % [udata.get("name", uid), uid])
 
 	# 7. 处理通关奖励 + 次要目标奖励（仅胜利时发放，不受损失比例影响）
-	var victory_bonus_money: int = 0
+	var victory_bonus_pe: int = 0
 	var victory_bonus_materials: Dictionary = {}
 	var obj_reward_details: Array[Dictionary] = []
-	var total_obj_money: int = 0
+	var total_obj_pe: int = 0
 	var total_obj_materials: Dictionary = {}
 
 	if result == "victory":
 		# 基础通关奖励
-		victory_bonus_money = int(victory_bonus.get("money", 0))
+		victory_bonus_pe = int(victory_bonus.get("pollution_energy", 0))
 		var vb_mats: Dictionary = victory_bonus.get("materials", {})
 		for mat_type in vb_mats:
 			victory_bonus_materials[mat_type] = int(vb_mats[mat_type])
@@ -837,14 +835,14 @@ func _build_settlement(result: String, completed_obj_ids: Array[String], victory
 			if not objective_rewards.has(obj_id):
 				continue
 			var reward: Dictionary = objective_rewards[obj_id]
-			var reward_money: int = int(reward.get("money", 0))
+			var reward_pe: int = int(reward.get("pollution_energy", 0))
 			var reward_mats: Dictionary = reward.get("materials", {})
 			var display_name: String = str(reward.get("display_name", obj_id))
-			total_obj_money += reward_money
+			total_obj_pe += reward_pe
 			obj_reward_details.append({
 				"obj_id": obj_id,
 				"display_name": display_name,
-				"money": reward_money,
+				"pollution_energy": reward_pe,
 				"materials": reward_mats.duplicate(),
 			})
 			for mat_type in reward_mats:
@@ -853,14 +851,14 @@ func _build_settlement(result: String, completed_obj_ids: Array[String], victory
 				total_obj_materials[mat_type] += int(reward_mats[mat_type])
 
 		# 发放通关奖励
-		money += victory_bonus_money
+		pollution_energy += victory_bonus_pe
 		for mat_type in victory_bonus_materials:
 			if not materials.has(mat_type):
 				materials[mat_type] = 0
 			materials[mat_type] = int(materials[mat_type]) + int(victory_bonus_materials[mat_type])
 
 		# 发放次要目标奖励
-		money += total_obj_money
+		pollution_energy += total_obj_pe
 		for mat_type in total_obj_materials:
 			if not materials.has(mat_type):
 				materials[mat_type] = 0
@@ -884,16 +882,16 @@ func _build_settlement(result: String, completed_obj_ids: Array[String], victory
 		"raw_materials": raw_materials,
 		"final_materials": final_materials,
 		"newly_unlocked": newly_unlocked,
-		"victory_bonus_money": victory_bonus_money,
+		"victory_bonus_pe": victory_bonus_pe,
 		"victory_bonus_materials": victory_bonus_materials,
 		"obj_reward_details": obj_reward_details,
-		"total_obj_money": total_obj_money,
+		"total_obj_pe": total_obj_pe,
 		"total_obj_materials": total_obj_materials,
 	}
-	var total_reward_money: int = victory_bonus_money + total_obj_money
-	print("[Settlement] %s — mission=%s, energy=%d→%d, materials=%s, rewards=%d金币, loss=%s" % [
+	var total_reward_pe: int = victory_bonus_pe + total_obj_pe
+	print("[Settlement] %s — mission=%s, energy=%d→%d, materials=%s, rewards=%d污染能量, loss=%s" % [
 		result, current_mission_id, total_upgrade_energy, final_energy,
-		str(final_materials), total_reward_money, loss_desc])
+		str(final_materials), total_reward_pe, loss_desc])
 	return settlement
 
 

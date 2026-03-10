@@ -99,11 +99,15 @@ func initialize_active_pools():
 				# 主武器专属：检查是否装备了对应主武器
 				should_add = (main_weapon_id == "machine_gun")
 			else:
-				# 通用前置检查：检查前置升级/配件是否已拥有（level > 0）
-				var parent_level = GameManager.current_upgrades.get(exclusive_for, {}).get("level", 0)
-				if parent_level <= 0:
-					# 也检查是否在已装备配件中
-					should_add = (exclusive_for in equipped_accessories)
+				# 通用前置检查：检查前置升级等级是否满足 exclusive_for_level 门槛
+				var required_level: int = int(entry.get("exclusive_for_level", 1))
+				var parent_level: int = GameManager.current_upgrades.get(exclusive_for, {}).get("level", 0)
+				if parent_level < required_level:
+					# 也检查是否在已装备配件中（带入配件视为满足 lv1 门槛）
+					if exclusive_for in equipped_accessories and required_level <= 1:
+						should_add = true
+					else:
+						should_add = false
 		
 		# 冷却装置：仅当存在【冷却类】配件时才进入池（避免当前版本出现无效升级）
 		if should_add and upgrade_id == "cooling_device":
@@ -177,6 +181,7 @@ func apply_upgrade(upgrade_id: String):
 		GameManager.current_upgrades[upgrade_id]["level"] += 1
 	
 	# 添加该升级的衍生强化到池中（通用：配件、强化均适用）
+	# 同时重新检查以该升级为前置的衍生升级（升级可能达到新的等级门槛）
 	_add_exclusive_upgrades_for(upgrade_id)
 	
 	# 检查是否满级，从局内池移除
@@ -195,26 +200,36 @@ func apply_upgrade(upgrade_id: String):
 
 func _add_exclusive_upgrades_for(parent_id: String):
 	"""当玩家选择某升级后，将以它为前置（exclusive_for）的衍生强化加入局内池。
-	适用于配件、强化等任何类型的升级。"""
+	适用于配件、强化等任何类型的升级。
+	仅当前置等级 >= exclusive_for_level 门槛时才加入。"""
 	if not database_initialized:
 		initialize_database()
 	
+	var parent_level: int = GameManager.current_upgrades.get(parent_id, {}).get("level", 0)
+	
 	for upgrade_id in upgrade_database:
 		var entry = upgrade_database[upgrade_id]
-		if entry.get("exclusive_for", "") == parent_id:
-			var quality = entry.get("quality", "white")
-			var current_level = GameManager.current_upgrades.get(upgrade_id, {}).get("level", 0)
-			var max_level = entry.get("max_level", -1)
-			
-			# 检查是否已在池中（避免重复添加）
-			var already_in_pool = false
-			for item in active_pools[quality].items:
-				if item["item"] == upgrade_id:
-					already_in_pool = true
-					break
-			
-			if not already_in_pool and (max_level == -1 or current_level < max_level):
-				active_pools[quality].add_item(upgrade_id, 1)
+		if entry.get("exclusive_for", "") != parent_id:
+			continue
+		
+		# 检查前置等级门槛
+		var required_level: int = int(entry.get("exclusive_for_level", 1))
+		if parent_level < required_level:
+			continue
+		
+		var quality: String = entry.get("quality", "white")
+		var current_level: int = GameManager.current_upgrades.get(upgrade_id, {}).get("level", 0)
+		var max_level: int = int(entry.get("max_level", -1))
+		
+		# 检查是否已在池中（避免重复添加）
+		var already_in_pool: bool = false
+		for item in active_pools[quality].items:
+			if item["item"] == upgrade_id:
+				already_in_pool = true
+				break
+		
+		if not already_in_pool and (max_level == -1 or current_level < max_level):
+			active_pools[quality].add_item(upgrade_id, 1)
 
 func _add_exclusive_upgrades_for_weapon(weapon_id: Variant):
 	"""当玩家装备主武器后，将其专属强化加入局内池。weapon_id 为英文 id 字符串，如 machine_gun。"""

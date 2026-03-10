@@ -165,7 +165,7 @@ func refresh() -> void:
 
 	# 资源一览
 	var res_text: String = "[b]资源[/b]\n"
-	res_text += "[color=#ffd700]金币：%d[/color]\n" % GameManager.money
+	res_text += "[color=#ffd700]污染能量：%d[/color]\n" % GameManager.pollution_energy
 	var mats: Dictionary = GameManager.materials
 	if mats.is_empty():
 		res_text += "[color=#999999]暂无素材[/color]"

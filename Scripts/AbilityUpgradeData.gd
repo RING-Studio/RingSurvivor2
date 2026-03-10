@@ -388,6 +388,7 @@ extends Node
 		"max_level": 4,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "mine",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -398,6 +399,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "mine",
+		"exclusive_for_level": 3,
 		"prefix": ""
 	},
 	# ========== 阶段三：通用生存/机动/防御 ==========
@@ -571,6 +573,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "smoke_grenade",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -783,6 +786,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "sharpened",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1066,6 +1070,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "cluster_mine",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1086,6 +1091,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "chaff_launcher",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1106,6 +1112,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "flare_dispenser",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1126,6 +1133,7 @@ extends Node
 		"max_level": 3,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "nano_armor",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1146,6 +1154,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "fuel_injector_module",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1166,6 +1175,7 @@ extends Node
 		"max_level": 4,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "adrenaline_stim",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1186,6 +1196,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "sonar_scanner",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1206,6 +1217,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "ballistic_computer_pod",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1226,6 +1238,7 @@ extends Node
 		"max_level": 4,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "jammer_field",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1246,6 +1259,7 @@ extends Node
 		"max_level": 4,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "overwatch_uav",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1266,6 +1280,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "grapeshot_pod",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1286,6 +1301,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "scrap_collector",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1306,6 +1322,7 @@ extends Node
 		"max_level": 3,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "kinetic_barrier",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	# ========== 阶段九：旧配件后置强化补齐 ==========
@@ -1327,6 +1344,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "cooling_device",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1337,6 +1355,7 @@ extends Node
 		"max_level": 3,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "radio_support",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1347,6 +1366,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "laser_suppress",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1377,6 +1397,7 @@ extends Node
 		"max_level": 3,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "spall_liner",
+		"exclusive_for_level": 1,
 		"prefix": ""
 	},
 	{
@@ -1397,6 +1418,7 @@ extends Node
 		"max_level": 3,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "era_block",
+		"exclusive_for_level": 1,
 		"prefix": ""
 	},
 	{
@@ -1407,6 +1429,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "external_missile",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1427,6 +1450,7 @@ extends Node
 		"max_level": 3,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "ir_counter",
+		"exclusive_for_level": 1,
 		"prefix": ""
 	},
 	{
@@ -1447,6 +1471,7 @@ extends Node
 		"max_level": 3,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "decoy_drone",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1467,6 +1492,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "auto_turret",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1487,6 +1513,7 @@ extends Node
 		"max_level": 3,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "emp_pulse",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1507,6 +1534,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "repair_beacon",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1527,6 +1555,7 @@ extends Node
 		"max_level": 3,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "shield_emitter",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1547,6 +1576,7 @@ extends Node
 		"max_level": 3,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "thunder_coil",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1567,6 +1597,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "cryo_canister",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1587,6 +1618,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "incendiary_canister",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1607,6 +1639,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "acid_sprayer",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1627,6 +1660,7 @@ extends Node
 		"max_level": 4,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "orbital_ping",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1647,6 +1681,7 @@ extends Node
 		"max_level": 5,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "med_spray",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	{
@@ -1667,6 +1702,7 @@ extends Node
 		"max_level": 4,
 		"upgrade_type": "enhancement",
 		"exclusive_for": "grav_trap",
+		"exclusive_for_level": 2,
 		"prefix": ""
 	},
 	# ========== 阶段十五：扩充第三批（升级合集遗留） ==========

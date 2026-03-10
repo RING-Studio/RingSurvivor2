@@ -29,7 +29,6 @@ func save_game(file_path: String = "user://autosave.json") -> void:
 		"unlocked_vehicles": GameManager.unlocked_vehicles,
 		"unlocked_parts": GameManager.unlocked_parts,
 		"materials": GameManager.materials,
-		"money": GameManager.money,
 		"save_time": formatted_time,
 	}
 
@@ -111,8 +110,10 @@ func load_game(file_path: String = "user://autosave.json") -> void:
 	GameManager.vehicles_config = _normalize_vehicles_config(save_data.get("vehicles_config", {}))
 	GameManager.unlocked_vehicles = save_data.get("unlocked_vehicles", [0])
 	GameManager.unlocked_parts = _normalize_unlocked_parts(save_data.get("unlocked_parts", {}))
-	GameManager.materials = save_data.get("materials", {})
-	GameManager.money = int(save_data.get("money", 100000))
+	GameManager.materials = save_data.get("materials", {"pollution_energy": 100000})
+	# 向下兼容：旧存档可能有单独 money 字段
+	if save_data.has("money") and not GameManager.materials.has("pollution_energy"):
+		GameManager.materials["pollution_energy"] = int(save_data.get("money", 100000))
 
 func HasSave(save_slot_name: String):
 	var file_path = "user://" + save_slot_name + ".json"

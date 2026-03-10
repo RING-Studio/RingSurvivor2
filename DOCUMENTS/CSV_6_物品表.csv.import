@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b5y0b4on54vj0"
+
+[deps]
+
+files=["res://DOCUMENTS/CSV_6_物品表.显示名称.translation", "res://DOCUMENTS/CSV_6_物品表.类型.translation", "res://DOCUMENTS/CSV_6_物品表.描述.translation", "res://DOCUMENTS/CSV_6_物品表.获取方式.translation", "res://DOCUMENTS/CSV_6_物品表.补充说明.translation"]
+
+source_file="res://DOCUMENTS/CSV_6_物品表.csv"
+dest_files=["res://DOCUMENTS/CSV_6_物品表.显示名称.translation", "res://DOCUMENTS/CSV_6_物品表.类型.translation", "res://DOCUMENTS/CSV_6_物品表.描述.translation", "res://DOCUMENTS/CSV_6_物品表.获取方式.translation", "res://DOCUMENTS/CSV_6_物品表.补充说明.translation"]
+
+[params]
+
+compress=true
+delimiter=0

@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c2wqhtyb05t1v"
+
+[deps]
+
+files=["res://DOCUMENTS/CSV_5_怪物表.中文名.translation", "res://DOCUMENTS/CSV_5_怪物表.等级.translation", "res://DOCUMENTS/CSV_5_怪物表.基础HP.translation", "res://DOCUMENTS/CSV_5_怪物表.装甲厚度.translation", "res://DOCUMENTS/CSV_5_怪物表.覆甲率.translation", "res://DOCUMENTS/CSV_5_怪物表.基础伤害.translation", "res://DOCUMENTS/CSV_5_怪物表.移速.translation", "res://DOCUMENTS/CSV_5_怪物表.特殊.translation", "res://DOCUMENTS/CSV_5_怪物表.简要AI逻辑.translation", "res://DOCUMENTS/CSV_5_怪物表.掉落物.translation", "res://DOCUMENTS/CSV_5_怪物表.掉落概率.translation", "res://DOCUMENTS/CSV_5_怪物表.出现关卡.translation"]
+
+source_file="res://DOCUMENTS/CSV_5_怪物表.csv"
+dest_files=["res://DOCUMENTS/CSV_5_怪物表.中文名.translation", "res://DOCUMENTS/CSV_5_怪物表.等级.translation", "res://DOCUMENTS/CSV_5_怪物表.基础HP.translation", "res://DOCUMENTS/CSV_5_怪物表.装甲厚度.translation", "res://DOCUMENTS/CSV_5_怪物表.覆甲率.translation", "res://DOCUMENTS/CSV_5_怪物表.基础伤害.translation", "res://DOCUMENTS/CSV_5_怪物表.移速.translation", "res://DOCUMENTS/CSV_5_怪物表.特殊.translation", "res://DOCUMENTS/CSV_5_怪物表.简要AI逻辑.translation", "res://DOCUMENTS/CSV_5_怪物表.掉落物.translation", "res://DOCUMENTS/CSV_5_怪物表.掉落概率.translation", "res://DOCUMENTS/CSV_5_怪物表.出现关卡.translation"]
+
+[params]
+
+compress=true
+delimiter=0

@@ -156,6 +156,9 @@ func before_take_damage(amount: float, _hc: HealthComponent, context: Dictionary
 func _ready():
 	arena_time_manager.arena_difficulty_increased.connect(on_arena_difficulty_increased)
 	base_speed = velocity_component.max_speed
+	# 启用车辆物理
+	velocity_component.use_vehicle_physics = true
+	velocity_component._move_direction_angle = rotation
 	
 	$CollisionArea2D.body_entered.connect(on_body_entered)
 	$CollisionArea2D.body_exited.connect(on_body_exited)
@@ -191,6 +194,8 @@ func _ready():
 	update_health_display()
 	
 func init_player_data():
+	# 根据车型设置驾驶参数
+	_apply_vehicle_type_physics()
 	# 初始化时，根据已有升级重新计算属性
 	_recalculate_all_attributes(GameManager.current_upgrades)
 	_apply_health_bonus()
@@ -249,19 +254,22 @@ func _process(delta):
 	# 有 GUI 正在接收输入时（如控制台），跳过移动
 	var console: Node = get_node_or_null("/root/DebugConsole")
 	if console != null and console.get("is_consuming_input"):
-		velocity_component.accelerate_in_direction(Vector2.ZERO)
-		velocity_component.move(self)
+		velocity_component.vehicle_update(delta, 0.0, rotation)
+		velocity_component.vehicle_move(self)
 	else:
-		var rotation_input = Input.get_action_strength("right") - Input.get_action_strength("left")
-		rotation += rotation_input * rotation_speed * delta
+		# 转向：速度影响转向灵敏度，倒车时转向反转
+		var rotation_input: float = Input.get_action_strength("right") - Input.get_action_strength("left")
+		var speed_ratio: float = velocity_component.get_speed_ratio()
+		var turn_factor: float = _get_turn_speed_factor(speed_ratio)
+		# 倒车时转向反向（左打方向盘→车尾向左→车头向右）
+		if velocity_component.current_speed < -2.0:
+			rotation_input = -rotation_input
+		rotation += rotation_input * rotation_speed * turn_factor * delta
 		
-		var move_input = Input.get_action_strength("up") - Input.get_action_strength("down")
-		var direction = Vector2.ZERO
-		if move_input != 0:
-			direction = transform.x * sign(move_input)
-
-		velocity_component.accelerate_in_direction(direction.normalized())
-		velocity_component.move(self)
+		# 油门：W=前进加速, S=刹车/倒车
+		var throttle: float = Input.get_action_strength("up") - Input.get_action_strength("down")
+		velocity_component.vehicle_update(delta, throttle, rotation)
+		velocity_component.vehicle_move(self)
 	
 	# cabin_ac buff 结束时，刷新维护工具箱间隔（避免一直保持加速）
 	var cabin_ac_active_now: bool = (Time.get_ticks_msec() < cabin_ac_active_until_msec)
@@ -422,12 +430,14 @@ func on_body_entered(other_body: Node2D):
 		return
 	enemys_in_contact.append(other_body)
 	
-	# 破障设备：撞击对敌人造成伤害（移速×耐久×系数）
+	# 破障设备：撞击对敌人造成伤害（移速×耐久×系数），漂移中×1.5
 	if breach_equip_level > 0 and other_body.is_in_group("enemy"):
 		var spd: float = velocity.length()
 		var hp: float = float(health_component.current_health)
 		var coeff: float = UpgradeEffectManager.get_effect("breach_equip", breach_equip_level)
 		var ram_damage: float = spd * hp * coeff * 0.01
+		if velocity_component.is_drifting:
+			ram_damage *= 1.5
 		if ram_damage > 0.0:
 			var hb = other_body.get_node_or_null("HurtboxComponent")
 			if hb:
@@ -750,6 +760,88 @@ func _get_nearest_aiming_ranged_enemy(range_m: float) -> Node2D:
 			best = d2
 			target = e
 	return target
+
+# ========== 车辆驾驶系统 ==========
+
+## 车型物理参数映射表
+## 格式: { vehicle_type_id: { forward_accel, brake_decel, natural_decel, reverse_ratio, grip, rotation_base } }
+const VEHICLE_PHYSICS_PRESETS: Dictionary = {
+	"improved_sedan": {
+		"forward_acceleration": 90.0,
+		"brake_deceleration": 160.0,
+		"natural_deceleration": 45.0,
+		"reverse_speed_ratio": 0.40,
+		"grip_factor": 7.0,
+		"rotation_speed_base": 1.1,
+	},
+	"wheeled_vehicle": {
+		"forward_acceleration": 75.0,
+		"brake_deceleration": 140.0,
+		"natural_deceleration": 35.0,
+		"reverse_speed_ratio": 0.35,
+		"grip_factor": 6.0,
+		"rotation_speed_base": 1.0,
+	},
+	"armored_car": {
+		"forward_acceleration": 55.0,
+		"brake_deceleration": 120.0,
+		"natural_deceleration": 30.0,
+		"reverse_speed_ratio": 0.30,
+		"grip_factor": 5.0,
+		"rotation_speed_base": 0.85,
+	},
+	"tank": {
+		"forward_acceleration": 40.0,
+		"brake_deceleration": 100.0,
+		"natural_deceleration": 25.0,
+		"reverse_speed_ratio": 0.25,
+		"grip_factor": 4.0,
+		"rotation_speed_base": 0.7,
+	},
+}
+
+func _apply_vehicle_type_physics() -> void:
+	"""根据当前车辆类型设置驾驶物理参数"""
+	var config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
+	if config == null:
+		return
+	var vehicle_type_id: String = config.get("车辆类型", "improved_sedan") as String
+	var preset: Dictionary = VEHICLE_PHYSICS_PRESETS.get(vehicle_type_id, VEHICLE_PHYSICS_PRESETS["improved_sedan"])
+	velocity_component.forward_acceleration = float(preset.get("forward_acceleration", 80.0))
+	velocity_component.brake_deceleration = float(preset.get("brake_deceleration", 150.0))
+	velocity_component.natural_deceleration = float(preset.get("natural_deceleration", 40.0))
+	velocity_component.reverse_speed_ratio = float(preset.get("reverse_speed_ratio", 0.35))
+	velocity_component.grip_factor = float(preset.get("grip_factor", 6.0))
+	rotation_speed = float(preset.get("rotation_speed_base", 1.0))
+
+func _get_turn_speed_factor(speed_ratio: float) -> float:
+	"""速度对转向灵敏度的影响曲线。
+	速度 0%→0.3x（原地几乎不能转），30%→1.0x（最灵活），100%→0.5x（高速不灵活）"""
+	if speed_ratio < 0.05:
+		return 0.3
+	elif speed_ratio < 0.3:
+		return lerp(0.3, 1.0, speed_ratio / 0.3)
+	else:
+		return lerp(1.0, 0.5, (speed_ratio - 0.3) / 0.7)
+
+func get_drift_angle() -> float:
+	return velocity_component.drift_angle
+
+func is_drifting() -> bool:
+	return velocity_component.is_drifting
+
+func set_terrain(speed_mult: float, grip_mult: float) -> void:
+	"""由地形 Area2D 调用，设置当前地形修正。液气悬挂减半地形减速惩罚。"""
+	var effective_speed_mult: float = speed_mult
+	if hydro_pneumatic_half_penalty and effective_speed_mult < 1.0:
+		var penalty: float = 1.0 - effective_speed_mult
+		effective_speed_mult = 1.0 - penalty * 0.5
+	velocity_component.terrain_speed_multiplier = effective_speed_mult
+	velocity_component.terrain_grip_multiplier = grip_mult
+
+func reset_terrain() -> void:
+	velocity_component.terrain_speed_multiplier = 1.0
+	velocity_component.terrain_grip_multiplier = 1.0
 
 func on_arena_difficulty_increased(difficulty: int):
 	var health_regeneration_quantity = MetaProgression.get_upgrade_count("health_regeneration")

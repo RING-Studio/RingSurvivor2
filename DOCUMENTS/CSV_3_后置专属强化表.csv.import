@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c4lxj0dmi50l5"
+
+[deps]
+
+files=["res://DOCUMENTS/CSV_3_后置专属强化表.名称.translation", "res://DOCUMENTS/CSV_3_后置专属强化表.品质.translation", "res://DOCUMENTS/CSV_3_后置专属强化表.最大等级.translation", "res://DOCUMENTS/CSV_3_后置专属强化表.专属于.translation", "res://DOCUMENTS/CSV_3_后置专属强化表.效果简述.translation"]
+
+source_file="res://DOCUMENTS/CSV_3_后置专属强化表.csv"
+dest_files=["res://DOCUMENTS/CSV_3_后置专属强化表.名称.translation", "res://DOCUMENTS/CSV_3_后置专属强化表.品质.translation", "res://DOCUMENTS/CSV_3_后置专属强化表.最大等级.translation", "res://DOCUMENTS/CSV_3_后置专属强化表.专属于.translation", "res://DOCUMENTS/CSV_3_后置专属强化表.效果简述.translation"]
+
+[params]
+
+compress=true
+delimiter=0

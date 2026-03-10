@@ -177,7 +177,7 @@ func _update_sortie_cost_label() -> void:
 		return
 	var cost: Dictionary = EquipmentCostData.calc_total_sortie_cost(config)
 	var cost_text: String = EquipmentCostData.format_cost(cost)
-	var can_afford: bool = EquipmentCostData.can_afford(cost, GameManager.money, GameManager.materials)
+	var can_afford: bool = EquipmentCostData.can_afford(cost, GameManager.materials)
 	var color: String = "#88cc88" if can_afford else "#ff6666"
 	sortie_cost_label.bbcode_enabled = true
 	sortie_cost_label.text = "[color=#aaaaaa]预估出击费用：[/color][color=%s]%s[/color]" % [color, cost_text]

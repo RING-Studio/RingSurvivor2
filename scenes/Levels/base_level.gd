@@ -105,11 +105,11 @@ func _get_boss_id_for_objective(obj_id: String) -> String:
 	return ""
 
 func _get_victory_bonus() -> Dictionary:
-	"""子类覆写：返回基础通关奖励 {"money": int, "materials": {type: amount}}"""
+	"""子类覆写：返回基础通关奖励 {"pollution_energy": int, "materials": {type: amount}}"""
 	return {}
 
 func _get_objective_rewards() -> Dictionary:
-	"""子类覆写：返回次要目标奖励表 {obj_id: {"money": int, "materials": {}, "display_name": str}}"""
+	"""子类覆写：返回次要目标奖励表 {obj_id: {"pollution_energy": int, "materials": {}, "display_name": str}}"""
 	return {}
 
 

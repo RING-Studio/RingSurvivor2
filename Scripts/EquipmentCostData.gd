@@ -10,9 +10,9 @@ const MAX_ACCESSORY_LEVEL: int = 3
 # ========== 主武器费用 ==========
 const WEAPON_COSTS: Dictionary = {
 	"machine_gun": {},
-	"howitzer": {"money": 300, "scrap_metal": 1},
-	"tank_gun": {"money": 500, "scrap_metal": 2},
-	"missile": {"money": 600, "scrap_metal": 1, "energy_core": 1},
+	"howitzer": {"pollution_energy": 300, "scrap_metal": 1},
+	"tank_gun": {"pollution_energy": 500, "scrap_metal": 2},
+	"missile": {"pollution_energy": 600, "scrap_metal": 1, "energy_core": 1},
 }
 
 # ========== 装甲费用 ==========
@@ -21,49 +21,48 @@ const ARMOR_COSTS: Dictionary = {
 
 # ========== 配件费用 ==========
 const ACCESSORY_COSTS: Dictionary = {
-	# Tier 1 — 基础 (money 100)
-	"mine": {"money": 100},
-	"smoke_grenade": {"money": 100},
-	"spall_liner": {"money": 100},
-	"era_block": {"money": 100},
-	"ir_counter": {"money": 100},
-	"scrap_collector": {"money": 100},
-	"cooling_device": {"money": 100},
-	# Tier 2 — 中级 (money 200)
-	"decoy_drone": {"money": 200},
-	"chaff_launcher": {"money": 200},
-	"flare_dispenser": {"money": 200},
-	"nano_armor": {"money": 200},
-	"med_spray": {"money": 200},
-	"kinetic_barrier": {"money": 200},
-	"fuel_injector_module": {"money": 200},
-	"adrenaline_stim": {"money": 200},
-	# Tier 3 — 高级 (money 400 + scrap_metal 1)
-	"radio_support": {"money": 400, "scrap_metal": 1},
-	"laser_suppress": {"money": 400, "scrap_metal": 1},
-	"external_missile": {"money": 400, "scrap_metal": 1},
-	"cluster_mine": {"money": 400, "scrap_metal": 1},
-	"repair_beacon": {"money": 400, "scrap_metal": 1},
-	"cryo_canister": {"money": 400, "scrap_metal": 1},
-	"incendiary_canister": {"money": 400, "scrap_metal": 1},
-	"acid_sprayer": {"money": 400, "scrap_metal": 1},
-	"grav_trap": {"money": 400, "scrap_metal": 1},
-	"grapeshot_pod": {"money": 400, "scrap_metal": 1},
-	# Tier 4 — 顶级 (money 600 + 特殊素材 2)
-	"auto_turret": {"money": 600, "scrap_metal": 2},
-	"emp_pulse": {"money": 600, "energy_core": 2},
-	"shield_emitter": {"money": 600, "energy_core": 2},
-	"thunder_coil": {"money": 600, "energy_core": 2},
-	"orbital_ping": {"money": 600, "energy_core": 2},
-	"ballistic_computer_pod": {"money": 600, "scrap_metal": 2},
-	"jammer_field": {"money": 600, "scrap_metal": 2},
-	"overwatch_uav": {"money": 600, "scrap_metal": 2},
-	"sonar_scanner": {"money": 600, "scrap_metal": 2},
+	# Tier 1 — 白品质 (pollution_energy 100)
+	"mine": {"pollution_energy": 100},
+	"smoke_grenade": {"pollution_energy": 100},
+	"spall_liner": {"pollution_energy": 100},
+	"era_block": {"pollution_energy": 100},
+	"ir_counter": {"pollution_energy": 100},
+	"scrap_collector": {"pollution_energy": 100},
+	"cooling_device": {"pollution_energy": 100},
+	# Tier 2 — 蓝品质 (pollution_energy 200)
+	"decoy_drone": {"pollution_energy": 200},
+	"chaff_launcher": {"pollution_energy": 200},
+	"flare_dispenser": {"pollution_energy": 200},
+	"nano_armor": {"pollution_energy": 200},
+	"med_spray": {"pollution_energy": 200},
+	"kinetic_barrier": {"pollution_energy": 200},
+	"fuel_injector_module": {"pollution_energy": 200},
+	"adrenaline_stim": {"pollution_energy": 200},
+	# Tier 3 — 紫品质 (pollution_energy 400 + scrap_metal 1)
+	"radio_support": {"pollution_energy": 400, "scrap_metal": 1},
+	"laser_suppress": {"pollution_energy": 400, "scrap_metal": 1},
+	"external_missile": {"pollution_energy": 400, "scrap_metal": 1},
+	"cluster_mine": {"pollution_energy": 400, "scrap_metal": 1},
+	"repair_beacon": {"pollution_energy": 400, "scrap_metal": 1},
+	"cryo_canister": {"pollution_energy": 400, "scrap_metal": 1},
+	"incendiary_canister": {"pollution_energy": 400, "scrap_metal": 1},
+	"acid_sprayer": {"pollution_energy": 400, "scrap_metal": 1},
+	"grav_trap": {"pollution_energy": 400, "scrap_metal": 1},
+	"grapeshot_pod": {"pollution_energy": 400, "scrap_metal": 1},
+	# Tier 4 — 红品质 (pollution_energy 600 + 特殊素材 2)
+	"auto_turret": {"pollution_energy": 600, "scrap_metal": 2},
+	"emp_pulse": {"pollution_energy": 600, "energy_core": 2},
+	"shield_emitter": {"pollution_energy": 600, "energy_core": 2},
+	"thunder_coil": {"pollution_energy": 600, "energy_core": 2},
+	"orbital_ping": {"pollution_energy": 600, "energy_core": 2},
+	"ballistic_computer_pod": {"pollution_energy": 600, "scrap_metal": 2},
+	"jammer_field": {"pollution_energy": 600, "scrap_metal": 2},
+	"overwatch_uav": {"pollution_energy": 600, "scrap_metal": 2},
+	"sonar_scanner": {"pollution_energy": 600, "scrap_metal": 2},
 }
 
 # ========== 素材显示名称 ==========
 const MATERIAL_DISPLAY_NAMES: Dictionary = {
-	"money": "金币",
 	"pollution_energy": "污染能量",
 	"scarab_chitin": "甲虫甲壳",
 	"scrap_metal": "废金属",
@@ -84,10 +83,7 @@ static func get_accessory_total_cost(accessory_id: String, level: int) -> Dictio
 	var extra_levels: int = level - 1
 	for key in base:
 		var base_val: int = int(base[key])
-		if key == "money":
-			result[key] = base_val + int(base_val * 0.5) * extra_levels
-		else:
-			result[key] = base_val + base_val * extra_levels
+		result[key] = base_val + int(base_val * 0.5) * extra_levels
 	return result
 
 static func get_weapon_cost(weapon_id: String) -> Dictionary:
@@ -129,33 +125,25 @@ static func calc_total_sortie_cost(vehicle_config: Dictionary) -> Dictionary:
 
 	return total
 
-static func can_afford(total_cost: Dictionary, money: int, materials: Dictionary) -> bool:
-	"""检查玩家是否能承担出击费用。"""
+static func can_afford(total_cost: Dictionary, materials: Dictionary) -> bool:
+	"""检查玩家是否能承担出击费用。所有资源（含污染能量）统一在 materials 中查询。"""
 	for resource_type in total_cost:
 		var needed: int = int(total_cost[resource_type])
 		if needed <= 0:
 			continue
-		if resource_type == "money":
-			if money < needed:
-				return false
-		else:
-			var owned: int = int(materials.get(resource_type, 0))
-			if owned < needed:
-				return false
+		var owned: int = int(materials.get(resource_type, 0))
+		if owned < needed:
+			return false
 	return true
 
-static func get_missing_resources(total_cost: Dictionary, money: int, materials: Dictionary) -> Array[String]:
+static func get_missing_resources(total_cost: Dictionary, materials: Dictionary) -> Array[String]:
 	"""返回不足的资源描述列表（用于 UI 提示）。"""
 	var missing: Array[String] = []
 	for resource_type in total_cost:
 		var needed: int = int(total_cost[resource_type])
 		if needed <= 0:
 			continue
-		var owned: int = 0
-		if resource_type == "money":
-			owned = money
-		else:
-			owned = int(materials.get(resource_type, 0))
+		var owned: int = int(materials.get(resource_type, 0))
 		if owned < needed:
 			var name: String = get_material_name(resource_type)
 			missing.append("%s（需 %d / 拥有 %d）" % [name, needed, owned])
@@ -166,11 +154,11 @@ static func format_cost(cost: Dictionary) -> String:
 	if cost.is_empty():
 		return "免费"
 	var parts: Array[String] = []
-	# money 优先显示
-	if cost.has("money"):
-		parts.append("%s %d" % [get_material_name("money"), int(cost["money"])])
+	# 污染能量优先显示
+	if cost.has("pollution_energy"):
+		parts.append("%s %d" % [get_material_name("pollution_energy"), int(cost["pollution_energy"])])
 	for key in cost:
-		if key == "money":
+		if key == "pollution_energy":
 			continue
 		parts.append("%s %d" % [get_material_name(key), int(cost[key])])
 	return ", ".join(parts)

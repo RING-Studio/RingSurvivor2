@@ -168,32 +168,32 @@ func _setup_objectives() -> void:
 func _get_victory_bonus() -> Dictionary:
 	match GameManager.current_mission_id:
 		"containment":
-			return {"money": 300}
+			return {"pollution_energy": 300}
 		"extermination":
-			return {"money": 320}
+			return {"pollution_energy": 320}
 		"outpost_defense":
-			return {"money": 350}
+			return {"pollution_energy": 350}
 		"high_risk_sweep":
-			return {"money": 500}
+			return {"pollution_energy": 500}
 	return {}
 
 func _get_objective_rewards() -> Dictionary:
 	match GameManager.current_mission_id:
 		"containment":
 			return {
-				"kill_elites": {"display_name": "击杀 15 只精英敌人", "money": 200, "materials": {"bio_sample": 2}},
+				"kill_elites": {"display_name": "击杀 15 只精英敌人", "pollution_energy": 200, "materials": {"bio_sample": 2}},
 			}
 		"extermination":
 			return {
-				"kill_elites_bonus": {"display_name": "击杀 10 只精英敌人", "money": 180},
+				"kill_elites_bonus": {"display_name": "击杀 10 只精英敌人", "pollution_energy": 180},
 			}
 		"outpost_defense":
 			return {
-				"defend_no_hit": {"display_name": "据点血量保持 50% 以上", "money": 250, "materials": {"energy_core": 1}},
+				"defend_no_hit": {"display_name": "据点血量保持 50% 以上", "pollution_energy": 250, "materials": {"energy_core": 1}},
 			}
 		"high_risk_sweep":
 			return {
-				"kill_15_elites": {"display_name": "击杀 25 只精英敌人", "money": 300, "materials": {"acid_gland": 2}},
+				"kill_15_elites": {"display_name": "击杀 25 只精英敌人", "pollution_energy": 300, "materials": {"acid_gland": 2}},
 			}
 	return {}
 

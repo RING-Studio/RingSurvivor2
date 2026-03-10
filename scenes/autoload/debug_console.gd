@@ -244,8 +244,8 @@ func _execute_command(cmd: String) -> void:
 			_cmd_xp(parts)
 		"pollution":
 			_cmd_pollution(parts)
-		"money":
-			_cmd_money(parts)
+		"pe", "pollution_energy":
+			_cmd_pollution_energy(parts)
 		"kill":
 			_cmd_kill()
 		"list":
@@ -279,7 +279,7 @@ func _cmd_help() -> void:
 [color=cyan]unlock level <id>[/color] — 解锁关卡
 [color=cyan]unlock all[/color] — 解锁全部关卡
 [color=cyan]unlock_acc <id>/all[/color] — 解锁配件(ua为简写)
-[color=cyan]add money <n>[/color] — 增加金币
+[color=cyan]add pe <n>[/color] — 增加污染能量
 [color=cyan]add <material_id> <n>[/color] — 增加素材
 [color=cyan]get <upgrade_id> [n][/color] — 获取升级（关卡内）
 [color=cyan]god[/color] — 切换无敌模式
@@ -287,7 +287,7 @@ func _cmd_help() -> void:
 [color=cyan]lose[/color] — 立即失败（关卡内）
 [color=cyan]xp <n>[/color] — 增加经验（关卡内）
 [color=cyan]kill[/color] — 击杀所有敌人（关卡内）
-[color=cyan]money[/color] — 查看当前金币
+[color=cyan]pe[/color] — 查看当前污染能量
 [color=cyan]pollution <n>[/color] — 设置污染值
 [color=cyan]time <day> <phase>[/color] — 设置天数/时段
 [color=cyan]list missions[/color] — 列出所有关卡
@@ -334,15 +334,15 @@ func _cmd_unlock(parts: PackedStringArray) -> void:
 
 func _cmd_add(parts: PackedStringArray) -> void:
 	if parts.size() < 3:
-		_print_output("[color=red]用法: add money <n> 或 add <material_id> <n>[/color]")
+		_print_output("[color=red]用法: add pe <n> 或 add <material_id> <n>[/color]")
 		return
 
 	var target: String = parts[1].to_lower()
 	var amount: int = int(parts[2])
 
-	if target == "money":
-		GameManager.money += amount
-		_print_output("[color=lime]金币 +%d → %d[/color]" % [amount, GameManager.money])
+	if target == "pe" or target == "pollution_energy":
+		GameManager.pollution_energy += amount
+		_print_output("[color=lime]污染能量 +%d → %d[/color]" % [amount, GameManager.pollution_energy])
 	else:
 		# 怪物素材
 		var mat_id: String = parts[1]  # 保留原始大小写
@@ -451,8 +451,8 @@ func _cmd_pollution(parts: PackedStringArray) -> void:
 	_print_output("[color=lime]污染值已设为 %d[/color]" % value)
 
 
-func _cmd_money(parts: PackedStringArray) -> void:
-	_print_output("当前金币: %d" % GameManager.money)
+func _cmd_pollution_energy(parts: PackedStringArray) -> void:
+	_print_output("当前污染能量: %d" % GameManager.pollution_energy)
 
 
 func _cmd_kill() -> void:
@@ -548,7 +548,7 @@ func _cmd_npc(parts: PackedStringArray) -> void:
 func _cmd_info() -> void:
 	_print_output("[color=cyan]===== 游戏状态总览 =====[/color]")
 	_print_output("天数: %d  时段: %d/%d" % [GameManager.day, GameManager.time_phase, GameManager.PHASES_PER_DAY])
-	_print_output("污染值: %d  金币: %d" % [GameManager.pollution, GameManager.money])
+	_print_output("污染值: %d  污染能量: %d" % [GameManager.pollution, GameManager.pollution_energy])
 	_print_output("当前任务: %s" % GameManager.current_mission_id)
 	_print_output("当前章节: %d" % GameManager.chapter)
 	_print_output("当前车辆: %d" % GameManager.current_vehicle)

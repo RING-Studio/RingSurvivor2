@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://ses8ph5g8gyj"
+
+[deps]
+
+files=["res://DOCUMENTS/CSV_0_系统说明.说明.translation"]
+
+source_file="res://DOCUMENTS/CSV_0_系统说明.csv"
+dest_files=["res://DOCUMENTS/CSV_0_系统说明.说明.translation"]
+
+[params]
+
+compress=true
+delimiter=0

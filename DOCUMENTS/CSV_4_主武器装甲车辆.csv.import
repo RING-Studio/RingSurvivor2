@@ -1,0 +1,14 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c2isi7yy2a2ob"
+
+[deps]
+
+source_file="res://DOCUMENTS/CSV_4_主武器装甲车辆.csv"
+
+[params]
+
+compress=true
+delimiter=0

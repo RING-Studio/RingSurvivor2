@@ -107,21 +107,21 @@ func _setup_objectives() -> void:
 func _get_victory_bonus() -> Dictionary:
 	match GameManager.current_mission_id:
 		"titan_hunt":
-			return {"money": 400, "materials": {"scrap_metal": 1}}
+			return {"pollution_energy": 400, "materials": {"scrap_metal": 1}}
 		"hive_assault":
-			return {"money": 450, "materials": {"bio_sample": 2}}
+			return {"pollution_energy": 450, "materials": {"bio_sample": 2}}
 	return {}
 
 func _get_objective_rewards() -> Dictionary:
 	match GameManager.current_mission_id:
 		"titan_hunt":
 			return {
-				"titan_kill_fast": {"display_name": "120 秒内击杀巨兽", "money": 300, "materials": {"scarab_chitin": 2}},
+				"titan_kill_fast": {"display_name": "120 秒内击杀巨兽", "pollution_energy": 300, "materials": {"scarab_chitin": 2}},
 			}
 		"hive_assault":
 			return {
-				"kill_bloats": {"display_name": "击杀 30 只膨爆蜱", "money": 150},
-				"collect_samples": {"display_name": "收集 10 个生物样本", "money": 200, "materials": {"spore_sample": 1}},
+				"kill_bloats": {"display_name": "击杀 30 只膨爆蜱", "pollution_energy": 150},
+				"collect_samples": {"display_name": "收集 10 个生物样本", "pollution_energy": 200, "materials": {"spore_sample": 1}},
 			}
 	return {}
 

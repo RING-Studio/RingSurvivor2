@@ -1,0 +1,8 @@
+物品ID,显示名称,类型,描述,获取方式,补充说明
+pollution_energy,污染能量,基础货币,唯一通用货币 用于出击费用和配装,任务通关奖励/次要目标奖励/章节完成奖励/升级返还,初始100000;局内由污染转化器将击败敌人产生的污染转化而来
+scrap_metal,废金属,素材,基础制造素材,RustHulk掉落(10~15%)/salvage_run任务奖励,用于紫/红品质配件出击费用
+energy_core,能量核心,素材,高级能源素材,salvage_run收集(30%)/high_risk_sweep掉落(15%),用于红品质配件出击费用
+bio_sample,生物样本,素材,生物研究材料,BloatTick掉落(15~40%)/hive_assault收集目标,第二章完成奖励×5
+spore_sample,孢子样本,素材,真菌研究材料,SporeCaster掉落(10~12%),第三章完成奖励×5
+acid_gland,酸液腺,素材,化学材料,AcidSpitter掉落(10%),第二章完成奖励×3
+scarab_chitin,甲虫甲壳,素材,生物装甲材料,SandScarab掉落(6~10%)/DuneBeetle掉落(6%),titan_hunt额外奖励

@@ -62,7 +62,7 @@ const MISSIONS: Array[Dictionary] = [
 		"difficulty": 1,
 		"time_cost": 1,
 		"allow_phases": [1, 2, 3],
-		"reward_preview": "能量 +200",
+		"reward_preview": "污染能量 +200",
 		"pollution_rules": {
 			"victory": {"mult": 0.95, "add": 250},
 			"defeat": {"mult": 1.00, "add": 300}
@@ -81,7 +81,7 @@ const MISSIONS: Array[Dictionary] = [
 		"difficulty": 1,
 		"time_cost": 1,
 		"allow_phases": [1, 2, 3],
-		"reward_preview": "能量 +260",
+		"reward_preview": "污染能量 +260",
 		"pollution_rules": {
 			"victory": {"mult": 0.92, "add": 280},
 			"defeat": {"mult": 1.00, "add": 300}
@@ -100,7 +100,7 @@ const MISSIONS: Array[Dictionary] = [
 		"difficulty": 2,
 		"time_cost": 1,
 		"allow_phases": [1, 2, 3],
-		"reward_preview": "能量 +300",
+		"reward_preview": "污染能量 +300",
 		"pollution_rules": {
 			"victory": {"mult": 0.80, "add": 320},
 			"defeat": {"mult": 1.00, "add": 300}
@@ -119,7 +119,7 @@ const MISSIONS: Array[Dictionary] = [
 		"difficulty": 2,
 		"time_cost": 1,
 		"allow_phases": [1, 2],
-		"reward_preview": "能量 +320",
+		"reward_preview": "污染能量 +320",
 		"pollution_rules": {
 			"victory": {"mult": 0.88, "add": 300},
 			"defeat": {"mult": 1.00, "add": 300}
@@ -138,7 +138,7 @@ const MISSIONS: Array[Dictionary] = [
 		"difficulty": 3,
 		"time_cost": 1,
 		"allow_phases": [1, 2],
-		"reward_preview": "能量 +350",
+		"reward_preview": "污染能量 +350",
 		"pollution_rules": {
 			"victory": {"mult": 0.85, "add": 350},
 			"defeat": {"mult": 1.00, "add": 350}
@@ -157,7 +157,7 @@ const MISSIONS: Array[Dictionary] = [
 		"difficulty": 3,
 		"time_cost": 2,
 		"allow_phases": [1, 2],
-		"reward_preview": "能量 +400",
+		"reward_preview": "污染能量 +400",
 		"pollution_rules": {
 			"victory": {"mult": 0.75, "add": 400},
 			"defeat": {"mult": 1.00, "add": 300}
@@ -177,7 +177,7 @@ const MISSIONS: Array[Dictionary] = [
 		"difficulty": 4,
 		"time_cost": 2,
 		"allow_phases": [1, 2],
-		"reward_preview": "能量 +450",
+		"reward_preview": "污染能量 +450",
 		"pollution_rules": {
 			"victory": {"mult": 0.70, "add": 450},
 			"defeat": {"mult": 1.00, "add": 350}
@@ -198,7 +198,7 @@ const MISSIONS: Array[Dictionary] = [
 		"difficulty": 4,
 		"time_cost": 2,
 		"allow_phases": [1, 2],
-		"reward_preview": "能量 +500",
+		"reward_preview": "污染能量 +500",
 		"pollution_rules": {
 			"victory": {"mult": 0.85, "add": 500},
 			"defeat": {"mult": 1.00, "add": 300}
@@ -217,7 +217,7 @@ const MISSIONS: Array[Dictionary] = [
 		"difficulty": 1,
 		"time_cost": 1,
 		"allow_phases": [1, 2, 3],
-		"reward_preview": "能量 +100",
+		"reward_preview": "污染能量 +100",
 		"pollution_rules": {
 			"victory": {"mult": 0.95, "add": 200},
 			"defeat": {"mult": 1.00, "add": 300}
@@ -226,7 +226,7 @@ const MISSIONS: Array[Dictionary] = [
 		"sortie_conditions": [
 			{"type": "min_day", "value": 1, "display": "第 1 天以后"},
 			{"type": "max_pollution", "value": 5000, "display": "污染度 ≤ 5000"},
-			{"type": "min_money", "value": 50, "display": "金币 ≥ 50"}
+			{"type": "min_pollution_energy", "value": 50, "display": "污染能量 ≥ 50"}
 		],
 		"objectives": [
 			{"id": "test_survive", "display_name": "存活 60 秒", "primary": true},
@@ -359,8 +359,8 @@ static func check_sortie_condition(cond: Dictionary) -> bool:
 			if config == null:
 				return false
 			return config.get("装甲类型", "") == str(value)
-		"min_money":
-			return GameManager.money >= int(value)
+		"min_pollution_energy":
+			return GameManager.pollution_energy >= int(value)
 		"cleared_mission":
 			return GameManager.get_mission_clear_count(str(value)) > 0
 	return true

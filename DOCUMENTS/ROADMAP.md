@@ -1,6 +1,6 @@
 # ROADMAP
 
-更新日期：2026-02-19（阶段16-D完成 + 阶段16-C完成 + 阶段16-A完成 + 阶段15完整 + 阶段14完成）
+更新日期：2026-03-08（阶段16-E完成 + 阶段16-D完成 + 阶段16-C完成 + 阶段16-B完成 + 阶段16-A完成 + 阶段15完整 + 阶段14完成）
 
 ## 资料口径与过期说明
 - 主口径：`DOCUMENTS/升级合集.md`、`DOCUMENTS/配件系统实现方案.md`、`DOCUMENTS/关卡.md`、`DOCUMENTS/策划书v2.md`
@@ -388,6 +388,30 @@
 
 ---
 
+## 阶段 16-B：LevelBoss 独立场景 + 配装出击费用系统 ✅ 已完成（2026-02-19）
+目标
+- 为 Boss 关卡创建独立场景，实现完整的配装出击费用系统
+主要工作
+- 16-B.1 ✅ LevelBoss 独立关卡场景
+  - `scenes/Levels/LevelBoss/`：Boss 战专用关卡（中型场地 9600×5400）
+  - `level_boss.gd` extends BaseLevel，覆写所有虚方法
+  - `boss_enemy_manager.gd`：Boss 关卡专用敌人管理器
+  - 外围 + 中央 Boss 竞技场两区域，进入中央区域触发 Boss 生成
+  - titan_hunt / hive_assault 从 LevelTest 迁移到 LevelBoss
+  - `MISSION_SCENE_MAP` 更新：titan_hunt/hive_assault → LevelBoss
+- 16-B.2 ✅ 配装出击费用系统（Mark E.2：策划书 5B.3）
+  - `EquipmentCostData.gd`：装备出击费用表（主武器/配件分 4 个费用层级）
+  - `GameManager` 新增：`get_total_sortie_cost()`、`can_afford_sortie()`、`deduct_sortie_cost()`
+  - `MissionMap`：任务详情面板显示出击费用及资源余额，资源不足时禁止出击
+  - `MilitaryCamp`：出击时自动扣除费用
+  - `CarEditor/ListDisplay`：装备详情显示出击费用
+  - `DebugConsole`：`cost` 命令查看当前配装出击费用
+验收标准
+- titan_hunt/hive_assault 使用 LevelBoss 场景，Boss 按区域触发生成
+- 出击费用按配装计算，资源不足时禁止出击
+
+---
+
 ## 阶段 16-C：目标奖励系统 + 军需官 NPC ✅ 已完成（2026-02-19）
 目标
 - 实现关卡目标奖励系统，让次要目标有实际收益
@@ -444,6 +468,87 @@
 
 ---
 
+## 阶段 16-E：配装界面优化 + 出击条件系统 + HUD修复 ✅ 已完成（2026-03-06）
+目标
+- 优化配装界面交互体验，实现出击条件系统，修复 ProgressionHUD
+主要工作
+- 16-E.1 ✅ 配装界面优化
+  - 操作按钮重构：解锁/装备/卸下合并为单个 ActionButton（按状态切换文本）
+  - 新增升级/降级按钮（UpgradeButton / DowngradeButton），非配件类型时 disabled
+  - 按钮改为 disabled 状态而非隐藏（未选中部件时仍隐藏）
+  - 信息面板优化：未解锁显示解锁条件而非效果，解锁后显示当前等级效果
+  - 费用显示在信息和按钮之间（CostLabel），始终可见
+  - 新增预估总出击费用显示（SortieCostLabel），可负担绿色/不可负担红色
+- 16-E.2 ✅ 出击条件系统
+  - `MissionData.gd` 新增 `sortie_conditions` 字段：支持 min/max_pollution、min/max_day、has_weapon、has_armor、min_pollution_energy、cleared_mission 等条件类型
+  - `check_sortie_condition()` / `evaluate_sortie_conditions()` / `all_sortie_conditions_met()` 三个查询函数
+  - 任务信息面板显示条件列表：满足绿色 + checkmark，不满足红色 + cross
+  - 条件不满足时出击按钮 disabled，文本变为「条件未满足 | 费用」
+- 16-E.3 ✅ 出击按钮费用显示
+  - 确认出击按钮始终显示费用：「确认出击 | 金币 100」
+  - 可负担 → 绿色字体 + enabled；不可负担 → 红色字体「资源不足 | 费用」+ disabled
+  - 条件未满足 → 红色字体「条件未满足 | 费用」+ disabled
+- 16-E.4 ✅ ProgressionHUD 修复
+  - 恢复被误删的 `scenes/ui/progression_hud.gd`
+  - 在 `MilitaryCamp.gd._ready()` 中实例化并挂载 ProgressionHUD
+  - 删除旧的 `scenes/Levels/HUD.tscn` + `Scripts/UI/HUD.gd`
+- 16-E.5 ✅ 测试关卡
+  - 新增 `level_test` 任务在 patrol_zone 目的地，含 3 个出击条件（天数/污染度/金币）
+  - 使用 DEFAULT_SCENE_PATH (LevelTest) 场景
+验收标准
+- 配装界面按钮按状态正确切换，费用始终可见
+- 出击条件在任务面板中正确显示并阻止不满足条件的出击
+- ProgressionHUD 在军营正常显示
+涉及文件
+- `Scripts/UI/ListDisplay.gd`：ActionButton/UpgradeButton/DowngradeButton 状态管理
+- `Scripts/CarEditor.gd`：合并按钮回调，新增 sortie_cost_label
+- `scenes/Levels/CarEditor.tscn`：按钮节点重命名，新增 CostLabel + SortieCostLabel
+- `Scripts/MissionData.gd`：新增 sortie_conditions 支持 + level_test 任务
+- `scenes/ui/mission_map.gd`：出击按钮费用+颜色，出击条件显示
+- `scenes/Levels/MilitaryCamp/MilitaryCamp.gd`：实例化 ProgressionHUD
+
+---
+
+## 阶段 17：车辆驾驶系统 + 衍生升级门槛 ✅ 已完成（2026-03-08）
+目标
+- 将"带方向的八向移动"改为有物理感的车辆驾驶
+- 完善衍生升级入池条件
+主要工作
+- 17.1 ✅ 加速系统：W渐进加速/S刹车倒车/无输入自然减速
+  - `velocity_component.gd` 新增 `vehicle_update()` / `vehicle_move()` 车辆物理接口
+  - `current_speed` 标量速度模型，区分前进/倒车/刹车/自然减速
+  - 碰撞后用点积投影保留速度方向
+- 17.2 ✅ 惯性转向 + 漂移系统
+  - 实际移动方向 `_move_direction_angle` 通过 `grip_factor` 渐进跟随车头
+  - 漂移判定：夹角 > 15° 且速度 > 40% 时进入漂移状态
+  - 漂移中碰撞伤害 ×1.5（与 breach_equip 叠加）
+  - 倒车时转向反向（符合真实驾驶）
+- 17.3 ✅ 速度-转向曲线
+  - 静止时转向极慢(0.3×)，30%速度最灵活(1.0×)，满速较慢(0.5×)
+- 17.4 ✅ 地形交互系统
+  - `TerrainZone`（`scenes/component/terrain_zone.gd`）：Area2D 脚本，导出 speed/grip 倍率
+  - 静态栈管理多层地形重叠（后进优先）
+  - 影响敌人速度（存储/恢复原始速度）
+  - 液气悬挂减半地形减速惩罚（`set_terrain()` 中处理）
+- 17.5 ✅ 车型差异化物理参数
+  - `VEHICLE_PHYSICS_PRESETS` 常量表：4种车辆各有不同加速/刹车/抓地力/转向
+  - 改进公务车（灵活）→ 坦克（笨重高惯性）渐进过渡
+- 17.6 ✅ 衍生升级等级门槛（exclusive_for_level）
+  - `upgrade_manager.gd` `initialize_active_pools()` + `_add_exclusive_upgrades_for()` 新增等级检查
+  - `AbilityUpgradeData.gd` 每组配件后置第二个设为 lv2，地雷布雷 lv2、AT lv3
+  - 流血链：碎片淬火 lv1、集束破片 lv2
+验收标准
+- W 按住后车辆渐进加速，松开后惯性滑行
+- 高速急转弯产生可感知的漂移
+- 低速时转向极慢，需要先加速才能灵活转弯
+- 不同车型驾驶手感明显不同
+- 地形区域正确影响速度和抓地力
+- 升级衍生门槛按配置等级生效
+设计文档
+- `DOCUMENTS/驾驶系统设计.md`
+
+---
+
 ## 代码健康度审查（2026-02-19）
 
 ### 已发现问题与修复状态
@@ -459,7 +564,8 @@
 | `:=` 违规使用（4处） | ✅ 已修复 | `player.gd` (const)、`SaveData.gd` (2x函数默认参数)、`upgrade_screen.gd` (const) |
 | 3 个升级缺少 UpgradeEffectManager 配置 | ⚠️ 低风险 | `windmill_spread`、`windmill_speed`、`mine_multi_deploy` 效果由各自控制器/WeaponUpgradeHandler 直接处理，不走 UpgradeEffectManager |
 | 17 个文档设计升级未实现到代码 | ✅ 全部完成 | 数据entry+效果config+图标映射+全部gameplay效果（含9个复杂运行时机制）均已实现 |
-| 62 个后置专属升级缺少图标 | 📋 待绘制 | 见 `DOCUMENTS/HANDOFFS/UPGRADE_ICON_DRAWING.md` |
+| 62 个后置专属升级图标 | ✅ 已绘制 | 2026-02-26 完成，见 `DOCUMENTS/HANDOFFS/UPGRADE_ICON_DRAWING.md` |
+| 88 个现有图标风格审查 | 📋 待审查 | 风格一致性审查，可能需重绘 |
 
 #### 低优先级
 | 问题 | 状态 | 说明 |
@@ -544,7 +650,13 @@
 - NPC 对话进度推进（跨存档持久化）
 - 配件解锁流程（选取→解锁→CarEditor显示→结算新解锁）
 - 结算带出物品系统（能量返还、素材损失比例）
-- 三张关卡场景稳定性（LevelTest/LevelDesert/LevelContaminated 各跑10分钟）
+- 四张关卡场景稳定性（LevelTest/LevelDesert/LevelContaminated/LevelBoss 各跑10分钟）
+- 配装出击费用系统（费用计算、资源不足禁止出击、扣费正确性）
+- 配件预升级系统（Lv1~3 费用递增、卸载重置、局内等级初始化）
+- 出击条件系统（条件检查、UI 显示、条件不满足时禁止出击）
+- 目标奖励系统（通关奖励 + 次要目标奖励发放正确性）
+- LevelBoss Boss 生成与区域触发（进入竞技场→Boss生成→击杀→胜利）
+- 章节完成自动推进（通关→章节奖励→NPC 对话解锁→下一章解锁）
 
 ### Mark T：科技处废除 ✅ 已完成
 - 原有的"科技处"场景（TechScene）和相关逻辑已废除
@@ -580,11 +692,15 @@
 - **DebugConsole**：`unlock_acc <id>` / `unlock_acc all` 命令
 - 武器/装甲解锁条件：怪物素材 + 任务推进（各不相同，具体待定）
 
-#### E.2 装备 / 预制造
+#### E.2 装备 / 预制造 ✅ 已完成（阶段16-B，2026-02-19）
 - 解锁后的配件/武器/装甲可"装备"
 - 装备需花费资源（能量/money、怪物素材等）
 - 资源在**出击时结算**而非装备时扣除
 - 出击时资源不足 → 提示并禁止出击
+- `EquipmentCostData.gd`：装备出击费用表（主武器/配件分 4 个费用层级 T1~T4）
+- `GameManager`：`get_total_sortie_cost()`、`can_afford_sortie()`、`deduct_sortie_cost()`
+- `MissionMap`：出击费用显示 + 资源余额 + 不足时禁止出击
+- `MilitaryCamp`：出击时自动扣除费用
 
 #### E.3 配件预升级 ✅ 已完成（阶段16-D，2026-02-19）
 - 装备某配件后可在车辆编辑器中升级至 Lv.1~3

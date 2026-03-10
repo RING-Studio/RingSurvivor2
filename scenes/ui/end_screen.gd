@@ -93,12 +93,12 @@ func show_settlement(settlement: Dictionary) -> void:
 		materials_label.text = "素材：" + "，".join(parts)
 
 	# 通关奖励
-	var vb_money: int = int(settlement.get("victory_bonus_money", 0))
+	var vb_pe: int = int(settlement.get("victory_bonus_pe", 0))
 	var vb_mats: Dictionary = settlement.get("victory_bonus_materials", {})
-	if vb_money > 0 or not vb_mats.is_empty():
+	if vb_pe > 0 or not vb_mats.is_empty():
 		var vb_parts: Array[String] = []
-		if vb_money > 0:
-			vb_parts.append("金币 +%d" % vb_money)
+		if vb_pe > 0:
+			vb_parts.append("污染能量 +%d" % vb_pe)
 		for mat_type in vb_mats:
 			var display_name: String = MATERIAL_DISPLAY_NAMES.get(mat_type, mat_type)
 			vb_parts.append("%s ×%d" % [display_name, int(vb_mats[mat_type])])
@@ -117,9 +117,9 @@ func show_settlement(settlement: Dictionary) -> void:
 		settlement_container.add_child(obj_header)
 		for detail in obj_details:
 			var obj_parts: Array[String] = []
-			var obj_money: int = int(detail.get("money", 0))
-			if obj_money > 0:
-				obj_parts.append("金币 +%d" % obj_money)
+			var obj_pe: int = int(detail.get("pollution_energy", 0))
+			if obj_pe > 0:
+				obj_parts.append("污染能量 +%d" % obj_pe)
 			var obj_mats: Dictionary = detail.get("materials", {})
 			for mat_type in obj_mats:
 				var display_name: String = MATERIAL_DISPLAY_NAMES.get(mat_type, mat_type)

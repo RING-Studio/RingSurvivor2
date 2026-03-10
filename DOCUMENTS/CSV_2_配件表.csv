@@ -1,0 +1,50 @@
+ID,名称,品质,最大等级,效果简述,出击费用(Lv1),图标
+mine,反装甲触发雷,蓝,4,触雷基伤5/lv 上限10+5lv,白:100PE,mine.png
+cooling_device,冷却装置,红,3,冷却类配件冷却+15%/lv,白:100PE,cooling_device.png
+smoke_grenade,多谱烟幕弹,蓝,5,减速区域 10s装填,白:100PE,smoke_grenade.png
+spall_liner,防破片内衬,蓝,1,抵御1次致命击穿,白:100PE,spall_liner.png
+era_block,爆炸反应装甲,紫,1,抵御1次致命伤害,白:100PE,era_block.png
+ir_counter,红外对抗套件,红,1,5m内远程敌穿甲=0,白:100PE,ir_counter.png
+scrap_collector,废料回收器,白,5,击杀概率回收碎片,白:100PE,scrap_collector.png
+repair_kit,维护工具箱,白,9,每Ns回复1耐久(15/12/.../4s),—(局内获得),repair_kit.png
+cabin_ac,车载空调,白,5,回复耐久时冷却+5%/lv 3s,—(局内获得),cabin_ac.png
+heat_sink,散热器,白,5,耐久-5/lv 低耐久→冷却↑,—(局内获得),heat_sink.png
+christie_suspension,克里斯蒂悬挂,蓝,5,移速+10%/lv,—(局内获得),christie_suspension.png
+gas_turbine,燃气轮机,紫,3,移速+15%/lv,—(局内获得),gas_turbine.png
+hydro_pneumatic,液气悬挂,紫,1,移速惩罚减半,—(局内获得),hydro_pneumatic.png
+addon_armor,附加复合装甲,蓝,5,耐久+4/lv 击穿减伤5%/lv,—(局内获得),addon_armor.png
+relief_valve,泄压阀,蓝,6,击穿减伤10%/lv,—(局内获得),relief_valve.png
+emergency_repair,应急抢修,白,5,低30%→每5s回复1+lv,—(局内获得),emergency_repair.png
+reinforced_bulkhead,复合隔舱,蓝,3,免死次数1+lv,—(局内获得),reinforced_bulkhead.png
+kinetic_buffer,动能缓冲层,蓝,5,非击穿减伤6%/lv,—(局内获得),kinetic_buffer.png
+overpressure_limiter,过压限制器,紫,4,连续命中后2s受伤-8%/lv,—(局内获得),overpressure_limiter.png
+mobility_servos,伺服助力,白,5,转向+12%/lv,—(局内获得),mobility_servos.png
+target_computer,火控计算机,蓝,5,偏差修正+10%/lv,—(局内获得),target_computer.png
+breach_equip,破障设备,白,4,撞击伤害=速度×耐久×0.5lv,—(局内获得),breach_equip.png
+decoy_drone,诱饵无人机,蓝,5,周期生成诱饵吸引敌人,蓝:200PE,decoy_drone.png
+chaff_launcher,箔条发射器,蓝,5,释放箔条干扰远程敌人,蓝:200PE,chaff_launcher.png
+flare_dispenser,热焰干扰弹,蓝,5,释放热焰生成短时诱饵,蓝:200PE,flare_dispenser.png
+nano_armor,纳米装甲胶,紫,4,周期修复耐久+临时护盾,蓝:200PE,nano_armor.png
+med_spray,纳米修复喷雾,白,5,周期范围回复耐久,蓝:200PE,med_spray.png
+kinetic_barrier,动能屏障,红,3,展开屏障减伤,蓝:200PE,kinetic_barrier.png
+fuel_injector_module,燃料增压模块,白,5,短时冲刺速度提升,蓝:200PE,fuel_injector_module.png
+adrenaline_stim,肾上腺素针剂,白,4,低血量时移速射速提升,蓝:200PE,adrenaline_stim.png
+radio_support,火力校射电台,紫,3,延时炮击锁定区域伤害,紫:400PE+1废金属,radio_support.png
+laser_suppress,激光压制,红,3,持续激光对最近敌人伤害,紫:400PE+1废金属,laser_suppress.png
+external_missile,外挂导弹,紫,3,对最近敌追踪导弹爆炸,紫:400PE+1废金属,external_missile.png
+cluster_mine,集束地雷,紫,3,延时爆炸并散布子雷,紫:400PE+1废金属,cluster_mine.png
+repair_beacon,维修信标,蓝,5,放置信标范围回复耐久,紫:400PE+1废金属,repair_beacon.png
+cryo_canister,冷凝抑制器,蓝,5,投射冻结区域减速敌人,紫:400PE+1废金属,cryo_canister.png
+incendiary_canister,温压投射器,蓝,5,投射燃烧区域持续伤害,紫:400PE+1废金属,incendiary_canister.png
+acid_sprayer,酸蚀喷射器,蓝,5,锥形持续伤害降低敌方护甲,紫:400PE+1废金属,acid_sprayer.png
+grav_trap,引力陷阱,紫,4,生成牵引场拉敌人向中心,紫:400PE+1废金属,grav_trap.png
+grapeshot_pod,霰雷吊舱,蓝,5,近距散射弹幕,紫:400PE+1废金属,grapeshot_pod.png
+auto_turret,自主火力塔,紫,5,部署火力塔自动射击,红:600PE+2废金属,auto_turret.png
+emp_pulse,EMP脉冲器,红,3,周期电磁脉冲禁用远程敌人,红:600PE+2能量核心,emp_pulse.png
+shield_emitter,相位护盾发生器,红,3,生成护盾吸收伤害,红:600PE+2能量核心,shield_emitter.png
+thunder_coil,雷霆线圈,红,3,周期释放连锁电击,红:600PE+2能量核心,thunder_coil.png
+orbital_ping,轨道引导标,白,4,标记敌人延时高伤单点打击,红:600PE+2能量核心,orbital_ping.png
+ballistic_computer_pod,弹道计算吊舱,紫,5,精确打击最近敌人,红:600PE+2废金属,ballistic_computer_pod.png
+jammer_field,干扰力场,紫,4,干扰力场抑制远程敌人,红:600PE+2废金属,jammer_field.png
+overwatch_uav,侦察无人机,紫,4,持续投放小型炸弹,红:600PE+2废金属,overwatch_uav.png
+sonar_scanner,声呐扫描器,蓝,5,周期标记周围敌人增伤,红:600PE+2废金属,sonar_scanner.png

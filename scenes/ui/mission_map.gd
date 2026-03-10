@@ -218,18 +218,14 @@ func _update_mission_info(index: int) -> void:
 	# 出击费用
 	var sortie_cost: Dictionary = GameManager.get_total_sortie_cost()
 	var cost_text: String = EquipmentCostData.format_cost(sortie_cost)
-	var can_afford: bool = EquipmentCostData.can_afford(sortie_cost, GameManager.money, GameManager.materials)
+	var can_afford: bool = EquipmentCostData.can_afford(sortie_cost, GameManager.materials)
 	var cost_color: String = "#88cc88" if can_afford else "#ff6666"
 	text += "\n[u]出击费用[/u]\n"
 	text += "  [color=%s]%s[/color]\n" % [cost_color, cost_text]
 	if not sortie_cost.is_empty():
 		for res_type in sortie_cost:
 			var needed: int = int(sortie_cost[res_type])
-			var owned: int = 0
-			if res_type == "money":
-				owned = GameManager.money
-			else:
-				owned = int(GameManager.materials.get(res_type, 0))
+			var owned: int = int(GameManager.materials.get(res_type, 0))
 			var rcolor: String = "#88cc88" if owned >= needed else "#ff6666"
 			text += "  %s：[color=%s]%d[/color] / %d\n" % [
 				EquipmentCostData.get_material_name(res_type), rcolor, owned, needed]

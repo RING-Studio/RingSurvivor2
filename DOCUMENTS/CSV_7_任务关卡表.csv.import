@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b83y78dm023ux"
+
+[deps]
+
+files=["res://DOCUMENTS/CSV_7_任务关卡表.任务名.translation", "res://DOCUMENTS/CSV_7_任务关卡表.所属地.translation", "res://DOCUMENTS/CSV_7_任务关卡表.难度.translation", "res://DOCUMENTS/CSV_7_任务关卡表.时段花费.translation", "res://DOCUMENTS/CSV_7_任务关卡表.允许时段.translation", "res://DOCUMENTS/CSV_7_任务关卡表.解锁条件.translation", "res://DOCUMENTS/CSV_7_任务关卡表.主目标.translation", "res://DOCUMENTS/CSV_7_任务关卡表.次要目标.translation", "res://DOCUMENTS/CSV_7_任务关卡表.通关奖励PE.translation", "res://DOCUMENTS/CSV_7_任务关卡表.通关奖励素材.translation", "res://DOCUMENTS/CSV_7_任务关卡表.次要目标奖励.translation", "res://DOCUMENTS/CSV_7_任务关卡表.污染变化(胜).translation", "res://DOCUMENTS/CSV_7_任务关卡表.污染变化(败).translation", "res://DOCUMENTS/CSV_7_任务关卡表.关卡场景.translation", "res://DOCUMENTS/CSV_7_任务关卡表.关卡地形.translation", "res://DOCUMENTS/CSV_7_任务关卡表.出怪逻辑.translation"]
+
+source_file="res://DOCUMENTS/CSV_7_任务关卡表.csv"
+dest_files=["res://DOCUMENTS/CSV_7_任务关卡表.任务名.translation", "res://DOCUMENTS/CSV_7_任务关卡表.所属地.translation", "res://DOCUMENTS/CSV_7_任务关卡表.难度.translation", "res://DOCUMENTS/CSV_7_任务关卡表.时段花费.translation", "res://DOCUMENTS/CSV_7_任务关卡表.允许时段.translation", "res://DOCUMENTS/CSV_7_任务关卡表.解锁条件.translation", "res://DOCUMENTS/CSV_7_任务关卡表.主目标.translation", "res://DOCUMENTS/CSV_7_任务关卡表.次要目标.translation", "res://DOCUMENTS/CSV_7_任务关卡表.通关奖励PE.translation", "res://DOCUMENTS/CSV_7_任务关卡表.通关奖励素材.translation", "res://DOCUMENTS/CSV_7_任务关卡表.次要目标奖励.translation", "res://DOCUMENTS/CSV_7_任务关卡表.污染变化(胜).translation", "res://DOCUMENTS/CSV_7_任务关卡表.污染变化(败).translation", "res://DOCUMENTS/CSV_7_任务关卡表.关卡场景.translation", "res://DOCUMENTS/CSV_7_任务关卡表.关卡地形.translation", "res://DOCUMENTS/CSV_7_任务关卡表.出怪逻辑.translation"]
+
+[params]
+
+compress=true
+delimiter=0

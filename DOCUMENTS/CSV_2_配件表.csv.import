@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://djofj3j7d0hu1"
+
+[deps]
+
+files=["res://DOCUMENTS/CSV_2_配件表.名称.translation", "res://DOCUMENTS/CSV_2_配件表.品质.translation", "res://DOCUMENTS/CSV_2_配件表.最大等级.translation", "res://DOCUMENTS/CSV_2_配件表.效果简述.translation", "res://DOCUMENTS/CSV_2_配件表.出击费用(Lv1).translation", "res://DOCUMENTS/CSV_2_配件表.图标.translation"]
+
+source_file="res://DOCUMENTS/CSV_2_配件表.csv"
+dest_files=["res://DOCUMENTS/CSV_2_配件表.名称.translation", "res://DOCUMENTS/CSV_2_配件表.品质.translation", "res://DOCUMENTS/CSV_2_配件表.最大等级.translation", "res://DOCUMENTS/CSV_2_配件表.效果简述.translation", "res://DOCUMENTS/CSV_2_配件表.出击费用(Lv1).translation", "res://DOCUMENTS/CSV_2_配件表.图标.translation"]
+
+[params]
+
+compress=true
+delimiter=0
