@@ -350,13 +350,13 @@ static func check_sortie_condition(cond: Dictionary) -> bool:
 		"max_day":
 			return GameManager.day <= int(value)
 		"has_weapon":
-			var config = GameManager.get_vehicle_config(GameManager.current_vehicle)
-			if config == null:
+			var config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
+			if config.is_empty():
 				return false
 			return config.get("主武器类型", "") == str(value)
 		"has_armor":
-			var config = GameManager.get_vehicle_config(GameManager.current_vehicle)
-			if config == null:
+			var config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
+			if config.is_empty():
 				return false
 			return config.get("装甲类型", "") == str(value)
 		"min_pollution_energy":

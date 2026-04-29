@@ -8,8 +8,8 @@ class_name UIEquipments
 func update_equipment(vehicle_id: int) -> void:
 	hide_all_textures()
 
-	var vehicle_data = GameManager.get_vehicle_config(vehicle_id)
-	if vehicle_data == null:
+	var vehicle_data: Dictionary = GameManager.get_vehicle_config(vehicle_id)
+	if vehicle_data.is_empty():
 		return
 
 	var i = 0

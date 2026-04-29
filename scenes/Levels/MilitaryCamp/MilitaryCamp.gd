@@ -83,9 +83,8 @@ func _start_depart() -> void:
 
 func ensure_main_weapon():
 	"""确保当前车辆有主武器，如果没有则设置为机炮"""
-	var vehicle_config = GameManager.get_vehicle_config(GameManager.current_vehicle)
-	if vehicle_config == null:
-		# 如果没有车辆配置，创建默认配置
+	var vehicle_config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
+	if vehicle_config.is_empty():
 		GameManager.equip_part(GameManager.current_vehicle, "主武器类型", "machine_gun")
 		return
 

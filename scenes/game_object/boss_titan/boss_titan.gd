@@ -26,8 +26,6 @@ const MOVE_SPEED: int = 30
 
 var _shockwave_timer: float = SHOCKWAVE_INTERVAL
 
-const AoECircleEffect: GDScript = preload("res://scenes/effects/aoe_circle_effect.gd")
-
 
 func _ready():
 	$HurtboxComponent.hit.connect(on_hit)

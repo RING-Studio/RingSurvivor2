@@ -127,7 +127,7 @@ func _on_arena_difficulty_increased(arena_difficulty: int) -> void:
 
 	# 精英波事件：每隔一段时间触发一波精英
 	if (arena_difficulty % 10) == 0 and arena_difficulty > 0:
-		_spawn_elite_wave(2 + arena_difficulty / 10)
+		_spawn_elite_wave(2 + int(arena_difficulty / 10.0))
 
 
 func set_current_region(region_type: int) -> void:

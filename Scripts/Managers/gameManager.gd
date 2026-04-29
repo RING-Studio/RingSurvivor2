@@ -161,13 +161,21 @@ func is_parts_unlocked(table_name:String, id: Variant):
 				return true
 	return false
 
-func get_vehicle_config(vehicle_id:int):
-	return vehicles_config.get(str(vehicle_id))
+func get_vehicle_config(vehicle_id: int) -> Dictionary:
+	"""返回车辆配装字典（始终为 vehicles_config 内的引用，便于读写统一用 Dictionary）。无配置时会先写入空字典再返回。"""
+	var key: String = str(vehicle_id)
+	if not vehicles_config.has(key):
+		vehicles_config[key] = {}
+	var raw: Variant = vehicles_config[key]
+	if raw is Dictionary:
+		return raw
+	vehicles_config[key] = {}
+	return vehicles_config[key]
 
 func get_brought_in_accessories() -> Array:
 	"""当前车辆配装中带入的配件 id 列表（来自配置，非 session）。"""
-	var config = get_vehicle_config(current_vehicle)
-	if config == null:
+	var config: Dictionary = get_vehicle_config(current_vehicle)
+	if config.is_empty():
 		return []
 	var parts = config.get("配件", [])
 	var out: Array = []
@@ -178,8 +186,8 @@ func get_brought_in_accessories() -> Array:
 
 func get_brought_in_accessory_level(vehicle_id: int, accessory_id: String) -> int:
 	"""带入配件的预升级等级。"""
-	var config = get_vehicle_config(vehicle_id)
-	if config == null:
+	var config: Dictionary = get_vehicle_config(vehicle_id)
+	if config.is_empty():
 		return 1
 	var levels = config.get("配件等级", {})
 	if typeof(levels) != TYPE_DICTIONARY:
@@ -188,9 +196,7 @@ func get_brought_in_accessory_level(vehicle_id: int, accessory_id: String) -> in
 
 func set_accessory_level(vehicle_id: int, accessory_id: String, level: int) -> void:
 	"""设置配件预升级等级（策划书 5B.4）。"""
-	var config = get_vehicle_config(vehicle_id)
-	if config == null:
-		return
+	var config: Dictionary = get_vehicle_config(vehicle_id)
 	if not config.has("配件等级"):
 		config["配件等级"] = {}
 	var clamped: int = clampi(level, 1, EquipmentCostData.MAX_ACCESSORY_LEVEL)
@@ -200,8 +206,8 @@ func set_accessory_level(vehicle_id: int, accessory_id: String, level: int) -> v
 		config["配件等级"][accessory_id] = clamped
 
 func is_equipped( vehicle_id:int, slot:String, part_id: Variant ):
-	var vehicle_data = get_vehicle_config(vehicle_id)
-	if vehicle_data == null:
+	var vehicle_data: Dictionary = get_vehicle_config(vehicle_id)
+	if vehicle_data.is_empty():
 		return false
 	var id = vehicle_data.get(slot)
 	if id == null:
@@ -226,10 +232,7 @@ func equip_part( vehicle_id:int, slot:String, part_id: Variant ):
 		return false
 	if is_equipped( vehicle_id, slot, part_id ):
 		return false
-	var vehicle_data = get_vehicle_config(vehicle_id)
-	if vehicle_data == null:
-		vehicles_config[str(vehicle_id)] = {}
-		vehicle_data = vehicles_config[str(vehicle_id)]
+	var vehicle_data: Dictionary = get_vehicle_config(vehicle_id)
 	match slot:
 		"装甲类型", "主武器类型":
 			vehicle_data[slot] = part_id
@@ -250,8 +253,8 @@ func unload_part( vehicle_id:int, slot:String, part_id: Variant ):
 		return false
 	if not is_equipped( vehicle_id, slot, part_id ):
 		return false
-	var vehicle_data = get_vehicle_config(vehicle_id)
-	if vehicle_data == null:
+	var vehicle_data: Dictionary = get_vehicle_config(vehicle_id)
+	if vehicle_data.is_empty():
 		return false
 	match slot:
 		"装甲类型", "主武器类型":
@@ -273,8 +276,8 @@ func _default_vehicle_type_by_slot(slot: int) -> String:
 
 func get_player_property(property_name: String):
 	"""仅读取固定基础数值：车型 + 装甲 + 主武器。配件/科技不在此计算。"""
-	var vehicle_config_data = get_vehicle_config(current_vehicle)
-	if vehicle_config_data == null:
+	var vehicle_config_data: Dictionary = get_vehicle_config(current_vehicle)
+	if vehicle_config_data.is_empty():
 		return [0, 0, 0]
 
 	# 车型基础（车辆类型，英文 id）
@@ -346,8 +349,8 @@ func get_player_armor_damage_reduction_percent():
 	return values[0] + values[1] + values[2]
 
 func get_player_max_health():
-	var config = get_vehicle_config(current_vehicle)
-	if config == null:
+	var config: Dictionary = get_vehicle_config(current_vehicle)
+	if config.is_empty():
 		return 0
 	var vehicle_type_id: Variant = config.get("车辆类型")
 	if vehicle_type_id == null:
@@ -585,7 +588,7 @@ func get_progression_summary() -> Dictionary:
 func get_total_sortie_cost() -> Dictionary:
 	"""根据当前车辆配装计算出击总费用。"""
 	var config: Dictionary = get_vehicle_config(current_vehicle)
-	if config == null:
+	if config.is_empty():
 		return {}
 	return EquipmentCostData.calc_total_sortie_cost(config)
 

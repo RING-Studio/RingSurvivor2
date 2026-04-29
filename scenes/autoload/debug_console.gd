@@ -589,7 +589,7 @@ func _cmd_cost() -> void:
 	else:
 		_print_output("  总计: %s" % EquipmentCostData.format_cost(cost))
 		var config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
-		if config != null:
+		if not config.is_empty():
 			var accs: Variant = config.get("配件", [])
 			if accs is Array:
 				for acc_id in accs:
@@ -631,9 +631,9 @@ func _cmd_unlock_accessory(parts: PackedStringArray) -> void:
 		for entry in AbilityUpgradeData.entries:
 			if entry.get("upgrade_type", "") != "accessory":
 				continue
-			var acc_id: String = entry.get("id", "")
-			if not GameManager.is_parts_unlocked("配件", acc_id):
-				GameManager.unlocked_parts["配件"].append(acc_id)
+			var entry_id: String = entry.get("id", "")
+			if not GameManager.is_parts_unlocked("配件", entry_id):
+				GameManager.unlocked_parts["配件"].append(entry_id)
 				count += 1
 		_print_output("[color=lime]已解锁全部配件 +%d 个。[/color]" % count)
 		return

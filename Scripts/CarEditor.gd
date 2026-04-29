@@ -123,9 +123,9 @@ func _on_part_selected( id, update_property_list: bool = true ) -> void:
 
 func refresh_card_data(id:int) -> void:
 	# 车辆类型用英文 id：从当前槽位配置读，无则用默认
-	var config = GameManager.get_vehicle_config(id)
+	var config: Dictionary = GameManager.get_vehicle_config(id)
 	var vehicle_type_id: String = "improved_sedan"
-	if config != null and config.get("车辆类型") is String:
+	if not config.is_empty() and config.get("车辆类型") is String:
 		vehicle_type_id = config.get("车辆类型")
 	else:
 		var defaults = ["improved_sedan", "wheeled_vehicle", "armored_car", "tank"]
@@ -171,8 +171,8 @@ func _update_vehicle_selection():
 func _update_sortie_cost_label() -> void:
 	if not sortie_cost_label:
 		return
-	var config = GameManager.get_vehicle_config(selected_vehicle)
-	if config == null or not GameManager.is_vehicle_unlocked(selected_vehicle):
+	var config: Dictionary = GameManager.get_vehicle_config(selected_vehicle)
+	if config.is_empty() or not GameManager.is_vehicle_unlocked(selected_vehicle):
 		sortie_cost_label.text = ""
 		return
 	var cost: Dictionary = EquipmentCostData.calc_total_sortie_cost(config)

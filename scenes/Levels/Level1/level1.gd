@@ -15,7 +15,7 @@ func _ready():
 	var upgrade_manager = get_node_or_null("UpgradeManager")
 	if upgrade_manager:
 		# 添加主武器专属强化到池中
-		var vehicle_config = GameManager.get_vehicle_config(GameManager.current_vehicle)
+		var vehicle_config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
 		var main_weapon_id = vehicle_config.get("主武器类型", null)
 		if main_weapon_id != null:
 			upgrade_manager._add_exclusive_upgrades_for_weapon(main_weapon_id)

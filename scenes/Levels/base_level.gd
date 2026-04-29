@@ -72,6 +72,8 @@ func _init_upgrade_manager() -> void:
 	if not upgrade_manager:
 		return
 	var vehicle_config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
+	if vehicle_config.is_empty():
+		return
 	var main_weapon_id: Variant = vehicle_config.get("主武器类型", null)
 	if main_weapon_id != null:
 		upgrade_manager._add_exclusive_upgrades_for_weapon(main_weapon_id)

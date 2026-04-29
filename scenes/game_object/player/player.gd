@@ -675,8 +675,8 @@ func _get_pierce_damage_reduction_ratio() -> float:
 
 func setup_equipped_abilities():
 	"""根据当前车辆配装设置Ability"""
-	var vehicle_config = GameManager.get_vehicle_config(GameManager.current_vehicle)
-	if vehicle_config == null:
+	var vehicle_config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
+	if vehicle_config.is_empty():
 		return
 
 	# 主武器（英文 id：machine_gun / howitzer / tank_gun / missile）
@@ -803,7 +803,7 @@ const VEHICLE_PHYSICS_PRESETS: Dictionary = {
 func _apply_vehicle_type_physics() -> void:
 	"""根据当前车辆类型设置驾驶物理参数"""
 	var config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
-	if config == null:
+	if config.is_empty():
 		return
 	var vehicle_type_id: String = config.get("车辆类型", "improved_sedan") as String
 	var preset: Dictionary = VEHICLE_PHYSICS_PRESETS.get(vehicle_type_id, VEHICLE_PHYSICS_PRESETS["improved_sedan"])

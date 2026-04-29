@@ -22,11 +22,11 @@ func apply_damage(amount: float, damage_source: String = "weapon", is_critical: 
 	floating_text.global_position = global_position + (Vector2.UP * 16)
 	
 	var final_amount: float = amount
-	var owner = get_parent()
-	if owner and owner.has_meta("sonar_marked_until_msec"):
-		var until = int(owner.get_meta("sonar_marked_until_msec"))
+	var parent_node: Node = get_parent()
+	if parent_node and parent_node.has_meta("sonar_marked_until_msec"):
+		var until: int = int(parent_node.get_meta("sonar_marked_until_msec"))
 		if Time.get_ticks_msec() < until:
-			var bonus = float(owner.get_meta("sonar_marked_bonus", 0.0))
+			var bonus: float = float(parent_node.get_meta("sonar_marked_bonus", 0.0))
 			if bonus > 0.0:
 				final_amount *= (1.0 + bonus)
 	if health_component != null:

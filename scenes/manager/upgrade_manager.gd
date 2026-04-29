@@ -50,6 +50,20 @@ const COOLDOWN_ACCESSORY_IDS: Array[String] = [
 	"kinetic_barrier",
 ]
 
+const MAIN_WEAPON_EXCLUSIVE_PREFIXES: Dictionary = {
+	"machine_gun": "mg",
+	"howitzer": "howitzer",
+	"tank_gun": "tank_gun",
+	"missile": "missile",
+}
+
+const MAIN_WEAPON_EXCLUSIVE_IDS: Array[String] = [
+	"mg",
+	"howitzer",
+	"tank_gun",
+	"missile",
+]
+
 func _ready():
 	# 初始化数据库（全局，只初始化一次）
 	initialize_database()
@@ -75,8 +89,9 @@ func initialize_active_pools():
 		active_pools[quality] = WeightedTable.new()
 	
 	# 获取当前主武器（从vehicle_config或session状态）
-	var vehicle_config = GameManager.get_vehicle_config(GameManager.current_vehicle)
-	var main_weapon_id = vehicle_config.get("主武器类型", null)
+	var vehicle_config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
+	var main_weapon_id: Variant = vehicle_config.get("主武器类型", null)
+	var main_weapon_exclusive_prefix: String = _get_weapon_exclusive_prefix(main_weapon_id)
 	
 	# 已装备的配件 = 带入的（从 vehicle_config 读）+ 局内选的（session）
 	var brought_in: Array = vehicle_config.get("配件", [])
@@ -95,9 +110,8 @@ func initialize_active_pools():
 		# 检查专属条件
 		var should_add = true
 		if exclusive_for != "":
-			if exclusive_for == "mg":
-				# 主武器专属：检查是否装备了对应主武器
-				should_add = (main_weapon_id == "machine_gun")
+			if exclusive_for in MAIN_WEAPON_EXCLUSIVE_IDS:
+				should_add = (exclusive_for == main_weapon_exclusive_prefix)
 			else:
 				# 通用前置检查：检查前置升级等级是否满足 exclusive_for_level 门槛
 				var required_level: int = int(entry.get("exclusive_for_level", 1))
@@ -129,8 +143,8 @@ func initialize_active_pools():
 
 func equip_brought_in_accessories():
 	"""读取当前车辆配装中的「带入配件」，写入 current_upgrades 并加入专属池。不写入 session。"""
-	var vehicle_config = GameManager.get_vehicle_config(GameManager.current_vehicle)
-	if vehicle_config == null:
+	var vehicle_config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
+	if vehicle_config.is_empty():
 		return
 	var brought_in: Array = vehicle_config.get("配件", [])
 	for accessory_id in brought_in:
@@ -204,6 +218,9 @@ func _add_exclusive_upgrades_for(parent_id: String):
 	仅当前置等级 >= exclusive_for_level 门槛时才加入。"""
 	if not database_initialized:
 		initialize_database()
+	if parent_id in MAIN_WEAPON_EXCLUSIVE_IDS:
+		_add_weapon_exclusive_upgrades_for(parent_id)
+		return
 	
 	var parent_level: int = GameManager.current_upgrades.get(parent_id, {}).get("level", 0)
 	
@@ -236,22 +253,35 @@ func _add_exclusive_upgrades_for_weapon(weapon_id: Variant):
 	if not database_initialized:
 		initialize_database()
 	
-	var exclusive_prefix = ""
-	if weapon_id is String:
-		match weapon_id:
-			"machine_gun":
-				exclusive_prefix = "mg"
-			"howitzer":
-				exclusive_prefix = "howitzer"
-			"tank_gun":
-				exclusive_prefix = "tank_gun"
-			"missile":
-				exclusive_prefix = "missile"
-	
+	var exclusive_prefix: String = _get_weapon_exclusive_prefix(weapon_id)
 	if exclusive_prefix == "":
 		return
 	
-	_add_exclusive_upgrades_for(exclusive_prefix)
+	_add_weapon_exclusive_upgrades_for(exclusive_prefix)
+
+func _get_weapon_exclusive_prefix(weapon_id: Variant) -> String:
+	if weapon_id is not String:
+		return ""
+	return str(MAIN_WEAPON_EXCLUSIVE_PREFIXES.get(weapon_id, ""))
+
+func _add_weapon_exclusive_upgrades_for(parent_id: String) -> void:
+	for upgrade_id in upgrade_database:
+		var entry = upgrade_database[upgrade_id]
+		if entry.get("exclusive_for", "") != parent_id:
+			continue
+		
+		var quality: String = entry.get("quality", "white")
+		var current_level: int = GameManager.current_upgrades.get(upgrade_id, {}).get("level", 0)
+		var max_level: int = int(entry.get("max_level", -1))
+		
+		var already_in_pool: bool = false
+		for item in active_pools[quality].items:
+			if item["item"] == upgrade_id:
+				already_in_pool = true
+				break
+		
+		if not already_in_pool and (max_level == -1 or current_level < max_level):
+			active_pools[quality].add_item(upgrade_id, 1)
 
 func _get_quality_probabilities(current_level: int) -> Dictionary:
 	"""

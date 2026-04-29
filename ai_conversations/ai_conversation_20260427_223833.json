@@ -1,0 +1,28 @@
+{
+  "conversation_id": "ai_conversation_20260427_223833",
+  "timestamp": "2026-04-27T22:38:33.893452",
+  "summary": "已提供新 chat 开场 prompt：包含完整版本和短版本。完整版本要求新 chat 先阅读 PROJECT_RESTART_2026-04-27.md、ROADMAP、驾驶系统设计、注意事项与旧 HANDOFF，并从高优先级风险开始：检查非机炮主武器专属升级入池、TerrainZone 场景集成、核心主循环跑通。",
+  "feedback_count": 1,
+  "feedback": [
+    {
+      "user_input": "[约束条件]\n- 禁止生成总结性Markdown文档\n- 禁止生成测试脚本\n- 禁止编译项目\n- 禁止运行项目",
+      "selected_options": [
+        "[确认完成并结束"
+      ],
+      "images": [],
+      "metadata": {
+        "timestamp": "2026-04-27T14:38:32.389Z",
+        "request_id": "req_d0b28ee3d174",
+        "source": "popup_submit"
+      }
+    }
+  ],
+  "system_info": {
+    "platform": "Windows",
+    "version": "10.0.19041",
+    "architecture": "64bit",
+    "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "python_version": "3.8.6",
+    "username": "Administrator"
+  }
+}

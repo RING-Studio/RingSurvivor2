@@ -72,8 +72,8 @@ func _process(delta: float):
 	if Time.get_ticks_msec() < _aiming_disabled_until_msec:
 		is_aiming_player = false
 	elif player:
-		var dist: float = global_position.distance_to(player.global_position)
-		var in_range: bool = abs(dist - PREFERRED_DIST) <= STOP_RANGE
+		var aim_dist: float = global_position.distance_to(player.global_position)
+		var in_range: bool = abs(aim_dist - PREFERRED_DIST) <= STOP_RANGE
 		is_aiming_player = in_range
 	else:
 		is_aiming_player = false

@@ -92,8 +92,8 @@ func get_fire_rate_modifier() -> float:
 	# 火力压制
 	var suppression_level = current_upgrades.get("fire_suppression", {}).get("level", 0)
 	if suppression_level > 0:
-		var vehicle_config = GameManager.get_vehicle_config(GameManager.current_vehicle)
-		if vehicle_config != null:
+		var vehicle_config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
+		if not vehicle_config.is_empty():
 			var parts = vehicle_config.get("配件", [])
 			var part_count = parts.size() if parts != null else 0
 			modifier += 0.05 * suppression_level * float(part_count)
