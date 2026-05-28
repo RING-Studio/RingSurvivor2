@@ -88,14 +88,22 @@ func _ready() -> void:
 			boss_phase_enemy_table.add_item(rust_hulk_scene, 2)
 
 	base_spawn_time = timer.wait_time
-	timer.timeout.connect(_on_timer_timeout)
-	if arena_time_manager:
+	if timer and not timer.timeout.is_connected(_on_timer_timeout):
+		timer.timeout.connect(_on_timer_timeout)
+	if arena_time_manager and not arena_time_manager.arena_difficulty_increased.is_connected(_on_arena_difficulty_increased):
 		arena_time_manager.arena_difficulty_increased.connect(_on_arena_difficulty_increased)
 
 	if mission_difficulty >= 3:
 		var speed_factor: float = 1.0 - 0.05 * float(mission_difficulty - 2)
 		timer.wait_time = max(base_spawn_time * speed_factor, 0.3)
 		base_spawn_time = timer.wait_time
+
+
+func _exit_tree() -> void:
+	if timer and timer.timeout.is_connected(_on_timer_timeout):
+		timer.timeout.disconnect(_on_timer_timeout)
+	if arena_time_manager and arena_time_manager.arena_difficulty_increased.is_connected(_on_arena_difficulty_increased):
+		arena_time_manager.arena_difficulty_increased.disconnect(_on_arena_difficulty_increased)
 
 
 func get_spawn_position() -> Vector2:
@@ -209,9 +217,14 @@ func initialize_enemy_properties(enemy: Node2D, is_random: bool = true) -> void:
 
 func _spawn_from_table(table: WeightedTable) -> void:
 	var enemy_scene: PackedScene = table.pick_item()
+	if enemy_scene == null:
+		return
 	var enemy: Node2D = enemy_scene.instantiate() as Node2D
 	var entities_layer: Node = get_tree().get_first_node_in_group("entities_layer")
-	entities_layer.add_child(enemy)
+	if entities_layer == null:
+		add_child(enemy)
+	else:
+		entities_layer.add_child(enemy)
 	enemy.global_position = get_spawn_position()
 
 	var is_elite_spawn: bool = randf() < get_difficulty_elite_chance()
@@ -237,8 +250,6 @@ func spawn_random_enemy() -> void:
 func spawn_boss(boss_id: String = "boss_titan") -> void:
 	if boss_spawned:
 		return
-	boss_spawned = true
-	enter_boss_phase()
 
 	var boss_scene: PackedScene = boss_titan_scene
 	var base_hp: float = 500.0
@@ -246,9 +257,19 @@ func spawn_boss(boss_id: String = "boss_titan") -> void:
 		boss_scene = boss_hive_scene
 		base_hp = 350.0
 
+	if boss_scene == null:
+		push_error("[BossEM] Boss 场景未配置，无法生成 Boss")
+		return
+
+	boss_spawned = true
+	enter_boss_phase()
+
 	var boss: Node2D = boss_scene.instantiate() as Node2D
 	var entities_layer: Node = get_tree().get_first_node_in_group("entities_layer")
-	entities_layer.call_deferred("add_child", boss)
+	if entities_layer == null:
+		call_deferred("add_child", boss)
+	else:
+		entities_layer.call_deferred("add_child", boss)
 	boss.global_position = map_center
 
 	var region_multiplier: float = calculate_enemy_property_multiplier()
@@ -264,17 +285,23 @@ func spawn_boss(boss_id: String = "boss_titan") -> void:
 
 	if boss.has_node("HealthComponent"):
 		var health_component: Node = boss.get_node("HealthComponent")
-		health_component.died.connect(_on_boss_died.bind(boss))
+		var boss_death_callback: Callable = _on_boss_died.bind(boss)
+		if not health_component.died.is_connected(boss_death_callback):
+			health_component.died.connect(boss_death_callback)
 
 	print("[BossEM] Boss 已生成: %s (HP=%.0f)" % [boss_id, base_hp * final_multiplier])
 
 
 func _track_enemy(enemy: Node2D) -> void:
+	if enemy == null or tracked_enemies.has(enemy):
+		return
 	random_enemy_count += 1
 	tracked_enemies.append(enemy)
 	if enemy.has_node("HealthComponent"):
 		var hc: Node = enemy.get_node("HealthComponent")
-		hc.died.connect(_on_random_enemy_died.bind(enemy))
+		var death_callback: Callable = _on_random_enemy_died.bind(enemy)
+		if not hc.died.is_connected(death_callback):
+			hc.died.connect(death_callback)
 
 
 func _on_random_enemy_died(enemy: Node2D) -> void:

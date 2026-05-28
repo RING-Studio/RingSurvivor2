@@ -29,7 +29,7 @@ const NPC_DIALOGUE_SEQUENCES: Dictionary = {
 
 func _ready() -> void:
 	Transitions.transition( Transitions.transition_type.Diamond , true)
-	var hud := ProgressionHUD.new()
+	var hud: ProgressionHUD = ProgressionHUD.new()
 	add_child(hud)
 	
 func depart():

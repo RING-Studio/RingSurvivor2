@@ -7,12 +7,14 @@ func _ready() -> void:
 	Transitions.transition( Transitions.transition_type.Diamond , true)
 
 func goto_next_scene():
+	if next_scene == &"":
+		return
+	Transitions.set_next_scene(next_scene)
 	Transitions.transition( Transitions.transition_type.Diamond )
-	Transitions.animation_player.animation_finished.connect( animation_finished )
 
 func animation_finished( anim_name: StringName ):
-	Transitions.animation_player.animation_finished.disconnect( animation_finished )
-	get_tree().change_scene_to_file(next_scene)
+	if next_scene != &"":
+		get_tree().change_scene_to_file(next_scene)
 
 
 func load():

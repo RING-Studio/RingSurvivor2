@@ -33,6 +33,9 @@ func save_game(file_path: String = "user://autosave.json") -> void:
 	}
 
 	var file = FileAccess.open(file_path, FileAccess.WRITE)
+	if file == null:
+		print("Failed to open save file.")
+		return
 	
 	var json_string = JSON.stringify(save_data)
 
@@ -88,6 +91,9 @@ func load_game(file_path: String = "user://autosave.json") -> void:
 		return
 
 	var file = FileAccess.open(file_path, FileAccess.READ)
+	if file == null:
+		print("Failed to open save file.")
+		return
 	var save_data = JSON.parse_string(file.get_as_text())
 	file.close()
 
@@ -115,29 +121,32 @@ func load_game(file_path: String = "user://autosave.json") -> void:
 	if save_data.has("money") and not GameManager.materials.has("pollution_energy"):
 		GameManager.materials["pollution_energy"] = int(save_data.get("money", 100000))
 
-func HasSave(save_slot_name: String):
+func HasSave(save_slot_name: String) -> bool:
 	var file_path = "user://" + save_slot_name + ".json"
 	
 	if not FileAccess.file_exists(file_path):
 		print("Save file not found.")
-		return
+		return false
 	
 	return FileAccess.file_exists(file_path)
 
 
-func get_save_time(save_slot_name: String):
+func get_save_time(save_slot_name: String) -> Dictionary:
 	var file_path = "user://" + save_slot_name + ".json"
 
 	if not FileAccess.file_exists(file_path):
 		print("Save file not found.")
-		return
+		return {}
 
 	var file = FileAccess.open(file_path, FileAccess.READ)
+	if file == null:
+		print("Failed to open save file.")
+		return {}
 	var save_data = JSON.parse_string(file.get_as_text())
 	file.close()
 
 	if typeof(save_data) != TYPE_DICTIONARY:
 		print("Invalid save data.")
-		return ""
+		return {}
 
 	return save_data

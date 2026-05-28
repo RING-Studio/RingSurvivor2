@@ -106,7 +106,7 @@ func _on_cooldown() -> void:
 	)
 	
 	var targets: Array[Node2D] = []
-	for i in range(mini(target_count, candidates.size())):
+	for i in range(min(target_count, candidates.size())):
 		targets.append(candidates[i])
 	
 	coil_area.queue_free()

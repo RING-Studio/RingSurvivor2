@@ -26,8 +26,20 @@ static var _active_terrain_stack: Array[TerrainZone] = []
 
 
 func _ready() -> void:
-	body_entered.connect(_on_body_entered)
-	body_exited.connect(_on_body_exited)
+	if not body_entered.is_connected(_on_body_entered):
+		body_entered.connect(_on_body_entered)
+	if not body_exited.is_connected(_on_body_exited):
+		body_exited.connect(_on_body_exited)
+
+
+func _exit_tree() -> void:
+	_active_terrain_stack.erase(self)
+	for enemy in _affected_enemies.duplicate():
+		if is_instance_valid(enemy):
+			_restore_enemy(enemy)
+	var player: Node = get_tree().get_first_node_in_group("player")
+	if player:
+		_apply_top_terrain(player)
 
 
 func _on_body_entered(body: Node) -> void:

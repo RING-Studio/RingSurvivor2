@@ -25,10 +25,14 @@ var _selected_mission_index: int = -1
 
 
 func _ready() -> void:
-	close_button.pressed.connect(_on_close_pressed)
-	confirm_button.pressed.connect(_on_confirm_pressed)
-	cancel_detail_button.pressed.connect(_on_cancel_detail)
-	detail_panel.visible = false
+	if close_button and not close_button.pressed.is_connected(_on_close_pressed):
+		close_button.pressed.connect(_on_close_pressed)
+	if confirm_button and not confirm_button.pressed.is_connected(_on_confirm_pressed):
+		confirm_button.pressed.connect(_on_confirm_pressed)
+	if cancel_detail_button and not cancel_detail_button.pressed.is_connected(_on_cancel_detail):
+		cancel_detail_button.pressed.connect(_on_cancel_detail)
+	if detail_panel:
+		detail_panel.visible = false
 
 	_update_top_bar()
 	_build_destination_icons()
@@ -38,7 +42,8 @@ func open() -> void:
 	visible = true
 	_update_top_bar()
 	_refresh_destination_states()
-	detail_panel.visible = false
+	if detail_panel:
+		detail_panel.visible = false
 
 
 func close() -> void:
@@ -46,15 +51,24 @@ func close() -> void:
 
 
 func _update_top_bar() -> void:
-	day_label.text = "第 %d 天" % GameManager.day
+	if day_label:
+		day_label.text = "第 %d 天" % GameManager.day
 	var phase_text: String = MissionData.get_phase_label(GameManager.time_phase)
 	var remaining: int = GameManager.get_remaining_time_phases()
-	phase_label.text = "时段：%s（剩余 %d）" % [phase_text, remaining]
-	pollution_label.text = "污染度：%d" % GameManager.pollution
+	if phase_label:
+		phase_label.text = "时段：%s（剩余 %d）" % [phase_text, remaining]
+	if pollution_label:
+		pollution_label.text = "污染度：%d" % GameManager.pollution
 
 
 func _build_destination_icons() -> void:
 	"""根据 DESTINATIONS 在地图上创建按钮图标"""
+	if not map_container:
+		return
+	for btn in _destination_buttons:
+		if is_instance_valid(btn):
+			btn.queue_free()
+	_destination_buttons.clear()
 	_destinations = MissionData.get_all_destinations()
 
 	for dest in _destinations:
@@ -78,6 +92,8 @@ func _build_destination_icons() -> void:
 func _refresh_destination_states() -> void:
 	"""更新每个目的地按钮的可用/已完成状态"""
 	for i in range(_destinations.size()):
+		if i >= _destination_buttons.size():
+			continue
 		var dest: Dictionary = _destinations[i]
 		var btn: Button = _destination_buttons[i]
 		var mission_ids: Array = dest.get("missions", [])
@@ -110,11 +126,13 @@ func _on_destination_clicked(dest_id: String) -> void:
 	_current_missions = MissionData.get_missions_for_destination(dest_id)
 
 	var dest: Dictionary = MissionData.get_destination(dest_id)
-	detail_title.text = str(dest.get("name", "未知区域"))
+	if detail_title:
+		detail_title.text = str(dest.get("name", "未知区域"))
 
 	# 清空任务列表
-	for child in detail_missions.get_children():
-		child.queue_free()
+	if detail_missions:
+		for child in detail_missions.get_children():
+			child.queue_free()
 
 	_selected_mission_index = -1
 
@@ -142,7 +160,8 @@ func _on_destination_clicked(dest_id: String) -> void:
 			btn.modulate = Color(0.6, 0.6, 0.6)
 		btn.text = label_text
 		btn.pressed.connect(_on_mission_button_pressed.bind(i))
-		detail_missions.add_child(btn)
+		if detail_missions:
+			detail_missions.add_child(btn)
 
 		# 第一个可用的自动选中
 		if _selected_mission_index < 0 and unlocked:
@@ -151,10 +170,13 @@ func _on_destination_clicked(dest_id: String) -> void:
 	if _selected_mission_index >= 0:
 		_update_mission_info(_selected_mission_index)
 	else:
-		detail_info.text = "该区域暂无可用任务。"
-		confirm_button.disabled = true
+		if detail_info:
+			detail_info.text = "该区域暂无可用任务。"
+		if confirm_button:
+			confirm_button.disabled = true
 
-	detail_panel.visible = true
+	if detail_panel:
+		detail_panel.visible = true
 
 
 func _on_mission_button_pressed(index: int) -> void:
@@ -235,8 +257,9 @@ func _update_mission_info(index: int) -> void:
 	text += "胜利污染：%s → %s\n" % [str(current_pollution), str(victory_pollution)]
 	text += "失败污染：%s → %s\n" % [str(current_pollution), str(defeat_pollution)]
 
-	detail_info.bbcode_enabled = true
-	detail_info.text = text
+	if detail_info:
+		detail_info.bbcode_enabled = true
+		detail_info.text = text
 
 	# ---- 按钮状态 ----
 	var all_conditions_met: bool = MissionData.all_sortie_conditions_met(mission)
@@ -246,38 +269,45 @@ func _update_mission_info(index: int) -> void:
 		var unlock_hint: String = _get_unlock_hint(mission)
 		if not unlock_hint.is_empty():
 			text += "\n[color=#ffcc00]🔒 %s[/color]\n" % unlock_hint
-		detail_info.text = text
-		confirm_button.disabled = true
-		confirm_button.text = "尚未解锁"
-		confirm_button.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
+		if detail_info:
+			detail_info.text = text
+		if confirm_button:
+			confirm_button.disabled = true
+			confirm_button.text = "尚未解锁"
+			confirm_button.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
 		return
 
 	# 时段/时间检查
 	if not MissionData.is_phase_allowed(mission, GameManager.time_phase):
-		confirm_button.disabled = true
-		confirm_button.text = "当前时段不可出击"
-		confirm_button.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
+		if confirm_button:
+			confirm_button.disabled = true
+			confirm_button.text = "当前时段不可出击"
+			confirm_button.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
 		return
 	var remaining_phases: int = GameManager.get_remaining_time_phases()
 	if time_cost > remaining_phases:
-		confirm_button.disabled = true
-		confirm_button.text = "剩余时段不足"
-		confirm_button.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
+		if confirm_button:
+			confirm_button.disabled = true
+			confirm_button.text = "剩余时段不足"
+			confirm_button.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
 		return
 
 	# 条件 + 费用 → 按钮
 	if not all_conditions_met:
-		confirm_button.disabled = true
-		confirm_button.text = "条件未满足 | %s" % cost_text
-		confirm_button.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
+		if confirm_button:
+			confirm_button.disabled = true
+			confirm_button.text = "条件未满足 | %s" % cost_text
+			confirm_button.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
 	elif not can_afford:
-		confirm_button.disabled = true
-		confirm_button.text = "资源不足 | %s" % cost_text
-		confirm_button.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
+		if confirm_button:
+			confirm_button.disabled = true
+			confirm_button.text = "资源不足 | %s" % cost_text
+			confirm_button.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
 	else:
-		confirm_button.disabled = false
-		confirm_button.text = "确认出击 | %s" % cost_text
-		confirm_button.add_theme_color_override("font_color", Color(0.53, 0.8, 0.53))
+		if confirm_button:
+			confirm_button.disabled = false
+			confirm_button.text = "确认出击 | %s" % cost_text
+			confirm_button.add_theme_color_override("font_color", Color(0.53, 0.8, 0.53))
 
 
 func _get_unlock_hint(mission: Dictionary) -> String:
@@ -305,15 +335,36 @@ func _get_unlock_hint(mission: Dictionary) -> String:
 func _on_confirm_pressed() -> void:
 	if _selected_mission_index < 0 or _selected_mission_index >= _current_missions.size():
 		return
-	var mission_id: String = str(_current_missions[_selected_mission_index].get("id", ""))
+	var mission: Dictionary = _current_missions[_selected_mission_index]
+	var mission_id: String = str(mission.get("id", ""))
 	if mission_id.is_empty():
+		return
+	if not _can_confirm_mission(mission):
+		_update_mission_info(_selected_mission_index)
 		return
 	close()
 	mission_confirmed.emit(mission_id)
 
 
+func _can_confirm_mission(mission: Dictionary) -> bool:
+	var mission_id: String = str(mission.get("id", ""))
+	if mission_id.is_empty():
+		return false
+	if not GameManager.is_mission_unlocked(mission_id):
+		return false
+	if not MissionData.is_phase_allowed(mission, GameManager.time_phase):
+		return false
+	if MissionData.get_time_cost(mission) > GameManager.get_remaining_time_phases():
+		return false
+	if not MissionData.all_sortie_conditions_met(mission):
+		return false
+	var sortie_cost: Dictionary = GameManager.get_total_sortie_cost()
+	return EquipmentCostData.can_afford(sortie_cost, GameManager.materials)
+
+
 func _on_cancel_detail() -> void:
-	detail_panel.visible = false
+	if detail_panel:
+		detail_panel.visible = false
 
 
 func _on_close_pressed() -> void:

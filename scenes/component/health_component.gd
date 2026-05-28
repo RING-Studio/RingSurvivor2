@@ -8,6 +8,7 @@ signal healed(amount: int)  # 回复耐久时发出，供车载空调等使用
 
 @export var max_health: float = 50
 var current_health
+var _dead: bool = false
 
 
 func _ready():
@@ -15,6 +16,8 @@ func _ready():
 
 
 func damage(damage_amount: float, context: Dictionary = {}):
+	if _dead:
+		return
 	var final_amount: float = damage_amount
 	# God Mode: 调试模式下玩家无敌
 	if final_amount > 0 and owner != null and owner.is_in_group("player"):
@@ -35,7 +38,7 @@ func damage(damage_amount: float, context: Dictionary = {}):
 
 
 func heal(heal_amount: int):
-	if heal_amount <= 0:
+	if heal_amount <= 0 or _dead:
 		return
 	damage(-heal_amount)
 	healed.emit(heal_amount)
@@ -48,6 +51,8 @@ func get_health_percent():
 
 
 func check_death():
-	if current_health == 0:
+	if current_health == 0 and not _dead:
+		_dead = true
 		died.emit()
-		owner.queue_free()
+		if owner:
+			owner.queue_free()

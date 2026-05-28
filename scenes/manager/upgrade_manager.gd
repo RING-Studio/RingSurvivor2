@@ -67,7 +67,12 @@ const MAIN_WEAPON_EXCLUSIVE_IDS: Array[String] = [
 func _ready():
 	# 初始化数据库（全局，只初始化一次）
 	initialize_database()
-	GameEvents.level_up.connect(on_level_up)
+	if not GameEvents.level_up.is_connected(on_level_up):
+		GameEvents.level_up.connect(on_level_up)
+
+func _exit_tree() -> void:
+	if GameEvents.level_up.is_connected(on_level_up):
+		GameEvents.level_up.disconnect(on_level_up)
 
 func initialize_database():
 	"""初始化升级数据库（所有升级条目，包括专属强化）"""
@@ -379,6 +384,8 @@ func _pick_quality_with_retry(current_level: int, exclude: Array[String], max_re
 
 func pick_upgrades() -> Array[Dictionary]:
 	"""从局内升级池中抽取（不再过滤）"""
+	if not database_initialized:
+		initialize_database()
 	var chosen_upgrades: Array[Dictionary] = []
 	var exclude: Array[String] = []
 	
@@ -438,9 +445,16 @@ func on_upgrade_selected(upgrade: String):
 	apply_upgrade(upgrade)
 	
 func on_level_up(current_level: int):
+	if upgrade_screen_scene == null:
+		push_warning("升级界面场景未配置，无法显示升级选择。")
+		return
+	var chosen_upgrades = pick_upgrades()
+	if chosen_upgrades.is_empty():
+		push_warning("没有可用升级，跳过升级界面。")
+		return
 	var upgrade_screen_instance = upgrade_screen_scene.instantiate()
 	add_child(upgrade_screen_instance)
-	var chosen_upgrades = pick_upgrades()
-	upgrade_screen_instance.set_ability_upgrades(chosen_upgrades)
 	upgrade_screen_instance.set_upgrade_manager(self)
-	upgrade_screen_instance.upgrade_selected.connect(on_upgrade_selected)
+	upgrade_screen_instance.set_ability_upgrades(chosen_upgrades)
+	if not upgrade_screen_instance.upgrade_selected.is_connected(on_upgrade_selected):
+		upgrade_screen_instance.upgrade_selected.connect(on_upgrade_selected)

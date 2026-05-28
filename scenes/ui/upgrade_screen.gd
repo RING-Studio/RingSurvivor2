@@ -15,10 +15,11 @@ const ROLL_BUSY_TIME: float = 0.05
 func _ready():
 	get_tree().paused = true
 	# 清除当前卡片
-	for child in card_container.get_children():
-		child.queue_free()
+	if card_container:
+		for child in card_container.get_children():
+			child.queue_free()
 	# 连接刷新按钮
-	if roll_button:
+	if roll_button and not roll_button.pressed.is_connected(on_roll_pressed):
 		roll_button.pressed.connect(on_roll_pressed)
 	update_roll_display()
 
@@ -26,6 +27,8 @@ func set_upgrade_manager(manager: Node):
 	upgrade_manager = manager
 
 func set_ability_upgrades(upgrades: Array[Dictionary]):
+	if not card_container or upgrade_card_scene == null:
+		return
 	current_upgrades = upgrades
 	var delay = 0
 	for upgrade_data in upgrades:
@@ -72,6 +75,7 @@ func on_roll_pressed():
 		roll_points = 9999
 	
 	if roll_points <= 0:
+		update_roll_display()
 		return
 	
 	# 消耗1个roll点
@@ -79,8 +83,9 @@ func on_roll_pressed():
 		GameManager.roll_points -= 1
 	
 	# 清除当前卡片
-	for child in card_container.get_children():
-		child.queue_free()
+	if card_container:
+		for child in card_container.get_children():
+			child.queue_free()
 	
 	# 重新抽取升级
 	if upgrade_manager:

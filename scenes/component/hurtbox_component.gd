@@ -18,7 +18,13 @@ func apply_damage(amount: float, damage_source: String = "weapon", is_critical: 
 	is_critical: 是否暴击
 	"""
 	var floating_text = floating_text_scene.instantiate() as Node2D
-	get_tree().get_first_node_in_group("foreground_layer").add_child(floating_text)
+	var foreground_layer: Node = get_tree().get_first_node_in_group("foreground_layer")
+	if foreground_layer:
+		foreground_layer.add_child(floating_text)
+	elif get_tree().current_scene:
+		get_tree().current_scene.add_child(floating_text)
+	else:
+		add_child(floating_text)
 	floating_text.global_position = global_position + (Vector2.UP * 16)
 	
 	var final_amount: float = amount

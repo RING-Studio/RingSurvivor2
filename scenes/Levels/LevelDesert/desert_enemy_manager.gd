@@ -72,14 +72,22 @@ func _ready() -> void:
 	enemy_table.add_item(acid_spitter_scene, 1)
 
 	base_spawn_time = timer.wait_time
-	timer.timeout.connect(_on_timer_timeout)
-	if arena_time_manager:
+	if timer and not timer.timeout.is_connected(_on_timer_timeout):
+		timer.timeout.connect(_on_timer_timeout)
+	if arena_time_manager and not arena_time_manager.arena_difficulty_increased.is_connected(_on_arena_difficulty_increased):
 		arena_time_manager.arena_difficulty_increased.connect(_on_arena_difficulty_increased)
 
 	if mission_difficulty >= 3:
 		var speed_factor: float = 1.0 - 0.05 * float(mission_difficulty - 2)
 		timer.wait_time = max(base_spawn_time * speed_factor, 0.3)
 		base_spawn_time = timer.wait_time
+
+
+func _exit_tree() -> void:
+	if timer and timer.timeout.is_connected(_on_timer_timeout):
+		timer.timeout.disconnect(_on_timer_timeout)
+	if arena_time_manager and arena_time_manager.arena_difficulty_increased.is_connected(_on_arena_difficulty_increased):
+		arena_time_manager.arena_difficulty_increased.disconnect(_on_arena_difficulty_increased)
 
 
 func get_spawn_position() -> Vector2:
@@ -179,9 +187,14 @@ func initialize_enemy_properties(enemy: Node2D, is_random: bool = true) -> void:
 
 func spawn_random_enemy() -> void:
 	var enemy_scene: PackedScene = enemy_table.pick_item()
+	if enemy_scene == null:
+		return
 	var enemy: Node2D = enemy_scene.instantiate() as Node2D
 	var entities_layer: Node = get_tree().get_first_node_in_group("entities_layer")
-	entities_layer.add_child(enemy)
+	if entities_layer == null:
+		add_child(enemy)
+	else:
+		entities_layer.add_child(enemy)
 	enemy.global_position = get_spawn_position()
 
 	var is_elite_spawn: bool = randf() < get_difficulty_elite_chance()
@@ -217,6 +230,8 @@ func _spawn_elite_wave(count: int) -> void:
 	print("[DesertEM] 精英波! 数量=%d" % count)
 	for i in count:
 		var enemy_scene: PackedScene = enemy_table.pick_item()
+		if enemy_scene == null:
+			continue
 		var enemy: Node2D = enemy_scene.instantiate() as Node2D
 		entities_layer.add_child(enemy)
 		# 在玩家周围随机方向生成
@@ -236,11 +251,15 @@ func _spawn_elite_wave(count: int) -> void:
 
 
 func _track_enemy(enemy: Node2D) -> void:
+	if enemy == null or tracked_enemies.has(enemy):
+		return
 	random_enemy_count += 1
 	tracked_enemies.append(enemy)
 	if enemy.has_node("HealthComponent"):
 		var hc: Node = enemy.get_node("HealthComponent")
-		hc.died.connect(_on_random_enemy_died.bind(enemy))
+		var death_callback: Callable = _on_random_enemy_died.bind(enemy)
+		if not hc.died.is_connected(death_callback):
+			hc.died.connect(death_callback)
 
 
 func _on_random_enemy_died(enemy: Node2D) -> void:

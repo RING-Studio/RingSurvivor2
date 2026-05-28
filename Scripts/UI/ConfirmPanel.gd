@@ -9,7 +9,8 @@ func _ready() -> void:
 	visibility_changed.connect(on_visibility_changed)
 
 func pop_up( title:String):
-	title_label.text = title
+	if title_label:
+		title_label.text = title
 	show()
 
 func remove_all_signals():
@@ -18,11 +19,14 @@ func remove_all_signals():
 
 
 func disconnect_all_from_signal(node: Node, signal_name: String):
+	if node == null:
+		return
 	var connections = node.get_signal_connection_list(signal_name)
 
-	for i in connections.size():
-		var callable_method = connections.get(i)
-		node.disconnect( signal_name, callable_method.get("callable"))
+	for callable_method in connections:
+		var signal_callable: Callable = callable_method.get("callable")
+		if node.is_connected(signal_name, signal_callable):
+			node.disconnect( signal_name, signal_callable)
 
 func on_visibility_changed():
 	if !visible:

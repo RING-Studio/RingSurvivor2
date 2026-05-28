@@ -27,6 +27,7 @@ var _collectible_drops: Array[Dictionary] = []
 
 # ========== 防守据点 ==========
 var _outpost: DefendOutpost = null
+var _player_health_component: Node = null
 
 
 # ========== 生命周期 ==========
@@ -36,7 +37,8 @@ func _ready() -> void:
 	var player: Node2D = _get_player()
 	if player and player.has_node("HealthComponent"):
 		var hc: Node = player.get_node("HealthComponent")
-		if hc.has_signal("died"):
+		_player_health_component = hc
+		if hc.has_signal("died") and not hc.died.is_connected(_on_player_died):
 			hc.died.connect(_on_player_died)
 	Transitions.transition(Transitions.transition_type.Diamond, true)
 
@@ -48,15 +50,34 @@ func _ready() -> void:
 
 	# 连接 ObjectiveManager 信号
 	if objective_manager:
-		objective_manager.all_primary_completed.connect(_on_victory)
-		objective_manager.primary_failed.connect(_on_defeat)
-		objective_manager.objective_state_changed.connect(_on_objective_changed)
+		if not objective_manager.all_primary_completed.is_connected(_on_victory):
+			objective_manager.all_primary_completed.connect(_on_victory)
+		if not objective_manager.primary_failed.is_connected(_on_defeat):
+			objective_manager.primary_failed.connect(_on_defeat)
+		if not objective_manager.objective_state_changed.is_connected(_on_objective_changed):
+			objective_manager.objective_state_changed.connect(_on_objective_changed)
 
 	# 监听收集物拾取（全局信号）
-	GameEvents.collectible_collected.connect(_on_collectible_collected)
+	if not GameEvents.collectible_collected.is_connected(_on_collectible_collected):
+		GameEvents.collectible_collected.connect(_on_collectible_collected)
 
 	# 子类特有初始化
 	_configure_level()
+
+
+func _exit_tree() -> void:
+	if _player_health_component and is_instance_valid(_player_health_component) and _player_health_component.has_signal("died"):
+		if _player_health_component.died.is_connected(_on_player_died):
+			_player_health_component.died.disconnect(_on_player_died)
+	if objective_manager:
+		if objective_manager.all_primary_completed.is_connected(_on_victory):
+			objective_manager.all_primary_completed.disconnect(_on_victory)
+		if objective_manager.primary_failed.is_connected(_on_defeat):
+			objective_manager.primary_failed.disconnect(_on_defeat)
+		if objective_manager.objective_state_changed.is_connected(_on_objective_changed):
+			objective_manager.objective_state_changed.disconnect(_on_objective_changed)
+	if GameEvents.collectible_collected.is_connected(_on_collectible_collected):
+		GameEvents.collectible_collected.disconnect(_on_collectible_collected)
 
 
 func _get_player() -> Node2D:

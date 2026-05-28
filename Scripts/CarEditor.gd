@@ -54,8 +54,12 @@ func switch_to_armor():
 	refresh_choice_list(selected_slot)
 
 func refresh_choice_list(slot:String) -> void:
+	if not choice_list or not property_list_button:
+		return
 	for child in choice_list.get_children():
-		choice_list.remove_child(child)
+		if child == property_list_button:
+			continue
+		child.queue_free()
 
 	# 配件槽：从 AbilityUpgradeData 的 accessory 构建，id 为 upgrade_id（String）
 	if slot == "配件":
@@ -88,6 +92,8 @@ func refresh_choice_list(slot:String) -> void:
 		return
 
 	var table = JsonManager.get_category(slot)
+	if table == null:
+		return
 	for field in table:
 		var part_name = field["Name"]
 		var id = field["Id"]
@@ -118,6 +124,8 @@ func _bind_part_selected(part_id: Variant) -> Callable:
 
 
 func _on_part_selected( id, update_property_list: bool = true ) -> void:
+	if not list_display:
+		return
 	list_display.update_info( id, selected_slot, selected_vehicle)
 	selected_part_id = id
 
@@ -131,16 +139,20 @@ func refresh_card_data(id:int) -> void:
 		var defaults = ["improved_sedan", "wheeled_vehicle", "armored_car", "tank"]
 		if id >= 0 and id < defaults.size():
 			vehicle_type_id = defaults[id]
-	car_name.text = JsonManager.get_card_name_by_id(vehicle_type_id)
+	if car_name:
+		car_name.text = JsonManager.get_card_name_by_id(vehicle_type_id)
 	var vehicle_type_data = JsonManager.get_category_by_id("车辆类型", vehicle_type_id)
-	property_list.replace_property(vehicle_type_data)
+	if property_list and not vehicle_type_data.is_empty():
+		property_list.replace_property(vehicle_type_data)
 	# 车辆立绘
 	var image_path = "res://Assets/UIAssets/Tanks/{0}.png".format([vehicle_type_data.get("Name", "")])
 	if ResourceLoader.exists(image_path):
-		vehicle_display.texture = load(image_path)
-	else:
+		if vehicle_display:
+			vehicle_display.texture = load(image_path)
+	elif vehicle_display:
 		vehicle_display.texture = load("res://Assets/UIAssets/Unavailable.png")
-	ui_equipments.update_equipment(id)
+	if ui_equipments:
+		ui_equipments.update_equipment(id)
 
 func change_level1():
 	pass
@@ -158,10 +170,12 @@ func _update_vehicle_selection():
 	_update_sortie_cost_label()
 
 	if GameManager.is_vehicle_unlocked(selected_vehicle):
-		vehicle_unlock_button.hide()
+		if vehicle_unlock_button:
+			vehicle_unlock_button.hide()
 		enable_controls(true)
 	else:
-		vehicle_unlock_button.show()
+		if vehicle_unlock_button:
+			vehicle_unlock_button.show()
 		enable_controls(false)
 
 	if selected_part_id != null:
@@ -209,12 +223,13 @@ func resursive_enable_controls(node: Node, enable: bool) -> void:
 func unlock_vehicle():
 	if not GameManager.is_vehicle_unlocked(selected_vehicle):
 		GameManager.unlocked_vehicles.append(selected_vehicle)
-		vehicle_unlock_button.hide()
+		if vehicle_unlock_button:
+			vehicle_unlock_button.hide()
 		enable_controls(true)
 		_update_vehicle_selection()
 
 func _on_action_button():
-	if selected_part_id == null:
+	if selected_part_id == null or not list_display:
 		return
 	var state: String = list_display.get_action_state()
 	match state:

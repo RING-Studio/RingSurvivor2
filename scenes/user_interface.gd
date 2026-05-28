@@ -6,14 +6,20 @@ extends Control
 @onready var health_label: Label = %HealthLabel
 
 func _enter_tree() -> void:
-	GameEvents.experience_updated.connect(experience_updated)
-	GameEvents.level_up.connect(level_up)
-	GameEvents.health_changed.connect(health_changed)
+	if not GameEvents.experience_updated.is_connected(experience_updated):
+		GameEvents.experience_updated.connect(experience_updated)
+	if not GameEvents.level_up.is_connected(level_up):
+		GameEvents.level_up.connect(level_up)
+	if not GameEvents.health_changed.is_connected(health_changed):
+		GameEvents.health_changed.connect(health_changed)
 
 func _exit_tree() -> void:
-	GameEvents.experience_updated.disconnect(experience_updated)
-	GameEvents.level_up.disconnect(level_up)
-	GameEvents.health_changed.disconnect(health_changed)
+	if GameEvents.experience_updated.is_connected(experience_updated):
+		GameEvents.experience_updated.disconnect(experience_updated)
+	if GameEvents.level_up.is_connected(level_up):
+		GameEvents.level_up.disconnect(level_up)
+	if GameEvents.health_changed.is_connected(health_changed):
+		GameEvents.health_changed.disconnect(health_changed)
 
 # func _unhandled_input(event: InputEvent) -> void:
 	# if event.is_action_pressed("open_menu"):
