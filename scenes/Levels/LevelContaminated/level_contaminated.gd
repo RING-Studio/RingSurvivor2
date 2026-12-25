@@ -111,7 +111,8 @@ func _setup_objectives() -> void:
 			objective_manager.add_objective({
 				"id": "defend_no_hit",
 				"display_name": "据点血量保持 50% 以上",
-				"primary": false
+				"primary": false,
+				"survive": true
 			})
 			_spawn_outpost_for_defense()
 		"high_risk_sweep":
@@ -220,10 +221,8 @@ func _on_collectible_collected_objectives(collectible_type: String) -> void:
 # ========== 据点 ==========
 
 func _spawn_outpost_for_defense() -> void:
-	var em: Node = _get_enemy_manager()
-	if not em:
-		return
-	var outpost: DefendOutpost = _spawn_outpost_at(em.map_center, 150.0)
+	# 旧刷怪中心落在西北淤泥里。据点单独布置在出生位置前方的安全地带。
+	var outpost: DefendOutpost = _spawn_outpost_at($Regions/OutpostSpawn.global_position, 150.0)
 	outpost.destroyed.connect(_on_outpost_destroyed)
 	outpost.health_ratio_changed.connect(_on_outpost_health_changed)
 	print("[Contaminated] 据点已生成于 %s，HP=%.0f" % [str(outpost.global_position), outpost.max_health])

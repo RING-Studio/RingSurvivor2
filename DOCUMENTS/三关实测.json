@@ -1,0 +1,451 @@
+{
+  "method": "Godot 4.5.1，60 Hz 固定步长，空白隔离存档。常规和偏航输入各跑六套配装两项训练。发行程序另测鼠标、键盘和旧版存档。逐秒对照使用 03 版已有的相同输入及随机种子。",
+  "raw": "../qa/",
+  "build_sha256": "ed90b9612f626382249f6fcc250d35bbe9b7ae6fb5a148ac35e086c37cdb5f86",
+  "training": [
+    {
+      "log": "final04-training.log",
+      "mission": "drive",
+      "kit": "kit0",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 3.5,
+        "2": 7.88,
+        "3": 11.7,
+        "4": 14.38,
+        "5": 19.42
+      },
+      "kills": 0,
+      "level": 1
+    },
+    {
+      "log": "final04-training.log",
+      "mission": "fire",
+      "kit": "kit0",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 7.05,
+        "2": 8.3,
+        "3": 13.0,
+        "4": 15.43,
+        "5": 31.7
+      },
+      "kills": 11,
+      "level": 2
+    },
+    {
+      "log": "final04-training.log",
+      "mission": "drive",
+      "kit": "kit1",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 3.77,
+        "2": 8.98,
+        "3": 14.45,
+        "4": 18.32,
+        "5": 24.17
+      },
+      "kills": 0,
+      "level": 1
+    },
+    {
+      "log": "final04-training.log",
+      "mission": "fire",
+      "kit": "kit1",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 5.53,
+        "2": 6.78,
+        "3": 10.77,
+        "4": 13.85,
+        "5": 26.9
+      },
+      "kills": 11,
+      "level": 2
+    },
+    {
+      "log": "final04-training.log",
+      "mission": "drive",
+      "kit": "kit2",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 3.77,
+        "2": 8.98,
+        "3": 14.45,
+        "4": 18.32,
+        "5": 24.17
+      },
+      "kills": 0,
+      "level": 1
+    },
+    {
+      "log": "final04-training.log",
+      "mission": "fire",
+      "kit": "kit2",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 6.18,
+        "2": 7.43,
+        "3": 12.52,
+        "4": 15.1,
+        "5": 28.17
+      },
+      "kills": 11,
+      "level": 2
+    },
+    {
+      "log": "final04-training.log",
+      "mission": "drive",
+      "kit": "kit3",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 5.2,
+        "2": 12.73,
+        "3": 20.9,
+        "4": 26.68,
+        "5": 34.47
+      },
+      "kills": 0,
+      "level": 1
+    },
+    {
+      "log": "final04-training.log",
+      "mission": "fire",
+      "kit": "kit3",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 8.35,
+        "2": 9.6,
+        "3": 14.83,
+        "4": 18.23,
+        "5": 37.22
+      },
+      "kills": 11,
+      "level": 2
+    },
+    {
+      "log": "final04-training.log",
+      "mission": "drive",
+      "kit": "kit4",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 3.7,
+        "2": 8.98,
+        "3": 14.45,
+        "4": 18.3,
+        "5": 24.13
+      },
+      "kills": 0,
+      "level": 1
+    },
+    {
+      "log": "final04-training.log",
+      "mission": "fire",
+      "kit": "kit4",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 7.02,
+        "2": 8.27,
+        "3": 12.98,
+        "4": 15.63,
+        "5": 31.02
+      },
+      "kills": 11,
+      "level": 2
+    },
+    {
+      "log": "final04-training.log",
+      "mission": "drive",
+      "kit": "kit5",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 3.5,
+        "2": 7.9,
+        "3": 11.72,
+        "4": 14.4,
+        "5": 19.42
+      },
+      "kills": 0,
+      "level": 1
+    },
+    {
+      "log": "final04-training.log",
+      "mission": "fire",
+      "kit": "kit5",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 5.48,
+        "2": 6.73,
+        "3": 11.53,
+        "4": 13.97,
+        "5": 26.08
+      },
+      "kills": 11,
+      "level": 2
+    },
+    {
+      "log": "final04-training-stress.log",
+      "mission": "drive",
+      "kit": "kit0",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 15.58,
+        "2": 19.47,
+        "3": 22.62,
+        "4": 25.3,
+        "5": 30.28
+      },
+      "kills": 0,
+      "level": 1
+    },
+    {
+      "log": "final04-training-stress.log",
+      "mission": "fire",
+      "kit": "kit0",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 11.88,
+        "2": 13.13,
+        "3": 17.85,
+        "4": 27.62,
+        "5": 43.25
+      },
+      "kills": 11,
+      "level": 2
+    },
+    {
+      "log": "final04-training-stress.log",
+      "mission": "drive",
+      "kit": "kit1",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 15.27,
+        "2": 20.37,
+        "3": 25.82,
+        "4": 29.68,
+        "5": 35.53
+      },
+      "kills": 0,
+      "level": 1
+    },
+    {
+      "log": "final04-training-stress.log",
+      "mission": "fire",
+      "kit": "kit1",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 5.47,
+        "2": 6.72,
+        "3": 10.63,
+        "4": 20.38,
+        "5": 33.35
+      },
+      "kills": 11,
+      "level": 2
+    },
+    {
+      "log": "final04-training-stress.log",
+      "mission": "drive",
+      "kit": "kit2",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 15.27,
+        "2": 20.37,
+        "3": 25.82,
+        "4": 29.68,
+        "5": 35.53
+      },
+      "kills": 0,
+      "level": 1
+    },
+    {
+      "log": "final04-training-stress.log",
+      "mission": "fire",
+      "kit": "kit2",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 6.02,
+        "2": 7.27,
+        "3": 12.3,
+        "4": 22.15,
+        "5": 35.2
+      },
+      "kills": 11,
+      "level": 2
+    },
+    {
+      "log": "final04-training-stress.log",
+      "mission": "drive",
+      "kit": "kit3",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 16.93,
+        "2": 24.43,
+        "3": 32.58,
+        "4": 38.37,
+        "5": 46.08
+      },
+      "kills": 0,
+      "level": 1
+    },
+    {
+      "log": "final04-training-stress.log",
+      "mission": "fire",
+      "kit": "kit3",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 10.73,
+        "2": 11.98,
+        "3": 17.87,
+        "4": 28.07,
+        "5": 50.4
+      },
+      "kills": 11,
+      "level": 2
+    },
+    {
+      "log": "final04-training-stress.log",
+      "mission": "drive",
+      "kit": "kit4",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 15.57,
+        "2": 20.85,
+        "3": 26.28,
+        "4": 30.13,
+        "5": 35.9
+      },
+      "kills": 0,
+      "level": 1
+    },
+    {
+      "log": "final04-training-stress.log",
+      "mission": "fire",
+      "kit": "kit4",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 10.58,
+        "2": 11.83,
+        "3": 16.58,
+        "4": 25.27,
+        "5": 40.52
+      },
+      "kills": 11,
+      "level": 2
+    },
+    {
+      "log": "final04-training-stress.log",
+      "mission": "drive",
+      "kit": "kit5",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 16.0,
+        "2": 20.1,
+        "3": 23.88,
+        "4": 26.57,
+        "5": 31.53
+      },
+      "kills": 0,
+      "level": 1
+    },
+    {
+      "log": "final04-training-stress.log",
+      "mission": "fire",
+      "kit": "kit5",
+      "step_seconds": {
+        "0": 0.0,
+        "1": 5.37,
+        "2": 6.62,
+        "3": 10.47,
+        "4": 19.62,
+        "5": 31.75
+      },
+      "kills": 11,
+      "level": 2
+    }
+  ],
+  "replay": [
+    {
+      "logs": [
+        "fit-c03d-0.log",
+        "fit-motion04-0.log"
+      ],
+      "match_without_profile_path": true,
+      "lines": 640,
+      "summary": "RESULT kite 1702 t=600.02 hp=82.0 kills=802 lv=28 spawns=852 shots=1916 hits=2195 vials=518 pickups=457 first_shot=395 first_kill=431 first_dmg=522 impacts=72 rams=31 ram_damage=838 swarm=155 returned=125 repair=25 result=victory"
+    },
+    {
+      "logs": [
+        "fit-c03d-3.log",
+        "fit-s04-3.log"
+      ],
+      "match_without_profile_path": true,
+      "lines": 400,
+      "summary": "RESULT charge 72 t=354.52 hp=0.0 kills=389 lv=20 spawns=415 shots=139 hits=409 vials=237 pickups=231 first_shot=276 first_kill=285 first_dmg=1482 impacts=142 rams=127 ram_damage=2400 swarm=0 returned=0 repair=25 result=defeat"
+    },
+    {
+      "logs": [
+        "fit-c03d-8.log",
+        "fit-s04-8.log"
+      ],
+      "match_without_profile_path": true,
+      "lines": 638,
+      "summary": "RESULT outward 72 t=600.02 hp=70.0 kills=845 lv=27 spawns=897 shots=502 hits=1140 vials=528 pickups=418 first_shot=185 first_kill=224 first_dmg=2576 impacts=138 rams=39 ram_damage=1516 swarm=200 returned=72 repair=0 result=victory"
+    }
+  ],
+  "standalone": [
+    {
+      "log": "t04-draw.log",
+      "checks": [
+        "REWARD drive energy=20",
+        "REWARD fire energy=40",
+        "LESSONS PASS"
+      ]
+    },
+    {
+      "log": "t04-icons.log",
+      "checks": [
+        "ICONS PASS"
+      ]
+    },
+    {
+      "log": "t04-learn.log",
+      "checks": [
+        "REWARD drive energy=20",
+        "REWARD fire energy=40",
+        "LESSONS PASS"
+      ]
+    },
+    {
+      "log": "t04-win.log",
+      "checks": [
+        "STOCK { \"pollution_energy\": 579, \"scarab_chitin\": 56, \"scrap_metal\": 0 }",
+        "FINISH victory t=600.01666666645 kills=883 cards=28 wave=3",
+        "DEMO PASS victory"
+      ]
+    },
+    {
+      "log": "t04-roll.log",
+      "checks": [
+        "STOCK { \"pollution_energy\": 486, \"scarab_chitin\": 40, \"scrap_metal\": 3 }",
+        "FINISH victory t=600.01666666645 kills=855 cards=27 wave=3",
+        "DEMO PASS victory"
+      ]
+    },
+    {
+      "log": "t04-loss.log",
+      "checks": [
+        "STOCK { \"pollution_energy\": 24, \"scarab_chitin\": 1, \"scrap_metal\": 0 }",
+        "FINISH defeat t=250.383333333425 kills=268 cards=8 wave=0",
+        "REDEPLOY { \"traverse\": 0.05, \"reload\": 0.0, \"depth\": 0, \"turn\": 0.0, \"accel\": 0.0, \"reverse\": 0.0, \"health\": 0, \"brake\": 0.0, \"pickup\": 0.0 }",
+        "DEMO PASS defeat"
+      ]
+    },
+    {
+      "log": "t04-legacy.log",
+      "checks": [
+        "LEGACY PASS +20, preserved { \"主武器类型\": \"tank_gun\", \"弹种\": \"he\", \"装甲类型\": \"homogeneous_steel\", \"车辆类型\": \"wheeled_vehicle\", \"配件\": [\"mine\", \"external_missile\", \"nano_armor\"], \"配件等级\": { \"external_missile\": 1, \"mine\": 1, \"nano_armor\": 1 } } { \"pollution_energy\": 98, \"scarab_chitin\": 18, \"scrap_metal\": 0 }"
+      ]
+    }
+  ]
+}

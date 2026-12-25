@@ -138,9 +138,10 @@ func _on_enemy_killed_objectives(enemy: Node2D, is_elite: bool, is_boss: bool, e
 	# Boss 击杀
 	if is_boss:
 		if objective_manager.is_active("kill_titan") and enemy_class == "BossTitan":
-			objective_manager.report_complete("kill_titan")
+			# 最后一项主目标会同步结算，先登记限时奖励。
 			if objective_manager.is_active("titan_kill_fast"):
 				objective_manager.report_complete("titan_kill_fast")
+			objective_manager.report_complete("kill_titan")
 		if objective_manager.is_active("kill_hive_mother") and enemy_class == "BossHive":
 			objective_manager.report_complete("kill_hive_mother")
 

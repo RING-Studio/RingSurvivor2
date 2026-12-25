@@ -73,12 +73,12 @@ func _update_timer():
 		_cooldown_timer.start()
 
 func _on_cooldown():
-	_active_until_msec = Time.get_ticks_msec() + int(_get_duration_seconds() * 1000.0)
+	_active_until_msec = GameManager.combat_time_msec + int(_get_duration_seconds() * 1000.0)
 	_tick_timer.wait_time = _get_tick_interval()
 	_tick_timer.start()
 
 func _on_tick():
-	if Time.get_ticks_msec() >= _active_until_msec:
+	if GameManager.combat_time_msec >= _active_until_msec:
 		_tick_timer.stop()
 		return
 	
@@ -111,31 +111,7 @@ func _apply_bomb(center: Vector2) -> void:
 		fx.setup(radius_px, Color(1.0, 0.5, 0.2, 64.0 / 255.0), 0.2)
 		layer.add_child(fx)
 	
-	var strike_area: Area2D = Area2D.new()
-	strike_area.collision_layer = 0
-	strike_area.collision_mask = 4
-	strike_area.global_position = center
-	var shape_node: CollisionShape2D = CollisionShape2D.new()
-	var circle: CircleShape2D = CircleShape2D.new()
-	circle.radius = radius_px
-	shape_node.shape = circle
-	strike_area.add_child(shape_node)
-	if layer:
-		layer.add_child(strike_area)
-	else:
-		get_tree().current_scene.add_child(strike_area)
-	
-	await get_tree().physics_frame
-	
-	var enemies: Array[Node2D] = []
-	for area in strike_area.get_overlapping_areas():
-		if area is HurtboxComponent:
-			var enemy = area.get_parent()
-			if enemy and enemy.is_in_group("enemy") and is_instance_valid(enemy):
-				if not enemies.has(enemy):
-					enemies.append(enemy)
-	
-	strike_area.queue_free()
+	var enemies := HurtboxComponent.targets_in_radius(get_tree(), center, radius_px)
 	
 	var damage_bonus_level = GameManager.current_upgrades.get("damage_bonus", {}).get("level", 0)
 	var base_crit_rate = GameManager.get_global_crit_rate()

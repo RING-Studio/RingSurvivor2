@@ -1,0 +1,3402 @@
+{
+  "method": "Godot 4.5.1，tests/patrol_run.gd，60 Hz，使用独立空存档，驾驶每 12 帧给一次输入。伤害、抽卡、掉落、计时和结算走游戏自身逻辑。peak_visible 为相机范围估算。hits_360mm 按装甲受击事件的来袭穿深统计。",
+  "scope": "c03 为完整预判，c03b 减少预判与出场频率，c03c 增加主动绕石并调整阵亡回收，c03d 是发行参数。c03e 为发行参数下的工程车对照，c03e-1 与 c03d-4 复用同一组输入条件，不独立计数。停车、绕圈及目标选择均是专项驾驶测试，不能换算真人胜率。",
+  "options": "kit0 至 kit3 按工坊四款预设排列。advanced 为自动切至当期解锁弹，dodge 为转向绕岩，hunt 为橙线亮起后斜向接敌并优先接近针脊虫，pod 为加装外挂导弹。",
+  "source_log_directory": "../qa/",
+  "build_sha256": "c9b393ee7965e9f42783346a00a42d50b7c9cb33c01b7e905ee04e6a6cb3a436",
+  "release_tests": [
+    {
+      "args": "outward artillery seed=72",
+      "raw_file": "camp-win.log",
+      "raw_sha256": "e0b50a9a10e435deb5524fe5474495e8a82ba9d5bcd436485a81230070ffdd17",
+      "readings": [
+        "GEAR { \"车辆类型\": \"armored_car\", \"主武器类型\": \"howitzer\", \"弹种\": \"he\", \"装甲类型\": \"homogeneous_steel\", \"配件\": [\"grav_trap\", \"mine\", \"nano_armor\", \"med_spray\"], \"配件等级\": { \"grav_trap\": 1, \"mine\": 1, \"nano_armor\": 1, \"med_spray\": 1 } } breach=0",
+        "AMMO 5 sap",
+        "AMMO 10 heat",
+        "STOCK { \"pollution_energy\": 579, \"scarab_chitin\": 56, \"scrap_metal\": 0 }",
+        "FINISH victory t=600.01666666645 kills=883 cards=28 wave=3",
+        "DEMO PASS victory"
+      ]
+    },
+    {
+      "args": "outward artillery seed=611",
+      "raw_file": "camp-roll.log",
+      "raw_sha256": "e34840e0d1e421c3b90bcda98ee2903a779d57e3fdb564fe76f1f9019f0d76ea",
+      "readings": [
+        "GEAR { \"车辆类型\": \"armored_car\", \"主武器类型\": \"howitzer\", \"弹种\": \"he\", \"装甲类型\": \"homogeneous_steel\", \"配件\": [\"grav_trap\", \"mine\", \"nano_armor\", \"med_spray\"], \"配件等级\": { \"grav_trap\": 1, \"mine\": 1, \"nano_armor\": 1, \"med_spray\": 1 } } breach=0",
+        "AMMO 5 sap",
+        "AMMO 10 heat",
+        "STOCK { \"pollution_energy\": 548, \"scarab_chitin\": 46, \"scrap_metal\": 4 }",
+        "FINISH victory t=600.01666666645 kills=878 cards=29 wave=3",
+        "DEMO PASS victory"
+      ]
+    },
+    {
+      "args": "park",
+      "raw_file": "camp-loss.log",
+      "raw_sha256": "4f8caf2ec1a4af87fb4f95cd53087c7ce2b37f794b51590b2e22ca5829696cc9",
+      "readings": [
+        "GEAR { \"车辆类型\": \"wheeled_vehicle\", \"主武器类型\": \"machine_gun\", \"弹种\": \"ap\", \"装甲类型\": \"homogeneous_steel\", \"配件\": [\"mine\", \"fuel_injector_module\", \"nano_armor\"], \"配件等级\": { \"mine\": 1, \"fuel_injector_module\": 1, \"nano_armor\": 1 } } breach=0",
+        "AMMO 5 apfsds",
+        "STOCK { \"pollution_energy\": 53, \"scarab_chitin\": 0, \"scrap_metal\": 0 }",
+        "FINISH defeat t=228.316666666741 kills=237 cards=5 wave=0",
+        "REDEPLOY { \"traverse\": 0.05, \"reload\": 0.0, \"depth\": 0, \"turn\": 0.0, \"accel\": 0.0, \"reverse\": 0.0, \"health\": 0, \"brake\": 0.0, \"pickup\": 0.0 }",
+        "DEMO PASS defeat"
+      ]
+    },
+    {
+      "args": "charge breach",
+      "raw_file": "camp-eng.log",
+      "raw_sha256": "75fa68142fca87b41c95442beee90a325ad16d85d925ccc0833713a5eb55cdd9",
+      "readings": [
+        "GEAR { \"车辆类型\": \"tank\", \"主武器类型\": \"breacher\", \"弹种\": \"he\", \"装甲类型\": \"composite\", \"配件\": [\"breach_equip\", \"mobility_servos\", \"med_spray\"], \"配件等级\": { \"breach_equip\": 1, \"mobility_servos\": 1, \"med_spray\": 1 } } breach=1",
+        "AMMO 5 rocket",
+        "AMMO 10 rocket",
+        "STOCK { \"pollution_energy\": 36, \"scarab_chitin\": 3, \"scrap_metal\": 0 }",
+        "FINISH defeat t=225.066666666738 kills=227 cards=14 wave=0",
+        "REDEPLOY { \"traverse\": 0.05, \"reload\": 0.0, \"depth\": 0, \"turn\": 0.0, \"accel\": 0.0, \"reverse\": 0.0, \"health\": 0, \"brake\": 0.0, \"pickup\": 0.0 }",
+        "DEMO PASS defeat"
+      ]
+    },
+    {
+      "args": "fieldgun outward seed=611",
+      "raw_file": "camp-rig.log",
+      "raw_sha256": "eb04c5476de299d427423c53673ca8df591dead1deff038d32d2a7287db0da45",
+      "readings": [
+        "GEAR { \"车辆类型\": \"wheeled_vehicle\", \"主武器类型\": \"tank_gun\", \"弹种\": \"he\", \"装甲类型\": \"homogeneous_steel\", \"配件\": [\"mine\", \"external_missile\", \"nano_armor\"], \"配件等级\": { \"mine\": 1, \"external_missile\": 1, \"nano_armor\": 1 } } breach=0",
+        "AMMO 5 apfsds",
+        "AMMO 10 guided",
+        "STOCK { \"pollution_energy\": 98, \"scarab_chitin\": 18, \"scrap_metal\": 0 }",
+        "FINISH defeat t=545.549999999832 kills=688 cards=24 wave=1",
+        "REDEPLOY { \"traverse\": 0.05, \"reload\": 0.0, \"depth\": 0, \"turn\": 0.0, \"accel\": 0.0, \"reverse\": 0.0, \"health\": 0, \"brake\": 0.0, \"pickup\": 0.0 }",
+        "DEMO PASS defeat"
+      ]
+    },
+    {
+      "args": "capture milestone fieldgun",
+      "raw_file": "camp-draw.log",
+      "raw_sha256": "7d49893ae2bfdcaec98046e3a5d607eda2a3f194c8913e749b902b4c574d7a40",
+      "readings": [
+        "GEAR { \"车辆类型\": \"wheeled_vehicle\", \"主武器类型\": \"tank_gun\", \"弹种\": \"he\", \"装甲类型\": \"homogeneous_steel\", \"配件\": [\"mine\", \"external_missile\", \"nano_armor\"], \"配件等级\": { \"mine\": 1, \"external_missile\": 1, \"nano_armor\": 1 } } breach=0",
+        "AMMO 5 apfsds",
+        "AMMO 10 guided",
+        "DEMO SHORT PASS"
+      ]
+    }
+  ],
+  "groups": {
+    "c03": [
+      {
+        "sample": "c03-0",
+        "args": [
+          "kite",
+          "1702",
+          "kit0"
+        ],
+        "setup": {
+          "车辆类型": "wheeled_vehicle",
+          "主武器类型": "machine_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "mine",
+            "fuel_injector_module",
+            "nano_armor"
+          ],
+          "配件等级": {
+            "mine": 1,
+            "fuel_injector_module": 1,
+            "nano_armor": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 211.08,
+        "hp": 0.0,
+        "kill": 218,
+        "lv": 14,
+        "ram_kill": 3,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 9.7,
+          "5": 41.9,
+          "10": 123.1
+        },
+        "ammo": {},
+        "picks": [
+          "mg_he_round",
+          "fuel_boost",
+          "mg_programmed",
+          "nano_repair_rate",
+          "repair_kit",
+          "fuel_injector_module",
+          "mg_overload",
+          "chain_fire",
+          "mg_programmed",
+          "mine",
+          "rapid_fire",
+          "repair_kit",
+          "crit_damage"
+        ],
+        "income": {
+          "scarab_chitin": 2,
+          "pollution_energy": 79
+        },
+        "raw_file": "fit-c03-0.log",
+        "raw_sha256": "72ac9612fe1463bc7bffb7a8913c88174416aa633e0a04fd91f3152471f63cb1"
+      },
+      {
+        "sample": "c03-1",
+        "args": [
+          "evade",
+          "211",
+          "kit1",
+          "advanced"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "tank_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grapeshot_pod",
+            "addon_armor",
+            "nano_armor",
+            "kinetic_buffer"
+          ],
+          "配件等级": {
+            "grapeshot_pod": 1,
+            "addon_armor": 1,
+            "nano_armor": 1,
+            "kinetic_buffer": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 225.27,
+        "hp": 0.0,
+        "kill": 233,
+        "lv": 11,
+        "ram_kill": 1,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 6.5,
+          "5": 82.8,
+          "10": 193.8
+        },
+        "ammo": {
+          "5": "apfsds",
+          "10": "guided"
+        },
+        "picks": [
+          "tank_gun_depth",
+          "grapeshot_pellets",
+          "tank_gun_penetration",
+          "health",
+          "repair_kit",
+          "crit_damage",
+          "crit_damage",
+          "scatter_shot",
+          "tank_gun_depth",
+          "nano_armor"
+        ],
+        "income": {
+          "scarab_chitin": 3,
+          "pollution_energy": 24
+        },
+        "raw_file": "fit-c03-1.log",
+        "raw_sha256": "102aaadca2092abbe6917200aedd58bb8cb49103f56243bcb3031a550b2bb2f7"
+      },
+      {
+        "sample": "c03-2",
+        "args": [
+          "outward",
+          "611",
+          "kit2",
+          "advanced"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "howitzer",
+          "弹种": "he",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grav_trap",
+            "mine",
+            "nano_armor",
+            "med_spray"
+          ],
+          "配件等级": {
+            "grav_trap": 1,
+            "mine": 1,
+            "nano_armor": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 274.78,
+        "hp": 0.0,
+        "kill": 294,
+        "lv": 16,
+        "ram_kill": 6,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 11.9,
+          "5": 55.1,
+          "10": 126.9
+        },
+        "ammo": {
+          "5": "sap",
+          "10": "heat"
+        },
+        "picks": [
+          "howitzer_reload",
+          "mine_range",
+          "howitzer_reload",
+          "med_spray",
+          "rapid_fire",
+          "med_radius",
+          "crit_damage",
+          "repair_kit",
+          "howitzer_reload",
+          "med_spray",
+          "howitzer_reload",
+          "med_tick_rate",
+          "howitzer_radius",
+          "nano_repair_rate",
+          "howitzer_reload"
+        ],
+        "income": {
+          "scarab_chitin": 8,
+          "pollution_energy": 34
+        },
+        "raw_file": "fit-c03-2.log",
+        "raw_sha256": "f6f940243713c3e5f6842ae9847777dd254084aa4421568ff280b0a44045b214"
+      },
+      {
+        "sample": "c03-3",
+        "args": [
+          "charge",
+          "72",
+          "kit3"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 200.52,
+        "hp": 0.0,
+        "kill": 203,
+        "lv": 13,
+        "ram_kill": 62,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 9.3,
+          "5": 36.6,
+          "10": 113.1
+        },
+        "ammo": {},
+        "picks": [
+          "breacher_ram",
+          "med_spray",
+          "breacher_ram",
+          "med_spray",
+          "breacher_ram",
+          "med_tick_rate",
+          "rapid_fire",
+          "health",
+          "breacher_radius",
+          "crit_damage",
+          "rapid_fire",
+          "med_radius"
+        ],
+        "income": {
+          "scarab_chitin": 1,
+          "pollution_energy": 9
+        },
+        "raw_file": "fit-c03-3.log",
+        "raw_sha256": "e1f669a21e931c05d80bfd337321117e7d30cd0fa16341e7a5863216583101cb"
+      },
+      {
+        "sample": "c03-4",
+        "args": [
+          "charge",
+          "611",
+          "kit3",
+          "advanced"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 165.95,
+        "hp": 0.0,
+        "kill": 159,
+        "lv": 12,
+        "ram_kill": 42,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.0,
+          "5": 31.6,
+          "10": 115.2
+        },
+        "ammo": {
+          "5": "rocket",
+          "10": "rocket"
+        },
+        "picks": [
+          "breacher_ram",
+          "mobility_servos",
+          "breacher_radius",
+          "repair_kit",
+          "breacher_radius",
+          "med_spray",
+          "breacher_liner",
+          "med_spray",
+          "breacher_ram",
+          "breach_equip",
+          "breacher_radius"
+        ],
+        "income": {
+          "scarab_chitin": 2,
+          "pollution_energy": 54
+        },
+        "raw_file": "fit-c03-4.log",
+        "raw_sha256": "bcd98e53c1e20bd68578439ad997295fe7cd0681f21164c45b7ef31f4fb2d46e"
+      },
+      {
+        "sample": "c03-5",
+        "args": [
+          "park",
+          "211",
+          "kit0"
+        ],
+        "setup": {
+          "车辆类型": "wheeled_vehicle",
+          "主武器类型": "machine_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "mine",
+            "fuel_injector_module",
+            "nano_armor"
+          ],
+          "配件等级": {
+            "mine": 1,
+            "fuel_injector_module": 1,
+            "nano_armor": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 156.92,
+        "hp": 0.0,
+        "kill": 151,
+        "lv": 6,
+        "ram_kill": 0,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.9,
+          "5": 109.0
+        },
+        "ammo": {},
+        "picks": [
+          "mg_programmed",
+          "mine",
+          "mg_heavy_round",
+          "fuel_injector_module",
+          "mg_programmed"
+        ],
+        "income": {
+          "pollution_energy": 15
+        },
+        "raw_file": "fit-c03-5.log",
+        "raw_sha256": "a445052c13d3b14c366073c966db215b822f01138aaaeb8b5c840d775540ffac"
+      }
+    ],
+    "c03b": [
+      {
+        "sample": "c03b-0",
+        "args": [
+          "kite",
+          "1702",
+          "kit0"
+        ],
+        "setup": {
+          "车辆类型": "wheeled_vehicle",
+          "主武器类型": "machine_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "mine",
+            "fuel_injector_module",
+            "nano_armor"
+          ],
+          "配件等级": {
+            "mine": 1,
+            "fuel_injector_module": 1,
+            "nano_armor": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 356.45,
+        "hp": 0.0,
+        "kill": 399,
+        "lv": 19,
+        "ram_kill": 8,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 9.7,
+          "5": 41.9,
+          "10": 123.1
+        },
+        "ammo": {},
+        "picks": [
+          "mg_he_round",
+          "fuel_boost",
+          "mg_programmed",
+          "nano_repair_rate",
+          "repair_kit",
+          "fuel_injector_module",
+          "mg_overload",
+          "chain_fire",
+          "mg_overload",
+          "damage_bonus",
+          "crit_damage",
+          "fuel_efficiency",
+          "split_shot",
+          "scatter_shot",
+          "crit_damage",
+          "fuel_injector_module",
+          "health",
+          "fuel_injector_module"
+        ],
+        "income": {
+          "scarab_chitin": 8,
+          "scrap_metal": 2,
+          "pollution_energy": 142
+        },
+        "raw_file": "fit-c03b-0.log",
+        "raw_sha256": "c63ef104686a059cb3600e8be7612957eed90337a0efdcd97fcb36cb2c7d184e"
+      },
+      {
+        "sample": "c03b-1",
+        "args": [
+          "evade",
+          "211",
+          "kit1",
+          "advanced"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "tank_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grapeshot_pod",
+            "addon_armor",
+            "nano_armor",
+            "kinetic_buffer"
+          ],
+          "配件等级": {
+            "grapeshot_pod": 1,
+            "addon_armor": 1,
+            "nano_armor": 1,
+            "kinetic_buffer": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 322.17,
+        "hp": 0.0,
+        "kill": 355,
+        "lv": 14,
+        "ram_kill": 5,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 6.5,
+          "5": 82.8,
+          "10": 213.7
+        },
+        "ammo": {
+          "5": "apfsds",
+          "10": "guided"
+        },
+        "picks": [
+          "tank_gun_depth",
+          "grapeshot_pellets",
+          "tank_gun_penetration",
+          "health",
+          "repair_kit",
+          "crit_damage",
+          "tank_gun_penetration",
+          "addon_armor",
+          "tank_gun_penetration",
+          "grapeshot_pellets",
+          "tank_gun_penetration",
+          "grapeshot_pod",
+          "tank_gun_penetration"
+        ],
+        "income": {
+          "scarab_chitin": 1,
+          "pollution_energy": 9
+        },
+        "raw_file": "fit-c03b-1.log",
+        "raw_sha256": "8fb69640959bd4fe07a0e218b75636b96d7caa05a94ae4cfac68e7fefc144750"
+      },
+      {
+        "sample": "c03b-2",
+        "args": [
+          "outward",
+          "611",
+          "kit2",
+          "advanced"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "howitzer",
+          "弹种": "he",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grav_trap",
+            "mine",
+            "nano_armor",
+            "med_spray"
+          ],
+          "配件等级": {
+            "grav_trap": 1,
+            "mine": 1,
+            "nano_armor": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 437.92,
+        "hp": 0.0,
+        "kill": 520,
+        "lv": 22,
+        "ram_kill": 12,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 11.9,
+          "5": 55.1,
+          "10": 126.9
+        },
+        "ammo": {
+          "5": "sap",
+          "10": "heat"
+        },
+        "picks": [
+          "howitzer_reload",
+          "mine_range",
+          "howitzer_reload",
+          "med_spray",
+          "rapid_fire",
+          "med_radius",
+          "crit_damage",
+          "repair_kit",
+          "howitzer_reload",
+          "med_radius",
+          "howitzer_reload",
+          "health",
+          "howitzer_radius",
+          "crit_damage",
+          "howitzer_reload",
+          "scatter_shot",
+          "howitzer_radius",
+          "health",
+          "howitzer_radius",
+          "nano_armor",
+          "howitzer_radius"
+        ],
+        "income": {
+          "scarab_chitin": 5,
+          "pollution_energy": 26
+        },
+        "raw_file": "fit-c03b-2.log",
+        "raw_sha256": "af203ed98c4bc2c25622d0b6546508fbd84492efa7c2689b2ca00bf0be4af4e7"
+      },
+      {
+        "sample": "c03b-3",
+        "args": [
+          "charge",
+          "72",
+          "kit3"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 278.92,
+        "hp": 0.0,
+        "kill": 293,
+        "lv": 17,
+        "ram_kill": 83,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 9.3,
+          "5": 36.6,
+          "10": 113.1
+        },
+        "ammo": {},
+        "picks": [
+          "breacher_ram",
+          "med_spray",
+          "breacher_ram",
+          "med_spray",
+          "breacher_ram",
+          "med_tick_rate",
+          "rapid_fire",
+          "health",
+          "breacher_radius",
+          "crit_damage",
+          "breacher_radius",
+          "damage_bonus",
+          "breacher_radius",
+          "med_radius",
+          "breacher_liner",
+          "med_spray"
+        ],
+        "income": {
+          "scarab_chitin": 4,
+          "pollution_energy": 50
+        },
+        "raw_file": "fit-c03b-3.log",
+        "raw_sha256": "e9848373de7036c4872e1cb8aaa8c5fb8d987f1b5255e1001cd52234fd802755"
+      },
+      {
+        "sample": "c03b-4",
+        "args": [
+          "charge",
+          "611",
+          "kit3",
+          "advanced"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 225.75,
+        "hp": 0.0,
+        "kill": 221,
+        "lv": 14,
+        "ram_kill": 50,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.0,
+          "5": 31.6,
+          "10": 115.2
+        },
+        "ammo": {
+          "5": "rocket",
+          "10": "rocket"
+        },
+        "picks": [
+          "breacher_ram",
+          "mobility_servos",
+          "breacher_radius",
+          "repair_kit",
+          "breacher_radius",
+          "med_spray",
+          "breacher_liner",
+          "med_spray",
+          "breacher_ram",
+          "mobility_servos",
+          "rapid_fire",
+          "health",
+          "chain_fire"
+        ],
+        "income": {
+          "scarab_chitin": 3,
+          "pollution_energy": 58
+        },
+        "raw_file": "fit-c03b-4.log",
+        "raw_sha256": "6043adc45bdb31a3b903651735ad26021577670839b0bd2b54fc1dc4ae4a30c3"
+      },
+      {
+        "sample": "c03b-5",
+        "args": [
+          "park",
+          "211",
+          "kit0"
+        ],
+        "setup": {
+          "车辆类型": "wheeled_vehicle",
+          "主武器类型": "machine_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "mine",
+            "fuel_injector_module",
+            "nano_armor"
+          ],
+          "配件等级": {
+            "mine": 1,
+            "fuel_injector_module": 1,
+            "nano_armor": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 159.68,
+        "hp": 0.0,
+        "kill": 157,
+        "lv": 7,
+        "ram_kill": 0,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.9,
+          "5": 109.0
+        },
+        "ammo": {},
+        "picks": [
+          "mg_programmed",
+          "mine",
+          "mg_heavy_round",
+          "fuel_injector_module",
+          "mg_programmed",
+          "crit_damage"
+        ],
+        "income": {
+          "pollution_energy": 10
+        },
+        "raw_file": "fit-c03b-5.log",
+        "raw_sha256": "cbf0b68084c6e6605923f112053dc5e56933f6b6feeb30bae1ca0ffd74a1d349"
+      },
+      {
+        "sample": "c03b-6",
+        "args": [
+          "evade",
+          "211",
+          "kit0"
+        ],
+        "setup": {
+          "车辆类型": "wheeled_vehicle",
+          "主武器类型": "machine_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "mine",
+            "fuel_injector_module",
+            "nano_armor"
+          ],
+          "配件等级": {
+            "mine": 1,
+            "fuel_injector_module": 1,
+            "nano_armor": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 233.18,
+        "hp": 0.0,
+        "kill": 232,
+        "lv": 12,
+        "ram_kill": 8,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 6.6,
+          "5": 58.3,
+          "10": 161.9
+        },
+        "ammo": {},
+        "picks": [
+          "mg_overload",
+          "nano_repair_rate",
+          "mg_programmed",
+          "mine_range",
+          "rapid_fire",
+          "health",
+          "chain_fire",
+          "mine_cooldown",
+          "health",
+          "mine",
+          "rapid_fire"
+        ],
+        "income": {
+          "scarab_chitin": 2,
+          "pollution_energy": 13
+        },
+        "raw_file": "fit-c03b-6.log",
+        "raw_sha256": "383ef708297e825b7769b2c389642909bdeaa8aab6fedcbcc1bef37f3d13adc6"
+      },
+      {
+        "sample": "c03b-7",
+        "args": [
+          "outward",
+          "72",
+          "kit2"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "howitzer",
+          "弹种": "he",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grav_trap",
+            "mine",
+            "nano_armor",
+            "med_spray"
+          ],
+          "配件等级": {
+            "grav_trap": 1,
+            "mine": 1,
+            "nano_armor": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 541.67,
+        "hp": 0.0,
+        "kill": 689,
+        "lv": 27,
+        "ram_kill": 20,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 11.4,
+          "5": 50.3,
+          "10": 121.4
+        },
+        "ammo": {},
+        "picks": [
+          "crit_rate",
+          "repair_kit",
+          "howitzer_radius",
+          "mine",
+          "crit_damage",
+          "med_spray",
+          "howitzer_radius",
+          "nano_armor",
+          "repair_kit",
+          "med_spray",
+          "howitzer_radius",
+          "crit_damage",
+          "howitzer_reload",
+          "health",
+          "howitzer_radius",
+          "med_tick_rate",
+          "rapid_fire",
+          "med_spray",
+          "repair_kit",
+          "rapid_fire",
+          "repair_kit",
+          "damage_bonus",
+          "howitzer_radius",
+          "mine_range",
+          "howitzer_reload",
+          "grav_pull"
+        ],
+        "income": {
+          "scarab_chitin": 3,
+          "pollution_energy": 25
+        },
+        "raw_file": "fit-c03b-7.log",
+        "raw_sha256": "b60bafea7f31fe24601b25d97b8de097001be6325e288e8b929a6aa9d4baa6cb",
+        "final_minute": {
+          "hp_540s": 44.0,
+          "peak_active": 16,
+          "peak_visible": 11,
+          "new_enemies": 6,
+          "returning_entries": 0
+        }
+      }
+    ],
+    "c03c": [
+      {
+        "sample": "c03c-0",
+        "args": [
+          "kite",
+          "1702",
+          "kit0",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "wheeled_vehicle",
+          "主武器类型": "machine_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "mine",
+            "fuel_injector_module",
+            "nano_armor"
+          ],
+          "配件等级": {
+            "mine": 1,
+            "fuel_injector_module": 1,
+            "nano_armor": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 597.35,
+        "hp": 0.0,
+        "kill": 779,
+        "lv": 27,
+        "ram_kill": 58,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 9.7,
+          "5": 41.9,
+          "10": 123.1
+        },
+        "ammo": {},
+        "picks": [
+          "mg_he_round",
+          "fuel_boost",
+          "mg_programmed",
+          "nano_repair_rate",
+          "repair_kit",
+          "fuel_injector_module",
+          "mg_overload",
+          "chain_fire",
+          "mg_overload",
+          "damage_bonus",
+          "crit_damage",
+          "fuel_efficiency",
+          "split_shot",
+          "scatter_shot",
+          "crit_damage",
+          "fuel_injector_module",
+          "health",
+          "fuel_injector_module",
+          "mg_heavy_round",
+          "rapid_fire",
+          "mg_programmed",
+          "fuel_efficiency",
+          "crit_damage",
+          "fuel_injector_module",
+          "mg_overload",
+          "nano_armor"
+        ],
+        "income": {
+          "scarab_chitin": 16,
+          "scrap_metal": 2,
+          "pollution_energy": 199
+        },
+        "raw_file": "fit-c03c-0.log",
+        "raw_sha256": "716d635b0d37ce0f75b5c07013d5bbd8460c3702ab9f8b2075ea34be5704f17a",
+        "hits_360mm": 9,
+        "final_minute": {
+          "hp_540s": 79.0,
+          "peak_active": 53,
+          "peak_visible": 17,
+          "new_enemies": 136,
+          "returning_entries": 132
+        }
+      },
+      {
+        "sample": "c03c-1",
+        "args": [
+          "evade",
+          "211",
+          "kit1",
+          "advanced",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "tank_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grapeshot_pod",
+            "addon_armor",
+            "nano_armor",
+            "kinetic_buffer"
+          ],
+          "配件等级": {
+            "grapeshot_pod": 1,
+            "addon_armor": 1,
+            "nano_armor": 1,
+            "kinetic_buffer": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 555.33,
+        "hp": 0.0,
+        "kill": 687,
+        "lv": 24,
+        "ram_kill": 30,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 6.5,
+          "5": 57.9,
+          "10": 186.6
+        },
+        "ammo": {
+          "5": "apfsds",
+          "10": "guided"
+        },
+        "picks": [
+          "tank_gun_depth",
+          "grapeshot_pellets",
+          "tank_gun_depth",
+          "grapeshot_pellets",
+          "tank_gun_penetration",
+          "nano_armor",
+          "tank_gun_penetration",
+          "crit_damage",
+          "tank_gun_penetration",
+          "damage_bonus",
+          "tank_gun_depth",
+          "grapeshot_pod",
+          "health",
+          "nano_repair_rate",
+          "rapid_fire",
+          "health",
+          "tank_gun_depth",
+          "nano_overcap",
+          "tank_gun_penetration",
+          "grapeshot_cone",
+          "tank_gun_depth",
+          "grapeshot_pellets",
+          "tank_gun_penetration"
+        ],
+        "income": {
+          "scarab_chitin": 11,
+          "scrap_metal": 2,
+          "pollution_energy": 85
+        },
+        "raw_file": "fit-c03c-1.log",
+        "raw_sha256": "93e6aa6edf142089064663eade4756f55d3b074b7f549d5c06d4eaf585cb5170",
+        "hits_360mm": 9,
+        "final_minute": {
+          "hp_540s": 24.0,
+          "peak_active": 42,
+          "peak_visible": 26,
+          "new_enemies": 30,
+          "returning_entries": 30
+        }
+      },
+      {
+        "sample": "c03c-2",
+        "args": [
+          "outward",
+          "611",
+          "kit2",
+          "advanced",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "howitzer",
+          "弹种": "he",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grav_trap",
+            "mine",
+            "nano_armor",
+            "med_spray"
+          ],
+          "配件等级": {
+            "grav_trap": 1,
+            "mine": 1,
+            "nano_armor": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "victory",
+        "seconds": 600.02,
+        "hp": 56.0,
+        "kill": 873,
+        "lv": 27,
+        "ram_kill": 48,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 11.9,
+          "5": 55.1,
+          "10": 126.9
+        },
+        "ammo": {
+          "5": "sap",
+          "10": "heat"
+        },
+        "picks": [
+          "howitzer_reload",
+          "mine_range",
+          "howitzer_reload",
+          "med_spray",
+          "rapid_fire",
+          "med_radius",
+          "crit_damage",
+          "repair_kit",
+          "howitzer_reload",
+          "med_radius",
+          "howitzer_reload",
+          "health",
+          "howitzer_radius",
+          "crit_damage",
+          "howitzer_reload",
+          "scatter_shot",
+          "howitzer_radius",
+          "health",
+          "crit_damage",
+          "nano_repair_rate",
+          "howitzer_radius",
+          "med_spray",
+          "howitzer_radius",
+          "mine_range",
+          "howitzer_radius",
+          "damage_bonus"
+        ],
+        "income": {
+          "scarab_chitin": 46,
+          "scrap_metal": 4,
+          "pollution_energy": 491
+        },
+        "raw_file": "fit-c03c-2.log",
+        "raw_sha256": "c59ae0f5c41fa2fa78cc042928babe8e4b5dda2a6cc0f820405def704a56270a",
+        "hits_360mm": 4,
+        "final_minute": {
+          "hp_540s": 132.0,
+          "peak_active": 53,
+          "peak_visible": 34,
+          "new_enemies": 221,
+          "returning_entries": 59
+        }
+      },
+      {
+        "sample": "c03c-3",
+        "args": [
+          "charge",
+          "72",
+          "kit3",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 442.1,
+        "hp": 0.0,
+        "kill": 525,
+        "lv": 24,
+        "ram_kill": 175,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 9.3,
+          "5": 36.6,
+          "10": 109.0
+        },
+        "ammo": {},
+        "picks": [
+          "breacher_ram",
+          "med_spray",
+          "breacher_ram",
+          "med_spray",
+          "breacher_ram",
+          "med_tick_rate",
+          "rapid_fire",
+          "breach_equip",
+          "breacher_liner",
+          "breach_equip",
+          "health",
+          "damage_bonus",
+          "breacher_radius",
+          "mobility_servos",
+          "damage_bonus",
+          "mobility_servos",
+          "repair_kit",
+          "breach_equip",
+          "breacher_radius",
+          "med_spray",
+          "breacher_radius",
+          "med_spray",
+          "crit_damage"
+        ],
+        "income": {
+          "scarab_chitin": 11,
+          "scrap_metal": 2,
+          "pollution_energy": 72
+        },
+        "raw_file": "fit-c03c-3.log",
+        "raw_sha256": "15be57ef3de236cb47f0f2f103b6239c57deccd1f75a380297d07aeec3c3af41",
+        "hits_360mm": 21
+      },
+      {
+        "sample": "c03c-4",
+        "args": [
+          "charge",
+          "611",
+          "kit3",
+          "advanced",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 241.92,
+        "hp": 0.0,
+        "kill": 255,
+        "lv": 15,
+        "ram_kill": 59,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.0,
+          "5": 31.3,
+          "10": 118.9
+        },
+        "ammo": {
+          "5": "rocket",
+          "10": "rocket"
+        },
+        "picks": [
+          "breacher_ram",
+          "mobility_servos",
+          "breacher_radius",
+          "repair_kit",
+          "breacher_ram",
+          "repair_kit",
+          "repair_kit",
+          "med_tick_rate",
+          "breacher_ram",
+          "med_tick_rate",
+          "repair_kit",
+          "damage_bonus",
+          "repair_kit",
+          "rapid_fire"
+        ],
+        "income": {
+          "scarab_chitin": 2,
+          "pollution_energy": 19
+        },
+        "raw_file": "fit-c03c-4.log",
+        "raw_sha256": "65918d081ec9aabe887457ab9e31aa6959bc07569bf5a26861a0b469299f9b58",
+        "hits_360mm": 11
+      },
+      {
+        "sample": "c03c-5",
+        "args": [
+          "park",
+          "211",
+          "kit0",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "wheeled_vehicle",
+          "主武器类型": "machine_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "mine",
+            "fuel_injector_module",
+            "nano_armor"
+          ],
+          "配件等级": {
+            "mine": 1,
+            "fuel_injector_module": 1,
+            "nano_armor": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 159.68,
+        "hp": 0.0,
+        "kill": 157,
+        "lv": 7,
+        "ram_kill": 0,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.9,
+          "5": 109.0
+        },
+        "ammo": {},
+        "picks": [
+          "mg_programmed",
+          "mine",
+          "mg_heavy_round",
+          "fuel_injector_module",
+          "mg_programmed",
+          "crit_damage"
+        ],
+        "income": {
+          "pollution_energy": 14
+        },
+        "raw_file": "fit-c03c-5.log",
+        "raw_sha256": "6cde591bc001df9cf6b1020df3c5fc5076ad80ff68ea4b23793451ad9ae665a4",
+        "hits_360mm": 8
+      },
+      {
+        "sample": "c03c-6",
+        "args": [
+          "evade",
+          "211",
+          "kit0",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "wheeled_vehicle",
+          "主武器类型": "machine_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "mine",
+            "fuel_injector_module",
+            "nano_armor"
+          ],
+          "配件等级": {
+            "mine": 1,
+            "fuel_injector_module": 1,
+            "nano_armor": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 439.02,
+        "hp": 0.0,
+        "kill": 515,
+        "lv": 19,
+        "ram_kill": 21,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 6.6,
+          "5": 61.4,
+          "10": 162.3
+        },
+        "ammo": {},
+        "picks": [
+          "mg_overload",
+          "crit_damage",
+          "chain_fire",
+          "fuel_injector_module",
+          "mg_overload",
+          "fuel_injector_module",
+          "mg_he_round",
+          "mine",
+          "repair_kit",
+          "mine_range",
+          "repair_kit",
+          "fuel_efficiency",
+          "mg_heavy_round",
+          "crit_damage",
+          "mg_overload",
+          "mine_cooldown",
+          "mg_heavy_round",
+          "damage_bonus"
+        ],
+        "income": {
+          "scarab_chitin": 7,
+          "scrap_metal": 1,
+          "pollution_energy": 113
+        },
+        "raw_file": "fit-c03c-6.log",
+        "raw_sha256": "16274e3b1136831d73bffa681d36696ec1bda4faa4e737b060073fe509ea3934",
+        "hits_360mm": 1
+      },
+      {
+        "sample": "c03c-7",
+        "args": [
+          "outward",
+          "72",
+          "kit2",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "howitzer",
+          "弹种": "he",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grav_trap",
+            "mine",
+            "nano_armor",
+            "med_spray"
+          ],
+          "配件等级": {
+            "grav_trap": 1,
+            "mine": 1,
+            "nano_armor": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 585.17,
+        "hp": 0.0,
+        "kill": 785,
+        "lv": 27,
+        "ram_kill": 43,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 11.4,
+          "5": 50.3,
+          "10": 121.4
+        },
+        "ammo": {},
+        "picks": [
+          "crit_rate",
+          "repair_kit",
+          "howitzer_radius",
+          "mine",
+          "crit_damage",
+          "med_spray",
+          "howitzer_radius",
+          "nano_armor",
+          "repair_kit",
+          "med_spray",
+          "howitzer_radius",
+          "crit_damage",
+          "howitzer_reload",
+          "health",
+          "howitzer_radius",
+          "med_tick_rate",
+          "rapid_fire",
+          "med_spray",
+          "howitzer_radius",
+          "health",
+          "damage_bonus",
+          "rapid_fire",
+          "howitzer_reload",
+          "crit_damage",
+          "howitzer_reload",
+          "crit_rate"
+        ],
+        "income": {
+          "scarab_chitin": 16,
+          "scrap_metal": 1,
+          "pollution_energy": 86
+        },
+        "raw_file": "fit-c03c-7.log",
+        "raw_sha256": "27a8684426f1d1ac63cb02176b463e6dfd9f3e0fbce210bde50aa64ab4bfaa57",
+        "hits_360mm": 4,
+        "final_minute": {
+          "hp_540s": 165.0,
+          "peak_active": 43,
+          "peak_visible": 23,
+          "new_enemies": 131,
+          "returning_entries": 45
+        }
+      },
+      {
+        "sample": "c03c-8",
+        "args": [
+          "outward",
+          "72",
+          "kit2",
+          "advanced",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "howitzer",
+          "弹种": "he",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grav_trap",
+            "mine",
+            "nano_armor",
+            "med_spray"
+          ],
+          "配件等级": {
+            "grav_trap": 1,
+            "mine": 1,
+            "nano_armor": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "victory",
+        "seconds": 600.02,
+        "hp": 73.0,
+        "kill": 873,
+        "lv": 29,
+        "ram_kill": 48,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 11.4,
+          "5": 50.3,
+          "10": 117.8
+        },
+        "ammo": {
+          "5": "sap",
+          "10": "heat"
+        },
+        "picks": [
+          "crit_rate",
+          "repair_kit",
+          "howitzer_radius",
+          "mine",
+          "damage_bonus",
+          "damage_bonus",
+          "howitzer_reload",
+          "med_spray",
+          "chain_fire",
+          "repair_kit",
+          "howitzer_reload",
+          "damage_bonus",
+          "howitzer_radius",
+          "repair_kit",
+          "howitzer_radius",
+          "med_spray",
+          "repair_kit",
+          "mine",
+          "howitzer_reload",
+          "mine_multi_deploy",
+          "howitzer_radius",
+          "health",
+          "howitzer_reload",
+          "med_radius",
+          "rapid_fire",
+          "grav_pull",
+          "howitzer_radius",
+          "med_radius"
+        ],
+        "income": {
+          "scarab_chitin": 45,
+          "scrap_metal": 2,
+          "pollution_energy": 532
+        },
+        "raw_file": "fit-c03c-8.log",
+        "raw_sha256": "6b4adff8872b6e5bcf7a9a490b39fc0315aa0d728fc96cf112dbb56c5187958d",
+        "hits_360mm": 3,
+        "final_minute": {
+          "hp_540s": 170.0,
+          "peak_active": 56,
+          "peak_visible": 34,
+          "new_enemies": 231,
+          "returning_entries": 49
+        }
+      },
+      {
+        "sample": "c03c-9",
+        "args": [
+          "outward",
+          "1702",
+          "kit0",
+          "advanced",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "wheeled_vehicle",
+          "主武器类型": "machine_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "mine",
+            "fuel_injector_module",
+            "nano_armor"
+          ],
+          "配件等级": {
+            "mine": 1,
+            "fuel_injector_module": 1,
+            "nano_armor": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 587.52,
+        "hp": 0.0,
+        "kill": 815,
+        "lv": 27,
+        "ram_kill": 16,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 9.7,
+          "5": 41.9,
+          "10": 170.4
+        },
+        "ammo": {
+          "5": "apfsds",
+          "10": "apfsds"
+        },
+        "picks": [
+          "mg_he_round",
+          "fuel_boost",
+          "mg_programmed",
+          "nano_repair_rate",
+          "repair_kit",
+          "crit_damage",
+          "mg_programmed",
+          "crit_damage",
+          "mg_overload",
+          "crit_damage",
+          "rapid_fire",
+          "fuel_boost",
+          "repair_kit",
+          "mine_cooldown",
+          "health",
+          "mine_range",
+          "mg_overload",
+          "mine",
+          "mg_overload",
+          "mine_multi_deploy",
+          "mg_programmed",
+          "mine_range",
+          "mg_programmed",
+          "nano_repair_rate",
+          "mg_heavy_round",
+          "mine_range"
+        ],
+        "income": {
+          "scarab_chitin": 23,
+          "pollution_energy": 175
+        },
+        "raw_file": "fit-c03c-9.log",
+        "raw_sha256": "a466bb7ec7886d8f153e0f82646b29963ee45cd196ef20e6bca2af6b1e4db7fb",
+        "hits_360mm": 2,
+        "final_minute": {
+          "hp_540s": 155.0,
+          "peak_active": 42,
+          "peak_visible": 29,
+          "new_enemies": 158,
+          "returning_entries": 34
+        }
+      },
+      {
+        "sample": "c03c-10",
+        "args": [
+          "outward",
+          "72",
+          "kit3",
+          "advanced",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 311.78,
+        "hp": 0.0,
+        "kill": 342,
+        "lv": 17,
+        "ram_kill": 34,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 9.9,
+          "5": 36.7,
+          "10": 124.8
+        },
+        "ammo": {
+          "5": "rocket",
+          "10": "rocket"
+        },
+        "picks": [
+          "breacher_ram",
+          "breach_equip",
+          "chain_fire",
+          "breach_equip",
+          "repair_kit",
+          "med_tick_rate",
+          "repair_kit",
+          "rapid_fire",
+          "breacher_ram",
+          "breach_equip",
+          "repair_kit",
+          "med_tick_rate",
+          "scatter_shot",
+          "crit_damage",
+          "breacher_radius",
+          "mobility_servos"
+        ],
+        "income": {
+          "scarab_chitin": 7,
+          "pollution_energy": 23
+        },
+        "raw_file": "fit-c03c-10.log",
+        "raw_sha256": "fbb231c000f833b32b22912f30a09bb5bb3c85cba0aba39927ad5bd0011278b9",
+        "hits_360mm": 13
+      },
+      {
+        "sample": "c03c-11",
+        "args": [
+          "outward",
+          "211",
+          "kit1",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "tank_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grapeshot_pod",
+            "addon_armor",
+            "nano_armor",
+            "kinetic_buffer"
+          ],
+          "配件等级": {
+            "grapeshot_pod": 1,
+            "addon_armor": 1,
+            "nano_armor": 1,
+            "kinetic_buffer": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 595.03,
+        "hp": 0.0,
+        "kill": 863,
+        "lv": 28,
+        "ram_kill": 44,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.7,
+          "5": 62.2,
+          "10": 155.7
+        },
+        "ammo": {},
+        "picks": [
+          "repair_kit",
+          "grapeshot_pod",
+          "rapid_fire",
+          "grapeshot_cone",
+          "tank_gun_penetration",
+          "nano_armor",
+          "tank_gun_penetration",
+          "nano_overcap",
+          "tank_gun_depth",
+          "nano_overcap",
+          "health",
+          "rapid_fire",
+          "repair_kit",
+          "kinetic_buffer",
+          "tank_gun_penetration",
+          "nano_overcap",
+          "rapid_fire",
+          "kinetic_buffer",
+          "tank_gun_penetration",
+          "rapid_fire",
+          "health",
+          "addon_armor",
+          "tank_gun_penetration",
+          "health",
+          "tank_gun_depth",
+          "grapeshot_cone",
+          "repair_kit"
+        ],
+        "income": {
+          "scarab_chitin": 20,
+          "pollution_energy": 71
+        },
+        "raw_file": "fit-c03c-11.log",
+        "raw_sha256": "e0c41a1f6f2388de974c785d335f6c7200fff7e5f458abb3556d85bca8a9ec31",
+        "hits_360mm": 5,
+        "final_minute": {
+          "hp_540s": 161.1,
+          "peak_active": 50,
+          "peak_visible": 34,
+          "new_enemies": 211,
+          "returning_entries": 41
+        }
+      }
+    ],
+    "c03d": [
+      {
+        "sample": "c03d-0",
+        "args": [
+          "kite",
+          "1702",
+          "kit0",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "wheeled_vehicle",
+          "主武器类型": "machine_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "mine",
+            "fuel_injector_module",
+            "nano_armor"
+          ],
+          "配件等级": {
+            "mine": 1,
+            "fuel_injector_module": 1,
+            "nano_armor": 1
+          }
+        },
+        "result": "victory",
+        "seconds": 600.02,
+        "hp": 82.0,
+        "kill": 802,
+        "lv": 28,
+        "ram_kill": 31,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 9.7,
+          "5": 41.9,
+          "10": 123.1
+        },
+        "ammo": {},
+        "picks": [
+          "mg_he_round",
+          "fuel_boost",
+          "mg_programmed",
+          "nano_repair_rate",
+          "repair_kit",
+          "fuel_injector_module",
+          "mg_overload",
+          "chain_fire",
+          "mg_overload",
+          "mine_cooldown",
+          "damage_bonus",
+          "nano_armor",
+          "mg_overload",
+          "fuel_injector_module",
+          "mg_programmed",
+          "mine_range",
+          "mg_programmed",
+          "fuel_efficiency",
+          "mg_heavy_round",
+          "nano_repair_rate",
+          "mg_programmed",
+          "repair_kit",
+          "mg_programmed",
+          "mine",
+          "mg_heavy_round",
+          "mine_cooldown",
+          "mg_heavy_round"
+        ],
+        "income": {
+          "scarab_chitin": 39,
+          "scrap_metal": 5,
+          "pollution_energy": 745
+        },
+        "raw_file": "fit-c03d-0.log",
+        "raw_sha256": "d95d4ab86abaeb1c42a2836e0ee3bdabf4502b7d9b377c9be1adfd8d680ab5d0",
+        "hits_360mm": 4,
+        "final_minute": {
+          "hp_540s": 130.0,
+          "peak_active": 57,
+          "peak_visible": 21,
+          "new_enemies": 155,
+          "returning_entries": 125
+        }
+      },
+      {
+        "sample": "c03d-1",
+        "args": [
+          "evade",
+          "211",
+          "kit1",
+          "advanced",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "tank_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grapeshot_pod",
+            "addon_armor",
+            "nano_armor",
+            "kinetic_buffer"
+          ],
+          "配件等级": {
+            "grapeshot_pod": 1,
+            "addon_armor": 1,
+            "nano_armor": 1,
+            "kinetic_buffer": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 489.85,
+        "hp": 0.0,
+        "kill": 583,
+        "lv": 22,
+        "ram_kill": 26,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 6.5,
+          "5": 57.9,
+          "10": 183.4
+        },
+        "ammo": {
+          "5": "apfsds",
+          "10": "guided"
+        },
+        "picks": [
+          "tank_gun_depth",
+          "grapeshot_pellets",
+          "tank_gun_depth",
+          "grapeshot_pellets",
+          "tank_gun_penetration",
+          "nano_armor",
+          "tank_gun_penetration",
+          "crit_damage",
+          "tank_gun_depth",
+          "nano_armor",
+          "rapid_fire",
+          "health",
+          "tank_gun_penetration",
+          "damage_bonus",
+          "tank_gun_penetration",
+          "grapeshot_pod",
+          "tank_gun_penetration",
+          "grapeshot_pellets",
+          "damage_bonus",
+          "addon_armor",
+          "tank_gun_depth"
+        ],
+        "income": {
+          "scarab_chitin": 10,
+          "scrap_metal": 1,
+          "pollution_energy": 74
+        },
+        "raw_file": "fit-c03d-1.log",
+        "raw_sha256": "1a25727ba34314aeec27bbfe9c78dfbdd04c923b450d8a6be0f93da261c3e60d",
+        "hits_360mm": 8
+      },
+      {
+        "sample": "c03d-2",
+        "args": [
+          "outward",
+          "611",
+          "kit2",
+          "advanced",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "howitzer",
+          "弹种": "he",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grav_trap",
+            "mine",
+            "nano_armor",
+            "med_spray"
+          ],
+          "配件等级": {
+            "grav_trap": 1,
+            "mine": 1,
+            "nano_armor": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 587.95,
+        "hp": 0.0,
+        "kill": 804,
+        "lv": 28,
+        "ram_kill": 41,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 11.9,
+          "5": 55.1,
+          "10": 126.9
+        },
+        "ammo": {
+          "5": "sap",
+          "10": "heat"
+        },
+        "picks": [
+          "howitzer_reload",
+          "mine_range",
+          "howitzer_reload",
+          "med_spray",
+          "rapid_fire",
+          "med_radius",
+          "crit_damage",
+          "repair_kit",
+          "howitzer_reload",
+          "grav_pull",
+          "damage_bonus",
+          "repair_kit",
+          "howitzer_radius",
+          "nano_repair_rate",
+          "howitzer_radius",
+          "mine_range",
+          "howitzer_reload",
+          "crit_damage",
+          "howitzer_reload",
+          "chain_fire",
+          "damage_bonus",
+          "med_spray",
+          "crit_damage",
+          "chain_fire",
+          "rapid_fire",
+          "crit_damage",
+          "repair_kit"
+        ],
+        "income": {
+          "scarab_chitin": 19,
+          "pollution_energy": 59
+        },
+        "raw_file": "fit-c03d-2.log",
+        "raw_sha256": "0c7119c02be97b85b0d0aa541a906673c54a77b9e4cb7b1a95d9b3010ebfafd9",
+        "hits_360mm": 6,
+        "final_minute": {
+          "hp_540s": 114.0,
+          "peak_active": 48,
+          "peak_visible": 26,
+          "new_enemies": 156,
+          "returning_entries": 40
+        }
+      },
+      {
+        "sample": "c03d-3",
+        "args": [
+          "charge",
+          "72",
+          "kit3",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 354.52,
+        "hp": 0.0,
+        "kill": 389,
+        "lv": 20,
+        "ram_kill": 127,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 9.3,
+          "5": 36.6,
+          "10": 109.0
+        },
+        "ammo": {},
+        "picks": [
+          "breacher_ram",
+          "med_spray",
+          "breacher_ram",
+          "med_spray",
+          "breacher_ram",
+          "med_tick_rate",
+          "rapid_fire",
+          "breach_equip",
+          "breacher_liner",
+          "breach_equip",
+          "health",
+          "crit_rate",
+          "breacher_radius",
+          "mobility_servos",
+          "repair_kit",
+          "repair_kit",
+          "breacher_radius",
+          "med_tick_rate",
+          "breacher_radius"
+        ],
+        "income": {
+          "scarab_chitin": 7,
+          "pollution_energy": 62
+        },
+        "raw_file": "fit-c03d-3.log",
+        "raw_sha256": "606535cf76198c5579a040ecf4fcc968a247c07b5f072568c7c7a18e816e346c",
+        "hits_360mm": 21
+      },
+      {
+        "sample": "c03d-4",
+        "args": [
+          "charge",
+          "611",
+          "kit3",
+          "advanced",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 285.47,
+        "hp": 0.0,
+        "kill": 305,
+        "lv": 17,
+        "ram_kill": 73,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.0,
+          "5": 31.3,
+          "10": 118.9
+        },
+        "ammo": {
+          "5": "rocket",
+          "10": "rocket"
+        },
+        "picks": [
+          "breacher_ram",
+          "mobility_servos",
+          "breacher_radius",
+          "repair_kit",
+          "breacher_ram",
+          "repair_kit",
+          "repair_kit",
+          "med_tick_rate",
+          "breacher_ram",
+          "med_tick_rate",
+          "repair_kit",
+          "rapid_fire",
+          "breacher_radius",
+          "breach_equip",
+          "breacher_liner",
+          "breach_equip"
+        ],
+        "income": {
+          "scarab_chitin": 2,
+          "pollution_energy": 41
+        },
+        "raw_file": "fit-c03d-4.log",
+        "raw_sha256": "719b4b2f71326e0196c91415b068f9b45035bb489c7cfd49f1396bd6a44c1623",
+        "hits_360mm": 12
+      },
+      {
+        "sample": "c03d-5",
+        "args": [
+          "park",
+          "211",
+          "kit0",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "wheeled_vehicle",
+          "主武器类型": "machine_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "mine",
+            "fuel_injector_module",
+            "nano_armor"
+          ],
+          "配件等级": {
+            "mine": 1,
+            "fuel_injector_module": 1,
+            "nano_armor": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 168.75,
+        "hp": 0.0,
+        "kill": 163,
+        "lv": 7,
+        "ram_kill": 0,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.9,
+          "5": 109.0
+        },
+        "ammo": {},
+        "picks": [
+          "mg_programmed",
+          "mine",
+          "mg_heavy_round",
+          "fuel_injector_module",
+          "mg_programmed",
+          "rapid_fire"
+        ],
+        "income": {
+          "pollution_energy": 14
+        },
+        "raw_file": "fit-c03d-5.log",
+        "raw_sha256": "ddca61e98a1e739a611910c6e66a4c5bc37466e8ae7fe15422b5210e3ff3ba03",
+        "hits_360mm": 8
+      },
+      {
+        "sample": "c03d-6",
+        "args": [
+          "evade",
+          "211",
+          "kit0",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "wheeled_vehicle",
+          "主武器类型": "machine_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "mine",
+            "fuel_injector_module",
+            "nano_armor"
+          ],
+          "配件等级": {
+            "mine": 1,
+            "fuel_injector_module": 1,
+            "nano_armor": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 424.32,
+        "hp": 0.0,
+        "kill": 489,
+        "lv": 19,
+        "ram_kill": 23,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 6.6,
+          "5": 61.4,
+          "10": 162.3
+        },
+        "ammo": {},
+        "picks": [
+          "mg_overload",
+          "crit_damage",
+          "chain_fire",
+          "fuel_injector_module",
+          "mg_overload",
+          "fuel_injector_module",
+          "mg_he_round",
+          "mine",
+          "repair_kit",
+          "mine_range",
+          "repair_kit",
+          "fuel_efficiency",
+          "mg_heavy_round",
+          "crit_damage",
+          "mg_overload",
+          "mine_cooldown",
+          "mg_heavy_round",
+          "fuel_injector_module"
+        ],
+        "income": {
+          "scarab_chitin": 6,
+          "pollution_energy": 110
+        },
+        "raw_file": "fit-c03d-6.log",
+        "raw_sha256": "2d741693a709e23d77470f5465f2e0bf6d11fa138edb7dcbb39df6026402f989",
+        "hits_360mm": 1
+      },
+      {
+        "sample": "c03d-7",
+        "args": [
+          "outward",
+          "72",
+          "kit2",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "howitzer",
+          "弹种": "he",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grav_trap",
+            "mine",
+            "nano_armor",
+            "med_spray"
+          ],
+          "配件等级": {
+            "grav_trap": 1,
+            "mine": 1,
+            "nano_armor": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 575.25,
+        "hp": 0.0,
+        "kill": 751,
+        "lv": 26,
+        "ram_kill": 47,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 11.4,
+          "5": 50.3,
+          "10": 121.4
+        },
+        "ammo": {},
+        "picks": [
+          "crit_rate",
+          "repair_kit",
+          "howitzer_radius",
+          "mine",
+          "crit_damage",
+          "med_spray",
+          "howitzer_radius",
+          "nano_armor",
+          "repair_kit",
+          "nano_repair_rate",
+          "howitzer_reload",
+          "health",
+          "howitzer_reload",
+          "nano_repair_rate",
+          "repair_kit",
+          "med_tick_rate",
+          "howitzer_reload",
+          "nano_armor",
+          "howitzer_reload",
+          "nano_repair_rate",
+          "howitzer_radius",
+          "nano_repair_rate",
+          "howitzer_reload",
+          "med_tick_rate",
+          "damage_bonus"
+        ],
+        "income": {
+          "scarab_chitin": 14,
+          "pollution_energy": 91
+        },
+        "raw_file": "fit-c03d-7.log",
+        "raw_sha256": "ae0bb8206f944cb5661dd1f580f848decceb97c4d97f00a282a4207e6fbfd169",
+        "hits_360mm": 5,
+        "final_minute": {
+          "hp_540s": 131.0,
+          "peak_active": 37,
+          "peak_visible": 24,
+          "new_enemies": 90,
+          "returning_entries": 42
+        }
+      },
+      {
+        "sample": "c03d-8",
+        "args": [
+          "outward",
+          "72",
+          "kit2",
+          "advanced",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "howitzer",
+          "弹种": "he",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grav_trap",
+            "mine",
+            "nano_armor",
+            "med_spray"
+          ],
+          "配件等级": {
+            "grav_trap": 1,
+            "mine": 1,
+            "nano_armor": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "victory",
+        "seconds": 600.02,
+        "hp": 70.0,
+        "kill": 845,
+        "lv": 27,
+        "ram_kill": 39,
+        "repair": 0,
+        "level_up_seconds": {
+          "2": 11.4,
+          "5": 50.3,
+          "10": 117.8
+        },
+        "ammo": {
+          "5": "sap",
+          "10": "heat"
+        },
+        "picks": [
+          "crit_rate",
+          "repair_kit",
+          "howitzer_radius",
+          "mine",
+          "damage_bonus",
+          "damage_bonus",
+          "howitzer_reload",
+          "med_spray",
+          "chain_fire",
+          "med_tick_rate",
+          "howitzer_reload",
+          "crit_damage",
+          "howitzer_reload",
+          "health",
+          "howitzer_reload",
+          "med_tick_rate",
+          "howitzer_radius",
+          "scatter_shot",
+          "rapid_fire",
+          "med_spray",
+          "damage_bonus",
+          "mine",
+          "health",
+          "med_spray",
+          "damage_bonus",
+          "med_radius"
+        ],
+        "income": {
+          "scarab_chitin": 43,
+          "scrap_metal": 4,
+          "pollution_energy": 470
+        },
+        "raw_file": "fit-c03d-8.log",
+        "raw_sha256": "93dc135b64a84e8512c849522db72748e9affd4e1d5ba1766330e008ecc29a76",
+        "hits_360mm": 2,
+        "final_minute": {
+          "hp_540s": 155.0,
+          "peak_active": 60,
+          "peak_visible": 38,
+          "new_enemies": 200,
+          "returning_entries": 72
+        }
+      },
+      {
+        "sample": "c03d-9",
+        "args": [
+          "outward",
+          "1702",
+          "kit0",
+          "advanced",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "wheeled_vehicle",
+          "主武器类型": "machine_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "mine",
+            "fuel_injector_module",
+            "nano_armor"
+          ],
+          "配件等级": {
+            "mine": 1,
+            "fuel_injector_module": 1,
+            "nano_armor": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 592.47,
+        "hp": 0.0,
+        "kill": 851,
+        "lv": 28,
+        "ram_kill": 16,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 9.7,
+          "5": 41.9,
+          "10": 170.4
+        },
+        "ammo": {
+          "5": "apfsds",
+          "10": "apfsds"
+        },
+        "picks": [
+          "mg_he_round",
+          "fuel_boost",
+          "mg_programmed",
+          "nano_repair_rate",
+          "repair_kit",
+          "crit_damage",
+          "mg_programmed",
+          "crit_damage",
+          "mg_overload",
+          "crit_damage",
+          "rapid_fire",
+          "fuel_boost",
+          "repair_kit",
+          "mine_cooldown",
+          "health",
+          "mine_range",
+          "mg_overload",
+          "mine",
+          "mg_overload",
+          "mine_multi_deploy",
+          "crit_damage",
+          "fuel_injector_module",
+          "mg_programmed",
+          "crit_damage",
+          "mg_programmed",
+          "mine",
+          "crit_damage"
+        ],
+        "income": {
+          "scarab_chitin": 22,
+          "pollution_energy": 165
+        },
+        "raw_file": "fit-c03d-9.log",
+        "raw_sha256": "d0be16071ff10800e668816314527052a5e9f0d702f5a0cdf931f861dd05a933",
+        "hits_360mm": 3,
+        "final_minute": {
+          "hp_540s": 155.0,
+          "peak_active": 47,
+          "peak_visible": 33,
+          "new_enemies": 196,
+          "returning_entries": 36
+        }
+      },
+      {
+        "sample": "c03d-10",
+        "args": [
+          "outward",
+          "72",
+          "kit3",
+          "advanced",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 382.32,
+        "hp": 0.0,
+        "kill": 427,
+        "lv": 20,
+        "ram_kill": 45,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 9.9,
+          "5": 36.7,
+          "10": 124.8
+        },
+        "ammo": {
+          "5": "rocket",
+          "10": "rocket"
+        },
+        "picks": [
+          "breacher_ram",
+          "breach_equip",
+          "chain_fire",
+          "breach_equip",
+          "repair_kit",
+          "med_tick_rate",
+          "repair_kit",
+          "rapid_fire",
+          "breacher_ram",
+          "repair_kit",
+          "breacher_ram",
+          "med_spray",
+          "rapid_fire",
+          "mobility_servos",
+          "breacher_radius",
+          "repair_kit",
+          "breacher_radius",
+          "damage_bonus",
+          "breacher_radius"
+        ],
+        "income": {
+          "scarab_chitin": 13,
+          "pollution_energy": 33
+        },
+        "raw_file": "fit-c03d-10.log",
+        "raw_sha256": "318afc660d868a1df150cfc66301bbe41fc8cdd2d34958074b6460d603522804",
+        "hits_360mm": 13
+      },
+      {
+        "sample": "c03d-11",
+        "args": [
+          "outward",
+          "211",
+          "kit1",
+          "dodge"
+        ],
+        "setup": {
+          "车辆类型": "armored_car",
+          "主武器类型": "tank_gun",
+          "弹种": "ap",
+          "装甲类型": "homogeneous_steel",
+          "配件": [
+            "grapeshot_pod",
+            "addon_armor",
+            "nano_armor",
+            "kinetic_buffer"
+          ],
+          "配件等级": {
+            "grapeshot_pod": 1,
+            "addon_armor": 1,
+            "nano_armor": 1,
+            "kinetic_buffer": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 585.55,
+        "hp": 0.0,
+        "kill": 813,
+        "lv": 27,
+        "ram_kill": 53,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.7,
+          "5": 62.2,
+          "10": 158.0
+        },
+        "ammo": {},
+        "picks": [
+          "repair_kit",
+          "grapeshot_pod",
+          "rapid_fire",
+          "grapeshot_cone",
+          "tank_gun_penetration",
+          "nano_armor",
+          "tank_gun_penetration",
+          "repair_kit",
+          "tank_gun_penetration",
+          "grapeshot_pod",
+          "tank_gun_penetration",
+          "grapeshot_cone",
+          "rapid_fire",
+          "kinetic_buffer",
+          "tank_gun_penetration",
+          "nano_overcap",
+          "tank_gun_depth",
+          "nano_armor",
+          "tank_gun_depth",
+          "grapeshot_pod",
+          "crit_damage",
+          "damage_bonus",
+          "damage_bonus",
+          "scatter_shot",
+          "tank_gun_depth",
+          "grapeshot_pod"
+        ],
+        "income": {
+          "scarab_chitin": 15,
+          "pollution_energy": 87
+        },
+        "raw_file": "fit-c03d-11.log",
+        "raw_sha256": "58642b96c89535488b9d5c90a93291bff550b80f378b8d7dc7b0653879f4ba38",
+        "hits_360mm": 2,
+        "final_minute": {
+          "hp_540s": 135.84,
+          "peak_active": 36,
+          "peak_visible": 23,
+          "new_enemies": 150,
+          "returning_entries": 30
+        }
+      }
+    ],
+    "c03e": [
+      {
+        "sample": "c03e-0",
+        "args": [
+          "charge",
+          "72",
+          "kit3",
+          "dodge",
+          "advanced"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 365.18,
+        "hp": 0.0,
+        "kill": 408,
+        "lv": 19,
+        "ram_kill": 111,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 9.3,
+          "5": 36.6,
+          "10": 134.8
+        },
+        "ammo": {
+          "5": "rocket",
+          "10": "rocket"
+        },
+        "picks": [
+          "breacher_ram",
+          "med_spray",
+          "breacher_ram",
+          "med_spray",
+          "damage_bonus",
+          "crit_rate",
+          "breacher_liner",
+          "med_tick_rate",
+          "breacher_radius",
+          "rapid_fire",
+          "repair_kit",
+          "repair_kit",
+          "breacher_radius",
+          "med_spray",
+          "breacher_ram",
+          "med_tick_rate",
+          "breacher_radius",
+          "med_tick_rate"
+        ],
+        "income": {
+          "scarab_chitin": 6,
+          "pollution_energy": 67
+        },
+        "raw_file": "fit-c03e-0.log",
+        "raw_sha256": "2276c3ab2217682b7d5185f934bd1c7fbefc95bdc4a8ad607c5aeb8c5d1bfa17",
+        "hits_360mm": 16
+      },
+      {
+        "sample": "c03e-1",
+        "args": [
+          "charge",
+          "611",
+          "kit3",
+          "dodge",
+          "advanced"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 285.47,
+        "hp": 0.0,
+        "kill": 305,
+        "lv": 17,
+        "ram_kill": 73,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.0,
+          "5": 31.3,
+          "10": 118.9
+        },
+        "ammo": {
+          "5": "rocket",
+          "10": "rocket"
+        },
+        "picks": [
+          "breacher_ram",
+          "mobility_servos",
+          "breacher_radius",
+          "repair_kit",
+          "breacher_ram",
+          "repair_kit",
+          "repair_kit",
+          "med_tick_rate",
+          "breacher_ram",
+          "med_tick_rate",
+          "repair_kit",
+          "rapid_fire",
+          "breacher_radius",
+          "breach_equip",
+          "breacher_liner",
+          "breach_equip"
+        ],
+        "income": {
+          "scarab_chitin": 2,
+          "pollution_energy": 41
+        },
+        "raw_file": "fit-c03e-1.log",
+        "raw_sha256": "aa827ae1c29c4a0d6675ff67f4cdad142f5e9fb26c58c1bbf3f2efb21b629d5c",
+        "hits_360mm": 12
+      },
+      {
+        "sample": "c03e-2",
+        "args": [
+          "charge",
+          "72",
+          "kit3",
+          "dodge",
+          "advanced",
+          "hunt"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "victory",
+        "seconds": 600.02,
+        "hp": 85.0,
+        "kill": 866,
+        "lv": 29,
+        "ram_kill": 197,
+        "repair": 0,
+        "level_up_seconds": {
+          "2": 9.3,
+          "5": 36.6,
+          "10": 139.0
+        },
+        "ammo": {
+          "5": "rocket",
+          "10": "rocket"
+        },
+        "picks": [
+          "breacher_ram",
+          "med_spray",
+          "breacher_ram",
+          "med_spray",
+          "damage_bonus",
+          "crit_rate",
+          "breacher_liner",
+          "med_tick_rate",
+          "rapid_fire",
+          "med_tick_rate",
+          "crit_damage",
+          "damage_bonus",
+          "breacher_radius",
+          "rapid_fire",
+          "breacher_radius",
+          "damage_bonus",
+          "breacher_ram",
+          "med_spray",
+          "crit_damage",
+          "med_tick_rate",
+          "rapid_fire",
+          "breach_equip",
+          "breacher_radius",
+          "scatter_shot",
+          "med_tick_rate",
+          "med_tick_rate",
+          "damage_bonus",
+          "rapid_fire"
+        ],
+        "income": {
+          "scarab_chitin": 45,
+          "scrap_metal": 4,
+          "pollution_energy": 524
+        },
+        "raw_file": "fit-c03e-2.log",
+        "raw_sha256": "8eca373e33ec369bd2599b967b81336bd980c9b461e37ffc105e1f8285429a50",
+        "hits_360mm": 3,
+        "final_minute": {
+          "hp_540s": 110.0,
+          "peak_active": 60,
+          "peak_visible": 40,
+          "new_enemies": 228,
+          "returning_entries": 37
+        }
+      },
+      {
+        "sample": "c03e-3",
+        "args": [
+          "charge",
+          "611",
+          "kit3",
+          "dodge",
+          "advanced",
+          "hunt"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1
+          }
+        },
+        "result": "victory",
+        "seconds": 600.02,
+        "hp": 19.0,
+        "kill": 863,
+        "lv": 29,
+        "ram_kill": 227,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.0,
+          "5": 31.3,
+          "10": 118.9
+        },
+        "ammo": {
+          "5": "rocket",
+          "10": "rocket"
+        },
+        "picks": [
+          "breacher_ram",
+          "mobility_servos",
+          "breacher_radius",
+          "repair_kit",
+          "breacher_ram",
+          "repair_kit",
+          "repair_kit",
+          "med_tick_rate",
+          "breacher_ram",
+          "breach_equip",
+          "breacher_radius",
+          "crit_damage",
+          "damage_bonus",
+          "breach_equip",
+          "breacher_liner",
+          "damage_bonus",
+          "breacher_radius",
+          "breach_equip",
+          "med_spray",
+          "med_radius",
+          "mobility_servos",
+          "mobility_servos",
+          "chain_fire",
+          "damage_bonus",
+          "mobility_servos",
+          "health",
+          "med_spray",
+          "med_radius"
+        ],
+        "income": {
+          "scarab_chitin": 34,
+          "scrap_metal": 4,
+          "pollution_energy": 512
+        },
+        "raw_file": "fit-c03e-3.log",
+        "raw_sha256": "cac00ab7a2905a7e8e3b53a30709468bb7e9bc1b5ccf2ddc574ac73345e51eed",
+        "hits_360mm": 7,
+        "final_minute": {
+          "hp_540s": 106.0,
+          "peak_active": 60,
+          "peak_visible": 33,
+          "new_enemies": 222,
+          "returning_entries": 24
+        }
+      },
+      {
+        "sample": "c03e-4",
+        "args": [
+          "charge",
+          "72",
+          "kit3",
+          "dodge",
+          "advanced",
+          "pod"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray",
+            "external_missile"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1,
+            "external_missile": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 358.75,
+        "hp": 0.0,
+        "kill": 395,
+        "lv": 18,
+        "ram_kill": 83,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.8,
+          "5": 34.3,
+          "10": 116.5
+        },
+        "ammo": {
+          "5": "rocket",
+          "10": "rocket"
+        },
+        "picks": [
+          "breacher_ram",
+          "repair_kit",
+          "breacher_ram",
+          "rapid_fire",
+          "breacher_ram",
+          "external_missile",
+          "crit_rate",
+          "med_spray",
+          "rapid_fire",
+          "rapid_fire",
+          "breacher_liner",
+          "external_missile",
+          "rapid_fire",
+          "missile_warhead",
+          "breacher_radius",
+          "breach_equip",
+          "breacher_radius"
+        ],
+        "income": {
+          "scarab_chitin": 6,
+          "pollution_energy": 70
+        },
+        "raw_file": "fit-c03e-4.log",
+        "raw_sha256": "d2e684e05caa65d3902d2efbb5d5e5d6f3db69f7b7c6e2a9c277d151572177a3",
+        "hits_360mm": 16
+      },
+      {
+        "sample": "c03e-5",
+        "args": [
+          "charge",
+          "611",
+          "kit3",
+          "dodge",
+          "advanced",
+          "pod"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray",
+            "external_missile"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1,
+            "external_missile": 1
+          }
+        },
+        "result": "defeat",
+        "seconds": 385.47,
+        "hp": 0.0,
+        "kill": 434,
+        "lv": 19,
+        "ram_kill": 109,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.0,
+          "5": 53.9,
+          "10": 145.8
+        },
+        "ammo": {
+          "5": "rocket",
+          "10": "rocket"
+        },
+        "picks": [
+          "breacher_ram",
+          "breach_equip",
+          "chain_fire",
+          "damage_bonus",
+          "health",
+          "scatter_shot",
+          "breacher_ram",
+          "med_spray",
+          "rapid_fire",
+          "missile_damage",
+          "breacher_radius",
+          "mobility_servos",
+          "breacher_ram",
+          "med_radius",
+          "health",
+          "damage_bonus",
+          "crit_damage",
+          "external_missile"
+        ],
+        "income": {
+          "scarab_chitin": 6,
+          "pollution_energy": 44
+        },
+        "raw_file": "fit-c03e-5.log",
+        "raw_sha256": "bfac119126df9900af53715b2c1ece0baa9a47b4485cf306814ce3dde95b159b",
+        "hits_360mm": 16
+      },
+      {
+        "sample": "c03e-6",
+        "args": [
+          "charge",
+          "72",
+          "kit3",
+          "dodge",
+          "advanced",
+          "hunt",
+          "pod"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray",
+            "external_missile"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1,
+            "external_missile": 1
+          }
+        },
+        "result": "victory",
+        "seconds": 600.02,
+        "hp": 57.0,
+        "kill": 765,
+        "lv": 27,
+        "ram_kill": 148,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.8,
+          "5": 34.3,
+          "10": 116.5
+        },
+        "ammo": {
+          "5": "rocket",
+          "10": "rocket"
+        },
+        "picks": [
+          "breacher_ram",
+          "repair_kit",
+          "breacher_ram",
+          "rapid_fire",
+          "breacher_ram",
+          "external_missile",
+          "crit_rate",
+          "med_spray",
+          "rapid_fire",
+          "med_radius",
+          "crit_damage",
+          "mobility_servos",
+          "breacher_radius",
+          "mobility_servos",
+          "breacher_liner",
+          "missile_damage",
+          "breacher_radius",
+          "mobility_servos",
+          "breacher_radius",
+          "rapid_fire",
+          "missile_warhead",
+          "scatter_shot",
+          "missile_damage",
+          "repair_kit",
+          "rapid_fire",
+          "damage_bonus"
+        ],
+        "income": {
+          "scarab_chitin": 30,
+          "scrap_metal": 2,
+          "pollution_energy": 566
+        },
+        "raw_file": "fit-c03e-6.log",
+        "raw_sha256": "6633b5640e2e5c418711c096a4fbdd68f3f10ddd6a267707d16d1202b146997a",
+        "hits_360mm": 5,
+        "final_minute": {
+          "hp_540s": 113.0,
+          "peak_active": 60,
+          "peak_visible": 55,
+          "new_enemies": 167,
+          "returning_entries": 34
+        }
+      },
+      {
+        "sample": "c03e-7",
+        "args": [
+          "charge",
+          "611",
+          "kit3",
+          "dodge",
+          "advanced",
+          "hunt",
+          "pod"
+        ],
+        "setup": {
+          "车辆类型": "tank",
+          "主武器类型": "breacher",
+          "弹种": "he",
+          "装甲类型": "composite",
+          "配件": [
+            "breach_equip",
+            "mobility_servos",
+            "med_spray",
+            "external_missile"
+          ],
+          "配件等级": {
+            "breach_equip": 1,
+            "mobility_servos": 1,
+            "med_spray": 1,
+            "external_missile": 1
+          }
+        },
+        "result": "victory",
+        "seconds": 600.02,
+        "hp": 48.0,
+        "kill": 878,
+        "lv": 30,
+        "ram_kill": 228,
+        "repair": 25,
+        "level_up_seconds": {
+          "2": 8.0,
+          "5": 53.9,
+          "10": 143.1
+        },
+        "ammo": {
+          "5": "rocket",
+          "10": "rocket"
+        },
+        "picks": [
+          "breacher_ram",
+          "breach_equip",
+          "chain_fire",
+          "damage_bonus",
+          "health",
+          "scatter_shot",
+          "breacher_ram",
+          "health",
+          "health",
+          "missile_damage",
+          "breacher_radius",
+          "breach_equip",
+          "breacher_ram",
+          "mobility_servos",
+          "repair_kit",
+          "med_tick_rate",
+          "breacher_radius",
+          "med_tick_rate",
+          "breacher_radius",
+          "med_spray",
+          "breacher_liner",
+          "health",
+          "breach_equip",
+          "mobility_servos",
+          "med_tick_rate",
+          "rapid_fire",
+          "mobility_servos",
+          "med_tick_rate",
+          "external_missile"
+        ],
+        "income": {
+          "scarab_chitin": 37,
+          "scrap_metal": 3,
+          "pollution_energy": 538
+        },
+        "raw_file": "fit-c03e-7.log",
+        "raw_sha256": "4c68f72fd5d98bbf0498b4e74d9b1f9cd1d13016cd0dfea9a454e1ed626bef0e",
+        "hits_360mm": 6,
+        "final_minute": {
+          "hp_540s": 158.0,
+          "peak_active": 60,
+          "peak_visible": 50,
+          "new_enemies": 231,
+          "returning_entries": 33
+        }
+      }
+    ]
+  }
+}

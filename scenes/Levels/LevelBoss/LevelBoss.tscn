@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scenes/Levels/LevelBoss/level_boss.gd" id="1_level"]
 [ext_resource type="PackedScene" uid="uid://7axbopas4824" path="res://scenes/ui/end_screen.tscn" id="2_endscr"]
@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" uid="uid://dwqj1cmy27rl3" path="res://scenes/ui/user_interface.tscn" id="10_ui"]
 [ext_resource type="Script" path="res://scenes/manager/objective_manager.gd" id="11_objmgr"]
 [ext_resource type="Script" path="res://scenes/ui/objective_hud.gd" id="12_objhud"]
+[ext_resource type="Material" path="res://Assets/environment/sand_material.tres" id="14_sand"]
+[ext_resource type="Script" path="res://scenes/component/battlefield.gd" id="15_boundary"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_outer"]
 size = Vector2(9600, 5400)
@@ -50,9 +52,12 @@ limit_bottom = 5400
 
 [node name="Background" type="ColorRect" parent="."]
 z_index = -10
+material = ExtResource("14_sand")
+script = ExtResource("15_boundary")
+mouse_filter = 2
 offset_right = 9600.0
 offset_bottom = 5400.0
-color = Color(0.35, 0.28, 0.22, 1)
+color = Color(0.72, 0.53, 0.55, 1)
 
 [node name="Entities" type="Node2D" parent="." groups=["entities_layer"]]
 
@@ -98,10 +103,10 @@ layer = 10
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -300.0
-offset_top = 8.0
-offset_right = -8.0
-offset_bottom = 280.0
+offset_left = -412.0
+offset_top = 32.0
+offset_right = -32.0
+offset_bottom = 33.0
 grow_horizontal = 0
 script = ExtResource("12_objhud")
 objective_manager = NodePath("../../ObjectiveManager")

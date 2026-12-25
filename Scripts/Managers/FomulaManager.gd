@@ -17,7 +17,8 @@ func calculate_damage( base_damage: float, hard_multiplier: float, soft_multipli
 	else:  # no hard attack penetration
 		dmg = (hard_attack + soft_attack) * (1 - enemy_armor_coverage)
 
-	return int(dmg)  # use max(int(dmg), 0) if you want to block negatives
+	# 20 × (1 - 0.9) 的浮点结果略小于 2。只修正整数边界误差，仍向下取整。
+	return maxi(0, floori(dmg + 0.000001))
 
 
 enum PollutionLevel {

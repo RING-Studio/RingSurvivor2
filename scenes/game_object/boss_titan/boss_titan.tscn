@@ -1,13 +1,18 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scenes/game_object/boss_titan/boss_titan.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://c1efdw5lm8ey5" path="res://Assets/敌人1small.png" id="8_texture"]
+[ext_resource type="Texture2D" uid="uid://bfv7jh2n8eel6" path="res://Assets/Character/desert_enemies.png" id="8_texture"]
 [ext_resource type="PackedScene" uid="uid://b5pwrnbjb564j" path="res://scenes/component/health_component.tscn" id="2_health"]
 [ext_resource type="PackedScene" uid="uid://n6jd5id3a0wg" path="res://scenes/component/vial_drop_component.tscn" id="3_vial"]
 [ext_resource type="PackedScene" uid="uid://xekbbeidb2pu" path="res://scenes/component/hurtbox_component.tscn" id="4_hurtbox"]
 [ext_resource type="PackedScene" uid="uid://dj43c6qi3nu43" path="res://scenes/component/velocity_component.tscn" id="5_velocity"]
 [ext_resource type="PackedScene" uid="uid://bfr1vtlsrf5io" path="res://scenes/component/death_component.tscn" id="6_death"]
 [ext_resource type="Script" uid="uid://cbhmw3okmc8eb" path="res://scenes/component/enemy_hurtbox_component.gd" id="7_enemy_hurtbox"]
+
+[sub_resource type="AtlasTexture" id="Atlas_enemy"]
+atlas = ExtResource("8_texture")
+region = Rect2(868, 439, 450, 426)
+filter_clip = true
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_hurtbox"]
 radius = 20.0
@@ -47,11 +52,12 @@ position = Vector2(0, -5)
 shape = SubResource("CircleShape2D_hurtbox")
 
 [node name="Visuals" type="Node2D" parent="."]
+position = Vector2(0, -5)
 
 [node name="Sprite2D" type="Sprite2D" parent="Visuals"]
-texture = ExtResource("8_texture")
-offset = Vector2(0, -4)
-self_modulate = Color(0.55, 0.2, 0.15, 1)
+texture_filter = 4
+scale = Vector2(0.098, 0.098)
+texture = SubResource("Atlas_enemy")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 visible = false

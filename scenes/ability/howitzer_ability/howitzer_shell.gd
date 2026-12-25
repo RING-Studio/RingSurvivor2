@@ -1,131 +1,125 @@
 extends Node2D
 class_name HowitzerShell
 
-const AoECircleEffect = preload("res://scenes/effects/aoe_circle_effect.gd")
+## 弹体只负责表现飞行，发射瞬间锁死落点。穿过前排、目标被撞开或
+## 提前死亡都不会改变爆心。破障弹共用爆炸结算，但走高速直射轨迹。
+signal detonated(point: Vector2)
+const MainGunHit = preload("res://scenes/ability/main_gun_hit.gd")
+const FX = preload("res://scenes/effects/ordnance_fx.gd")
+const Cover = preload("res://scenes/Levels/LevelDesert/patrol_cover.gd")
 
-@onready var hitbox_component: HitboxComponent = $HitboxComponent
-@onready var explosion_area: Area2D = $ExplosionArea
-@onready var explosion_collision: CollisionShape2D = $ExplosionArea/CollisionShape2D
+var explosion_radius_px: float
+var ammo: Dictionary
+var base_damage: float
+var direct: bool
+var _depth_bonus: int
+var _offset: Vector2
+var _flight: float
+var _age: float = 0.0
+var _muzzle: Vector2
 
-var direction: Vector2 = Vector2.RIGHT
-var speed_pixels_per_second: float = 520.0
-var lifetime_seconds: float = 3.0
 
-var explosion_radius_px: float = 64.0
-var base_damage: float = 0.0
-var damage_ratio: float = 1.0  # 用于扩散/多弹道等伤害比例
-
-func _ready():
-	queue_redraw()
-	var t = get_tree().create_timer(lifetime_seconds)
-	t.timeout.connect(queue_free)
-	hitbox_component.area_entered.connect(_on_hitbox_area_entered)
-	hitbox_component.damage_type = "weapon"
-	# 同步爆炸半径到 Area2D 碰撞形状
-	_sync_explosion_shape()
-
-func _process(delta: float):
-	global_position += direction.normalized() * speed_pixels_per_second * delta
-
-func setup(dir: Vector2, dmg: float, radius_px: float, ratio: float = 1.0):
-	direction = dir
-	base_damage = dmg
+func setup(offset: Vector2, seconds: float, radius_px: float, damage: float, direct_fire: bool, bonus: int) -> void:
+	_offset = offset
+	_flight = seconds
 	explosion_radius_px = radius_px
-	damage_ratio = ratio
-	rotation = dir.angle()  # 让 Sprite2D 朝向移动方向
-	_sync_explosion_shape()
+	base_damage = damage
+	direct = direct_fire
+	_depth_bonus = bonus
+	z_index = 2
 
-func _sync_explosion_shape():
-	if explosion_collision and explosion_collision.shape is CircleShape2D:
-		(explosion_collision.shape as CircleShape2D).radius = explosion_radius_px
 
-func _draw():
-	# 占位：炮弹小点
-	draw_circle(Vector2.ZERO, 3.0, Color(1.0, 1.0, 1.0, 1.0))
+func _ready() -> void:
+	_muzzle = FX.muzzle(get_tree(), global_position, _offset.normalized()) - global_position
 
-func _on_hitbox_area_entered(area: Area2D):
-	if not area is HurtboxComponent:
+
+func _physics_process(delta: float) -> void:
+	_age += delta
+	if _age >= _flight:
+		_explode()
+		queue_free()
+	else:
+		queue_redraw()
+
+
+func _explode() -> void:
+	var center := global_position + _offset
+	detonated.emit(center)
+	var kind: String = ammo.get("id", "he")
+	if direct and _offset != Vector2.ZERO:
+		FX.afterimage(get_tree(), global_position + _muzzle, center, _offset.normalized(), kind, true)
+	FX.blast(get_tree(), center, explosion_radius_px, kind)
+	if kind in ["he","rocket"]:
+		Cover.blast(get_tree(), center, explosion_radius_px)
+	var hit_any := false
+	for enemy: Node2D in get_tree().get_nodes_in_group("enemy"):
+		if enemy.global_position.distance_squared_to(center) > explosion_radius_px * explosion_radius_px:
+			continue
+		var hurtbox := enemy.get_node_or_null("HurtboxComponent") as HurtboxComponent
+		if hurtbox and not MainGunHit.apply(hurtbox, base_damage, _depth_bonus, false, 0.0, 2.0, ammo).is_empty():
+			hit_any = true
+	if not hit_any and WeaponUpgradeHandler.instance:
+		WeaponUpgradeHandler.instance.on_weapon_miss()
+
+
+func _flight_position(t: float) -> Vector2:
+	var height := 0.0 if direct else 4.0 * t * (1.0 - t) * (42.0 + 0.15 * _offset.length())
+	return _muzzle.lerp(_offset, t) + Vector2.UP * height
+
+
+func _draw() -> void:
+	if _flight <= 0.0 or _age >= _flight or _offset == Vector2.ZERO:
 		return
-	var target = area.get_parent()
-	if target == null or not target.is_in_group("enemy"):
+	var kind: String = ammo.get("id", "he")
+	var tint := FX.tint(kind)
+	var t := _age / _flight
+	var head := _flight_position(t)
+	if direct:
+		if (_offset - _muzzle).dot(_offset) <= 0.0:
+			return
+		draw_set_transform(head, (_offset - _muzzle).angle())
+		FX.draw_tracer(self, head.distance_to(_muzzle), kind, true)
+		if kind == "rocket":
+			FX.Streak.render(self, Vector2(-22,0), Vector2(-4,0), 3.2, Color("ff602be0"))
+			FX.Streak.render(self, Vector2(-14,0), Vector2(-4,0), 1.9, FX.HOT)
 		return
-	_explode()
 
-func _explode():
-	# 视觉占位：红色 alpha=64 圆形（范围伤害）
-	var layer = get_tree().get_first_node_in_group("foreground_layer")
-	if layer:
-		var fx = AoECircleEffect.new()
-		fx.global_position = global_position
-		fx.setup(explosion_radius_px, Color(1.0, 0.2, 0.2, 64.0 / 255.0), 0.22)
-		layer.add_child(fx)
-	
-	var base_dmg: float = base_damage * damage_ratio
-	
-	# AOE 伤害：通过 ExplosionArea 获取范围内的 HurtboxComponent
-	var enemies: Array[Node2D] = []
-	if explosion_area:
-		var overlapping = explosion_area.get_overlapping_areas()
-		for area in overlapping:
-			if area is HurtboxComponent:
-				var enemy = area.get_parent()
-				if enemy and enemy.is_in_group("enemy") and is_instance_valid(enemy):
-					if not enemies.has(enemy):
-						enemies.append(enemy)
-	
-	for enemy in enemies:
-		# 伤害修正（主武器通用强化 + 目标特定加成）
-		var dmg: float = base_dmg
-		if WeaponUpgradeHandler.instance:
-			dmg = WeaponUpgradeHandler.instance.get_damage_modifier(dmg, enemy)
-		
-		# 暴击
-		var base_crit_rate = GameManager.get_global_crit_rate()
-		var final_crit = base_crit_rate
-		if WeaponUpgradeHandler.instance:
-			final_crit = WeaponUpgradeHandler.instance.get_crit_rate_modifier(base_crit_rate, enemy)
-		var is_critical = randf() < final_crit
-		var crit_mult = 2.0
-		if WeaponUpgradeHandler.instance:
-			crit_mult = WeaponUpgradeHandler.instance.get_crit_damage_modifier(2.0, max(0.0, final_crit - base_crit_rate))
-		if is_critical:
-			dmg *= crit_mult
-			if WeaponUpgradeHandler.instance:
-				WeaponUpgradeHandler.instance.on_weapon_critical(enemy)
-				var bore_bonus: float = WeaponUpgradeHandler.instance.get_precision_bore_depth_bonus(true)
-				if bore_bonus > 0.0:
-					dmg *= (1.0 + bore_bonus)
-		else:
-			if WeaponUpgradeHandler.instance:
-				WeaponUpgradeHandler.instance.on_non_crit_hit()
-		
-		if WeaponUpgradeHandler.instance:
-			WeaponUpgradeHandler.instance.on_weapon_hit(enemy)
-		
-		var armor_coverage: float = 0.0
-		if enemy.get("armorCoverage") != null:
-			armor_coverage = float(enemy.get("armorCoverage"))
-		elif enemy.get("armor_coverage") != null:
-			armor_coverage = float(enemy.get("armor_coverage"))
-		
-		var final_damage = GlobalFomulaManager.calculate_damage(
-			dmg,
-			GameManager.get_player_hard_attack_multiplier_percent(),
-			GameManager.get_player_soft_attack_multiplier_percent(),
-			GameManager.get_player_hard_attack_depth_mm(),
-			enemy.get("armor_thickness") if enemy.get("armor_thickness") else 0,
-			armor_coverage,
-			enemy.get("hardAttackDamageReductionPercent") if enemy.get("hardAttackDamageReductionPercent") else 0.0
-		)
-		var hb = enemy.get_node_or_null("HurtboxComponent")
-		if hb:
-			hb.apply_damage(final_damage, "weapon", is_critical)
-			# 击杀检测
-			var e_hc = enemy.get_node_or_null("HealthComponent")
-			if e_hc and e_hc.current_health <= 0:
-				if WeaponUpgradeHandler.instance:
-					WeaponUpgradeHandler.instance.on_enemy_killed(enemy)
-					if is_critical:
-						WeaponUpgradeHandler.instance.on_enemy_killed_by_critical(enemy)
-	
-	queue_free()
+	_draw_reticle(t, tint)
+	var altitude := 4.0 * t * (1.0 - t)
+	draw_set_transform(_muzzle.lerp(_offset, t), 0.0, Vector2(1.0, .64))
+	draw_circle(Vector2.ZERO, 4.8 + 2.0 * altitude, Color(.2, .12, .07, .52 - .31 * altitude))
+	draw_set_transform(Vector2.ZERO, 0.0)
+	# 按飞行时间采样短弧，下降时弹尾仍沿来路，不穿过弹道顶点。
+	var last := head
+	for i in 9:
+		var sample := t - .018 * (i + 1)
+		var tail := _flight_position(maxf(sample, 0.0))
+		var fade := 1.0 - i / 9.0
+		draw_line(tail, last, Color(tint.darkened(.5), .66 * fade), 4.3 * fade, true)
+		draw_line(tail, last, Color(FX.HOT, fade), 2.0 * fade, true)
+		if sample <= 0.0:
+			break
+		last = tail
+	# 弹体沿抛物线切线俯仰，顶点略放大。
+	var angle := (head - _flight_position(t - .004)).angle()
+	draw_set_transform(head, angle, Vector2.ONE * (1.0 + altitude * .35))
+	draw_colored_polygon(PackedVector2Array([Vector2(-3,-2.6),Vector2(2,-2.6),Vector2(5,0),
+		Vector2(2,2.6),Vector2(-3,2.6)]), Color("3d3029"))
+	draw_circle(Vector2.RIGHT * 1.7, 2.25, tint)
+	draw_circle(Vector2(2.45,-.38), 1.25, FX.HOT)
+	draw_line(Vector2(-2,-2.1), Vector2(-2,2.1), tint, 1.4, true)
+
+
+func _draw_reticle(t: float, tint: Color) -> void:
+	var ink := Color("3f281bd0")
+	for i in 4:
+		var angle := i * PI * .5
+		var ray := Vector2.from_angle(angle)
+		var mark := _offset + ray * explosion_radius_px
+		draw_arc(_offset, explosion_radius_px, angle - .48, angle + .48, 13, ink, 1.65, true)
+		draw_arc(_offset, explosion_radius_px, angle - .48, angle + .48, 13, tint, .9, true)
+		draw_line(mark - ray * 3.4, mark + ray * 2.0, FX.HOT, 1.25, true)
+	var closing := 3.0 + (1.0 - t) * 10.0
+	draw_arc(_offset, closing, 0.0, TAU, 22, ink, 2.1, true)
+	draw_arc(_offset, closing, -PI * .5, TAU * t - PI * .5, 22, FX.HOT, 1.15, true)
+	draw_circle(_offset, 1.3, FX.HOT)

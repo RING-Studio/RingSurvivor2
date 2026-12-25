@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cnwqagq6whh3e" path="res://scenes/ui/floating_text.gd" id="1_lhf5f"]
 
 [node name="FloatingText" type="Node2D"]
+z_index = 3
 script = ExtResource("1_lhf5f")
 
 [node name="Label" type="Label" parent="."]
@@ -15,7 +16,8 @@ theme_override_colors/font_shadow_color = Color(0.247059, 0.14902, 0.192157, 1)
 theme_override_colors/font_outline_color = Color(0.247059, 0.14902, 0.192157, 1)
 theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 0
-theme_override_constants/outline_size = 6
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 24
 text = "700"
 horizontal_alignment = 1
 vertical_alignment = 1

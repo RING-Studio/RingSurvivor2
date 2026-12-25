@@ -47,6 +47,8 @@ func _setup_detect_area():
 	_detect_shape.shape = circle
 	_detect_area.add_child(_detect_shape)
 	player.add_child(_detect_area)
+	# 武器表内的射程为世界像素，不随玩家图像缩放。
+	_detect_area.scale = Vector2.ONE / player.global_scale.abs()
 
 func _on_upgrade_added(upgrade_id: String, _current: Dictionary):
 	if upgrade_id in ["laser_suppress", "cooling_device", "laser_focus", "laser_overheat_cut", "damage_bonus", "crit_damage", "crit_rate"]:
@@ -92,12 +94,12 @@ func _update_detect_area():
 		(_detect_shape.shape as CircleShape2D).radius = _get_range_pixels()
 
 func _on_cooldown():
-	_active_until_msec = Time.get_ticks_msec() + int(active_duration_seconds * 1000.0)
+	_active_until_msec = GameManager.combat_time_msec + int(active_duration_seconds * 1000.0)
 	_tick_timer.wait_time = max(1.0 / hits_per_second, 0.05)
 	_tick_timer.start()
 
 func _on_tick():
-	if Time.get_ticks_msec() >= _active_until_msec:
+	if GameManager.combat_time_msec >= _active_until_msec:
 		_tick_timer.stop()
 		return
 	

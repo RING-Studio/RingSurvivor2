@@ -4,11 +4,42 @@ extends BaseLevel
 ## 场地约 19200×10800（LevelTest 的 ~10 倍），单区域，无 Boss
 
 # ========== 区域 ==========
+const PatrolRadio = preload("res://scenes/Levels/LevelDesert/patrol_radio.gd")
+const PatrolStatus = preload("res://scenes/ui/user_interface_patrol.gd")
+const FIELD_REPAIR: int = 25
+const PATROL_TARGET: int = 60
+var patrol_kills: int = 0
+var patrol_repaired: bool = false
+var repair_amount: int = 0
 var _play_area: Area2D = null
 var _entered_play_area: bool = false
 
 
 func _configure_level() -> void:
+	if GameManager.current_mission_id == "recon_patrol":
+		# PhantomCameraHost 会逐帧同步玩家相机，必须修改源相机。
+		_get_player().get_node("PhantomCamera2D").zoom = Vector2(2.7, 2.7)
+		$GameCamera.zoom = Vector2(2.7, 2.7)
+		$ArenaTimeUI.hide()
+		$ObjectiveHUDLayer.hide()
+		var clock = preload("res://scenes/ui/patrol_clock.gd").new()
+		clock.name = "PatrolClock"
+		clock.level = self
+		$CanvasLayer.add_child(clock)
+		var radio: PatrolRadio = PatrolRadio.new()
+		radio.name = "PatrolRadio"
+		radio.clock = objective_manager
+		$CanvasLayer.add_child(radio)
+		# 首次升级前，能量在机炮射程内自动回收，之后需驾驶接近到约 108px。
+		$ExperienceManager.target_experience = 3
+		GameEvents.experience_updated.emit(0, 3)
+		var status: PatrolStatus = PatrolStatus.new()
+		status.player = _get_player()
+		status.experience = $ExperienceManager
+		$CanvasLayer/UserInterface.add_child(status)
+		var pickup: Area2D = _get_player().get_node("PickupArea2D")
+		pickup.scale = Vector2.ONE * 18.0
+		GameEvents.level_up.connect(_on_first_upgrade, CONNECT_ONE_SHOT)
 	# 连接唯一的大区域
 	_play_area = get_node_or_null("Regions/PlayArea") as Area2D
 	if _play_area:
@@ -17,6 +48,29 @@ func _configure_level() -> void:
 	var em: Node = _get_enemy_manager()
 	if em:
 		em.set_current_region(em.RegionType.REGION_TYPE_1)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if GameManager.current_mission_id != "recon_patrol" or GameManager.mission_resolved:
+		return
+	if not (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE):
+		return
+	if patrol_repaired or patrol_kills < PATROL_TARGET or not is_instance_valid(_player_health_component):
+		return
+	var hp: Node = _player_health_component
+	if hp.current_health <= 0 or hp.current_health >= hp.max_health:
+		return
+	get_viewport().set_input_as_handled()
+	patrol_repaired = true
+	var before: float = hp.current_health
+	hp.heal(FIELD_REPAIR)
+	repair_amount = mini(FIELD_REPAIR, ceili(hp.current_health - before))
+
+
+func _on_first_upgrade(_level: int) -> void:
+	var player: Node2D = _get_player()
+	if player:
+		player.get_node("PickupArea2D").scale = Vector2.ONE * 8.0
 
 
 func _setup_objectives() -> void:
@@ -30,7 +84,7 @@ func _setup_objectives() -> void:
 			# 沙漠巡逻：存活 600 秒（10 分钟），次要目标击杀
 			objective_manager.add_objective({
 				"id": "survive_patrol",
-				"display_name": "在沙漠巡逻区存活 600 秒",
+				"display_name": "试泵期间存活",
 				"primary": true,
 				"time_limit": 600,
 				"survive": true
@@ -39,7 +93,7 @@ func _setup_objectives() -> void:
 				"id": "kill_30",
 				"display_name": "击杀 60 只敌人",
 				"primary": false,
-				"target": 60
+				"target": PATROL_TARGET
 			})
 		"salvage_run":
 			# 残骸回收：收集 80 个能量核心，次要目标击杀
@@ -105,6 +159,7 @@ func _get_objective_rewards() -> Dictionary:
 
 
 func _on_enemy_killed_objectives(enemy: Node2D, is_elite: bool, is_boss: bool, enemy_class: String) -> void:
+	patrol_kills += 1
 	for obj in objective_manager.get_all_objectives():
 		var oid: String = obj["id"]
 		if obj["state"] != "active" or obj["target"] <= 0:

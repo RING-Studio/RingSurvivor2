@@ -62,20 +62,26 @@ func _on_timeout():
 	var target: Node2D = null
 	var best: float = INF
 	for e in enemies:
-		if not is_instance_valid(e):
+		if not ExternalMissile.alive(e):
 			continue
-		var d2 = e.global_position.distance_squared_to(player.global_position)
-		if d2 <= lock_px * lock_px and d2 < best:
-			best = d2
+		var dist: float = e.global_position.distance_to(player.global_position)
+		var score := dist - (lock_px if ExternalMissile.swift(e) else 0.0)
+		if dist <= lock_px and score < best:
+			best = score
 			target = e
 	if target == null:
 		return
 	
 	var missile = missile_scene.instantiate()
-	get_tree().get_first_node_in_group("foreground_layer").add_child(missile)
-	missile.global_position = player.global_position
-	if missile.has_method("setup"):
-		var warhead_lvl = GameManager.current_upgrades.get("missile_warhead", {}).get("level", 0)
-		var radius_m = explosion_radius_m + UpgradeEffectManager.get_effect("missile_warhead", warhead_lvl)
-		missile.setup(target, _get_base_damage(), radius_m * GlobalFomulaManager.METERS_TO_PIXELS)
+	var layer := get_tree().get_first_node_in_group("foreground_layer") as Node2D
+	var side := 1.0 if player.to_local(target.global_position).y >= 0.0 else -1.0
+	var rack := player.to_global(Vector2(-5.0, 14.0 * side))
+	missile.position = layer.to_local(rack)
+	layer.add_child(missile)
+	var warhead_lvl = GameManager.current_upgrades.get("missile_warhead", {}).get("level", 0)
+	var radius_m = explosion_radius_m + UpgradeEffectManager.get_effect("missile_warhead", warhead_lvl)
+	missile.setup(target, _get_base_damage(), radius_m * GlobalFomulaManager.METERS_TO_PIXELS)
+	# 从左右挂架向外弹出，再转向锁定的虫体。
+	if target.global_position.distance_squared_to(player.global_position) > 52.0 * 52.0:
+		missile.global_rotation = rotate_toward(missile.global_rotation, player.global_rotation + side * PI * 0.5, 1.05)
 

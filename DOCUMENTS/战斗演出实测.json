@@ -1,0 +1,279 @@
+{
+  "version": "05",
+  "date": "2026-12-25",
+  "method": "Godot 4.5.1，空白隔离存档，战斗用 60 Hz 物理帧。自动输入驾驶、换弹、选牌和抢修，胜负与结算由关卡本身判断。各车路线、随机种子和选牌不同，不据此估计胜率。",
+  "raw": "../qa/（相对仓库根目录）",
+  "exe_sha256": "7400a4cfcca8efcc07c2c6ed9757567c43538dd8c9061b7dc0b261c0c13b0a5a",
+  "zip_sha256": "3fd45679fa86a691101b8cd6ad7393c2cf65e68c4d5d6e4b38978ca9d59bb207",
+  "source_runs": [
+    {
+      "kit": "公路游击",
+      "log": "fit-fr05-0.log",
+      "arguments": "kite 1702 kit0 dodge",
+      "ammo": [],
+      "t": 600.02,
+      "hp": 19.0,
+      "kills": 824,
+      "lv": 28,
+      "spawns": 857,
+      "shots": 1589,
+      "hits": 2071,
+      "vials": 533,
+      "pickups": 459,
+      "first_shot": 396,
+      "first_kill": 432,
+      "first_dmg": 522,
+      "impacts": 101,
+      "rams": 50,
+      "ram_damage": 1279,
+      "swarm": 160,
+      "returned": 120,
+      "repair": 25,
+      "result": "victory"
+    },
+    {
+      "kit": "穿甲突击",
+      "log": "fit-fr05-1.log",
+      "arguments": "outward 211 kit1 advanced dodge",
+      "ammo": [
+        "5 apfsds",
+        "10 guided"
+      ],
+      "t": 596.02,
+      "hp": 0.0,
+      "kills": 783,
+      "lv": 27,
+      "spawns": 840,
+      "shots": 144,
+      "hits": 844,
+      "vials": 463,
+      "pickups": 412,
+      "first_shot": 182,
+      "first_kill": 193,
+      "first_dmg": 1851,
+      "impacts": 95,
+      "rams": 36,
+      "ram_damage": 1171,
+      "swarm": 153,
+      "returned": 90,
+      "repair": 25,
+      "result": "defeat"
+    },
+    {
+      "kit": "曲射支援",
+      "log": "fit-fr05-8.log",
+      "arguments": "outward 72 kit2 advanced dodge",
+      "ammo": [
+        "5 sap",
+        "10 heat"
+      ],
+      "t": 600.02,
+      "hp": 67.0,
+      "kills": 866,
+      "lv": 28,
+      "spawns": 914,
+      "shots": 476,
+      "hits": 1262,
+      "vials": 504,
+      "pickups": 438,
+      "first_shot": 189,
+      "first_kill": 227,
+      "first_dmg": 1705,
+      "impacts": 151,
+      "rams": 56,
+      "ram_damage": 1806,
+      "swarm": 217,
+      "returned": 63,
+      "repair": 25,
+      "result": "victory"
+    },
+    {
+      "kit": "工程破障",
+      "log": "fit-fr05-3.log",
+      "arguments": "charge 72 kit3 dodge",
+      "ammo": [],
+      "t": 357.3,
+      "hp": 0.0,
+      "kills": 383,
+      "lv": 19,
+      "spawns": 405,
+      "shots": 141,
+      "hits": 424,
+      "vials": 225,
+      "pickups": 222,
+      "first_shot": 276,
+      "first_kill": 285,
+      "first_dmg": 1482,
+      "impacts": 142,
+      "rams": 113,
+      "ram_damage": 2388,
+      "swarm": 0,
+      "returned": 0,
+      "repair": 25,
+      "result": "defeat"
+    }
+  ],
+  "windows_runs": [
+    {
+      "arguments": "icons",
+      "log": "e05-icons.log",
+      "check": "ICONS PASS",
+      "ammo": []
+    },
+    {
+      "arguments": "lessons",
+      "log": "e05-learn.log",
+      "check": "LESSONS PASS",
+      "ammo": []
+    },
+    {
+      "arguments": "capture milestone fieldgun",
+      "log": "e05-draw.log",
+      "check": "DEMO SHORT PASS",
+      "ammo": [
+        "5 apfsds",
+        "10 guided"
+      ]
+    },
+    {
+      "arguments": "outward fieldgun seed=611",
+      "log": "e05-rig.log",
+      "check": "DEMO PASS defeat",
+      "ammo": [
+        "5 apfsds",
+        "10 guided"
+      ],
+      "result": "defeat",
+      "t": 425.649999999942,
+      "kills": 501,
+      "cards": 19,
+      "wave": 0
+    },
+    {
+      "arguments": "outward artillery seed=72",
+      "log": "e05-win.log",
+      "check": "DEMO PASS victory",
+      "ammo": [
+        "5 sap",
+        "10 heat"
+      ],
+      "result": "victory",
+      "t": 600.01666666645,
+      "kills": 868,
+      "cards": 27,
+      "wave": 3
+    },
+    {
+      "arguments": "outward artillery seed=611",
+      "log": "e05-roll.log",
+      "check": "DEMO PASS defeat",
+      "ammo": [
+        "5 sap",
+        "10 heat"
+      ],
+      "result": "defeat",
+      "t": 593.016666666456,
+      "kills": 835,
+      "cards": 27,
+      "wave": 3
+    },
+    {
+      "arguments": "park",
+      "log": "e05-loss.log",
+      "check": "DEMO PASS defeat",
+      "ammo": [
+        "5 apfsds"
+      ],
+      "result": "defeat",
+      "t": 159.500000000019,
+      "kills": 159,
+      "cards": 7,
+      "wave": 0
+    }
+  ],
+  "tests": [
+    "final05-workshop.log",
+    "final05-research.log",
+    "final05-field.log",
+    "final05-tracks.log",
+    "final05-creature_motion.log",
+    "final05-training.log",
+    "final05-mission.log",
+    "final05b-machine_gun.log",
+    "final05b-main_guns.log",
+    "final05b-driving.log",
+    "final05b-ramming.log",
+    "final05b-patrol_swarm.log",
+    "final05b-upgrade_values.log",
+    "final05b-water_story.log",
+    "freeze05-guidance.log",
+    "freeze05-ordnance_fx.log",
+    "freeze05-turret_ammo.log"
+  ],
+  "frame_rate": [
+    {
+      "fps": 30,
+      "charger_hit_seconds": 0.5833,
+      "heavy_tank_windmill_degrees_per_second": 167.7,
+      "logs": [
+        "aim05new-30.log",
+        "wind05new-30.log"
+      ]
+    },
+    {
+      "fps": 60,
+      "charger_hit_seconds": 0.5833,
+      "heavy_tank_windmill_degrees_per_second": 167.7,
+      "logs": [
+        "aim05new-60.log",
+        "wind05new-60.log"
+      ]
+    },
+    {
+      "fps": 120,
+      "charger_hit_seconds": 0.5667,
+      "heavy_tank_windmill_degrees_per_second": 167.7,
+      "logs": [
+        "aim05new-120.log",
+        "wind05new-120.log"
+      ]
+    }
+  ],
+  "gpu": {
+    "notes": "固定渲染帧率，四主炮八组实弹。hit 为相对发射的物理帧，光效检查按亮度变化判定，不能据此推算整局帧率。",
+    "30": {
+      "log": "fx30sync.log",
+      "hit": {
+        "0-he": "4",
+        "0-ap": "4",
+        "1-ap": "3",
+        "1-apfsds": "3",
+        "1-he": "4",
+        "2-he": "32",
+        "2-heat": "32",
+        "3-rocket": "10"
+      },
+      "blast_lit": "336/625"
+    },
+    "60": {
+      "log": "fx.log",
+      "hit": {
+        "0-he": "4",
+        "0-ap": "4",
+        "1-ap": "3",
+        "1-apfsds": "3",
+        "1-he": "4",
+        "2-he": "32",
+        "2-heat": "32",
+        "3-rocket": "10"
+      },
+      "blast_lit": "336/625"
+    }
+  },
+  "demo_film": {
+    "capture": "reel05-film.log",
+    "script": "reel05/film.gd",
+    "decode": "reel05/delivered.log",
+    "note": "放大镜头、定点布置敌人、预装炮射弹并触发一次外挂。第六段在物理帧 24 记录到重锁。源素材中一帧灰屏已剪去。无声，1280×720，30 fps，676 帧。"
+  }
+}

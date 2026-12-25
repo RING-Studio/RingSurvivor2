@@ -1,41 +1,56 @@
-[gd_scene load_steps=13 format=3 uid="uid://ucawi35vklyu"]
+[gd_scene load_steps=11 format=3 uid="uid://ucawi35vklyu"]
 
 [ext_resource type="Script" uid="uid://crv3cjwyjrd5f" path="res://Dialogues/DialogueBalloon.gd" id="1_36de5"]
 [ext_resource type="PackedScene" uid="uid://ckvgyvclnwggo" path="res://addons/dialogue_manager/dialogue_label.tscn" id="2_a8ve6"]
-[ext_resource type="Texture2D" uid="uid://cv6pqx2kahybx" path="res://Assets/UIAssets/gameUIset_16_blue_v101/background_01.png" id="2_l4n3q"]
-[ext_resource type="Theme" uid="uid://cqwxag0aegd2e" path="res://Assets/Theme/UITheme.tres" id="2_yluqk"]
 [ext_resource type="Script" uid="uid://bb52rsfwhkxbn" path="res://addons/dialogue_manager/dialogue_responses_menu.gd" id="3_72ixx"]
 [ext_resource type="FontFile" uid="uid://bub8aguvpvu0v" path="res://Assets/Fonts/ChillRoundM.ttf" id="3_xqqfn"]
-[ext_resource type="Texture2D" uid="uid://covykad6almul" path="res://Assets/UIAssets/gameUIset_16_blue_v101/button_rectangle_click_02.png" id="5_taq3p"]
-[ext_resource type="Texture2D" uid="uid://dyvxow6w88fkg" path="res://Assets/UIAssets/gameUIset_16_blue_v101/button_rectangle_click_01.png" id="6_q7cj7"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_a5sfh"]
-bg_color = Color(0.129, 0.129, 0.122, 0.794)
-corner_radius_top_left = 40
-corner_radius_top_right = 40
-corner_radius_bottom_right = 40
-corner_radius_bottom_left = 40
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
+bg_color = Color(0.098, 0.118, 0.137, 0.975)
+border_width_top = 2
+border_color = Color(0.48, 0.45, 0.37, 1)
+shadow_color = Color(0.03, 0.06, 0.08, 0.32)
+shadow_size = 12
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_n615u"]
-texture = ExtResource("5_taq3p")
-texture_margin_left = 31.0
-texture_margin_top = 11.0
-texture_margin_right = 19.0
-texture_margin_bottom = 6.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_skip"]
+bg_color = Color(0.098, 0.118, 0.137, 0.87)
+border_width_right = 4
+border_color = Color(0.953, 0.745, 0.443, 1)
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_6ek4h"]
-texture = ExtResource("5_taq3p")
-texture_margin_left = 31.0
-texture_margin_top = 11.0
-texture_margin_right = 19.0
-texture_margin_bottom = 6.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_choice"]
+content_margin_left = 38.0
+content_margin_right = 38.0
+bg_color = Color(0.098, 0.118, 0.137, 0.975)
+border_width_left = 6
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.43, 0.45, 1)
+shadow_size = 4
+shadow_offset = Vector2(0, 5)
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hk82l"]
-texture = ExtResource("6_q7cj7")
-texture_margin_left = 31.0
-texture_margin_top = 11.0
-texture_margin_right = 19.0
-texture_margin_bottom = 6.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_highlight"]
+content_margin_left = 38.0
+content_margin_right = 38.0
+bg_color = Color(0.17, 0.22, 0.24, 1)
+border_width_left = 6
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.953, 0.745, 0.443, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus"]
+draw_center = false
+border_width_left = 8
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.953, 0.745, 0.443, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_skip_hover"]
+bg_color = Color(0.17, 0.22, 0.24, 1)
+border_width_right = 4
+border_color = Color(0.47, 0.812, 0.769, 1)
 
 [node name="DialogueBalloon" type="CanvasLayer"]
 layer = 100
@@ -49,102 +64,158 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("2_yluqk")
 
-[node name="TextureRect" type="TextureRect" parent="Balloon"]
-visible = false
+[node name="SkipStory" type="Button" parent="Balloon"]
+unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 1
+anchor_left = 1.0
 anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("2_l4n3q")
+offset_left = -272.0
+offset_top = 46.0
+offset_right = -60.0
+offset_bottom = 106.0
+grow_horizontal = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.96, 0.925, 0.84, 1)
+theme_override_colors/font_hover_color = Color(0.47, 0.812, 0.769, 1)
+theme_override_fonts/font = ExtResource("3_xqqfn")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_skip")
+theme_override_styles/hover = SubResource("StyleBoxFlat_skip_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_skip_hover")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_skip_hover")
+text = "跳过本段　Esc"
 
-[node name="MarginContainer" type="MarginContainer" parent="Balloon"]
+[node name="Frame" type="Panel" parent="Balloon"]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -250.0
-offset_bottom = -2.58496
+offset_top = -292.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 20
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
 
-[node name="PanelContainer" type="PanelContainer" parent="Balloon/MarginContainer"]
-clip_children = 2
-layout_mode = 2
-mouse_filter = 1
-theme_override_styles/panel = SubResource("StyleBoxFlat_a5sfh")
-
-[node name="MarginContainer" type="MarginContainer" parent="Balloon/MarginContainer/PanelContainer"]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 20
-
-[node name="VBoxContainer" type="VBoxContainer" parent="Balloon/MarginContainer/PanelContainer/MarginContainer"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="CharacterLabel" type="RichTextLabel" parent="Balloon/MarginContainer/PanelContainer/MarginContainer/VBoxContainer"]
+[node name="SpeakerMark" type="Control" parent="Balloon/Frame"]
 unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 1
-theme_override_colors/default_color = Color(0.985119, 0.220917, 0.0629941, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_y = 1
-theme_override_constants/shadow_offset_x = 1
-theme_override_fonts/normal_font = ExtResource("3_xqqfn")
-theme_override_font_sizes/normal_font_size = 33
-bbcode_enabled = true
-text = "Character"
-fit_content = true
-scroll_active = false
+layout_mode = 0
+offset_left = 108.0
+offset_right = 322.0
+offset_bottom = 75.0
+mouse_filter = 2
 
-[node name="DialogueLabel" parent="Balloon/MarginContainer/PanelContainer/MarginContainer/VBoxContainer" instance=ExtResource("2_a8ve6")]
+[node name="CharacterLabel" type="Label" parent="Balloon/Frame"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_y = 1
-theme_override_constants/shadow_offset_x = 1
+layout_mode = 0
+offset_left = 158.0
+offset_top = 23.0
+offset_right = 730.0
+offset_bottom = 71.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.953, 0.745, 0.443, 1)
+theme_override_fonts/font = ExtResource("3_xqqfn")
+theme_override_font_sizes/font_size = 34
+text = "军需官"
+vertical_alignment = 1
+
+[node name="DialogueLabel" parent="Balloon/Frame" instance=ExtResource("2_a8ve6")]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = 108.0
+offset_top = 85.0
+offset_right = -108.0
+offset_bottom = 204.0
+mouse_filter = 2
+theme_override_colors/default_color = Color(1, 0.963, 0.886, 1)
+theme_override_constants/line_separation = 7
 theme_override_fonts/normal_font = ExtResource("3_xqqfn")
-theme_override_font_sizes/normal_font_size = 36
-text = "Dialogue..."
+theme_override_font_sizes/normal_font_size = 39
+text = ""
+
+[node name="Rule" type="ColorRect" parent="Balloon/Frame"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 108.0
+offset_top = -76.0
+offset_right = -108.0
+offset_bottom = -74.0
+mouse_filter = 2
+color = Color(0.27, 0.314, 0.329, 1)
+
+[node name="SceneTitle" type="Label" parent="Balloon/Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 108.0
+offset_top = 227.0
+offset_right = 908.0
+offset_bottom = 274.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.673, 0.732, 0.759, 1)
+theme_override_fonts/font = ExtResource("3_xqqfn")
+theme_override_font_sizes/font_size = 23
+text = "十分钟的水　/　别让桶响"
+vertical_alignment = 1
+
+[node name="AdvanceHint" type="Label" parent="Balloon/Frame"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -868.0
+offset_top = 227.0
+offset_right = -108.0
+offset_bottom = 274.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.875, 0.78, 1)
+theme_override_fonts/font = ExtResource("3_xqqfn")
+theme_override_font_sizes/font_size = 24
+text = "单击或回车继续"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="ResponsesMenu" type="VBoxContainer" parent="Balloon" node_paths=PackedStringArray("response_template")]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 8
+anchors_preset = 7
 anchor_left = 0.5
-anchor_top = 0.5
+anchor_top = 1.0
 anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -290.5
-offset_top = -35.0
-offset_right = 290.5
-offset_bottom = 35.0
+anchor_bottom = 1.0
+offset_left = -366.0
+offset_top = -365.0
+offset_right = 366.0
+offset_bottom = -365.0
 grow_horizontal = 2
-grow_vertical = 2
-size_flags_vertical = 8
-theme_override_constants/separation = 2
-alignment = 1
+grow_vertical = 0
+theme_override_constants/separation = 14
+alignment = 2
 script = ExtResource("3_72ixx")
 response_template = NodePath("ResponseExample")
 
 [node name="ResponseExample" type="Button" parent="Balloon/ResponsesMenu"]
+custom_minimum_size = Vector2(732, 88)
 layout_mode = 2
-theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_n615u")
-theme_override_styles/hover = SubResource("StyleBoxTexture_6ek4h")
-theme_override_styles/normal = SubResource("StyleBoxTexture_hk82l")
-text = "Response example"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.96, 0.925, 0.84, 1)
+theme_override_colors/font_hover_color = Color(1, 0.858, 0.62, 1)
+theme_override_colors/font_focus_color = Color(1, 0.858, 0.62, 1)
+theme_override_fonts/font = ExtResource("3_xqqfn")
+theme_override_font_sizes/font_size = 33
+theme_override_styles/normal = SubResource("StyleBoxFlat_choice")
+theme_override_styles/hover = SubResource("StyleBoxFlat_highlight")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_highlight")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_highlight")
+theme_override_styles/focus = SubResource("StyleBoxFlat_focus")
+alignment = 0
 
 [connection signal="gui_input" from="Balloon" to="." method="_on_balloon_gui_input"]
+[connection signal="pressed" from="Balloon/SkipStory" to="." method="skip_story"]
 [connection signal="response_selected" from="Balloon/ResponsesMenu" to="." method="_on_responses_menu_response_selected"]

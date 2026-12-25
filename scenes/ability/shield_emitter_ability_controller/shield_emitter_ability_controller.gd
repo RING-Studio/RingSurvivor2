@@ -30,7 +30,7 @@ func _ready():
 	_update_timer()
 
 func _process(delta: float) -> void:
-	if Time.get_ticks_msec() >= _shield_expires_at_msec:
+	if GameManager.combat_time_msec >= _shield_expires_at_msec:
 		shield_remaining = 0
 	if shield_remaining <= 0:
 		if _shield_visual:
@@ -101,7 +101,7 @@ func _on_cooldown() -> void:
 	shield_remaining = capacity
 	_shield_capacity_max = capacity
 	_regen_accumulator = 0.0
-	_shield_expires_at_msec = Time.get_ticks_msec() + int(shield_duration_seconds * 1000.0)
+	_shield_expires_at_msec = GameManager.combat_time_msec + int(shield_duration_seconds * 1000.0)
 	
 	# Create or show shield visual
 	if _shield_visual == null:

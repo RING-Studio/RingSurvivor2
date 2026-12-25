@@ -63,9 +63,8 @@ func _process(delta: float):
 	velocity_component.accelerate_to_player()
 	velocity_component.move(self)
 
-	var move_sign: float = sign(velocity.x)
-	if move_sign != 0:
-		visuals.scale = Vector2(-move_sign, 1)
+	if velocity.length_squared() > 1.0:
+		visuals.rotation = (-velocity).angle()
 
 	# 冲击波计时
 	_shockwave_timer -= delta

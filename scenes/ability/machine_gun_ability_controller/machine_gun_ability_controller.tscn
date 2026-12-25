@@ -8,4 +8,5 @@ script = ExtResource("1_controller")
 machine_gun_ability = ExtResource("2_bullet")
 
 [node name="Timer" type="Timer" parent="."]
+process_callback = 0
 autostart = true

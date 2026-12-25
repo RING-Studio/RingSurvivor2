@@ -10,7 +10,6 @@ func _process(delta):
 	label.text = format_seconds_to_string(time_elapsed)
 
 
-func format_seconds_to_string(seconds: float):
-	var minutes = floor(seconds / 60)
-	var remaining_seconds = seconds - (minutes * 60)
-	return str(minutes) + ":" + ("%02d" % floor(remaining_seconds))
+func format_seconds_to_string(seconds: float) -> String:
+	var elapsed: int = int(seconds)
+	return "%02d:%02d" % [elapsed / 60, elapsed % 60]

@@ -57,19 +57,19 @@
 			"SoftAttackMultiplierPercent": 0.7,
 			"HardAttackMultiplierPercent": 0.7,
 			"HardAttackDepthMm": 20,
-			"FireRatePerMinute": 180,
-			"BulletVelocity": 900,
+			"FireRatePerMinute": 300,
+			"BulletVelocity": 1000,
 			"CriticalDamageMultiplier": 2,
 			"Remarks": "高射速，单体伤害"
 		},
 		{
 			"Id": "howitzer",
 			"Name": "榴弹炮",
-			"BaseDamage": 20,
+			"BaseDamage": 28,
 			"SoftAttackMultiplierPercent": 0.9,
 			"HardAttackMultiplierPercent": 0.1,
 			"HardAttackDepthMm": 5,
-			"FireRatePerMinute": 40,
+			"FireRatePerMinute": 46,
 			"BulletVelocity": 740,
 			"CriticalDamageMultiplier": 2,
 			"Remarks": "高软攻低硬攻，中等范围伤害，抛物线弹道"
@@ -85,6 +85,18 @@
 			"BulletVelocity": 1500,
 			"CriticalDamageMultiplier": 2,
 			"Remarks": "高伤害，高穿深"
+		},
+		{
+			"Id": "breacher",
+			"Name": "破障炮",
+			"BaseDamage": 32,
+			"SoftAttackMultiplierPercent": 1.0,
+			"HardAttackMultiplierPercent": 0.55,
+			"HardAttackDepthMm": 65,
+			"FireRatePerMinute": 22,
+			"BulletVelocity": 600,
+			"CriticalDamageMultiplier": 2,
+			"Remarks": "贴近目标发射破障弹，爆破近身敌群"
 		},
 		{
 			"Id": "missile",

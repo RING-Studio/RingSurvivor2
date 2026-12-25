@@ -92,9 +92,8 @@ func _process(delta: float):
 
 	velocity_component.move(self)
 
-	var move_sign: float = sign(velocity.x)
-	if move_sign != 0:
-		visuals.scale = Vector2(-move_sign, 1)
+	if player:
+		visuals.rotation = (visuals.global_position - player.global_position).angle()
 
 	# 定时召唤
 	_summon_timer -= delta

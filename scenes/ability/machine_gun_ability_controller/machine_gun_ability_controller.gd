@@ -1,7 +1,17 @@
 extends Node
 class_name MachineGunAbilityController
 
+const GunFeedback = preload("res://scenes/ability/machine_gun_ability_controller/machine_gun_feedback.gd")
+const Shell = preload("res://scenes/ability/shell_profile.gd")
+const Cover = preload("res://scenes/Levels/LevelDesert/patrol_cover.gd")
 const MAX_RANGE = 200
+var ammo: Dictionary
+var _shell_id := ""
+var _locked: Node2D
+var _loaded := false
+var _muzzle := Vector2.INF
+var _held_direction := Vector2.ZERO
+var _scan_in := 0.0
 const FIRE_RATE_MIN = 1
 const RECOIL_SPREAD_INCREASE_PER_SHOT_DEG = 0.4
 const RECOIL_SPREAD_DECAY_DEG_PER_SEC = 1.5
@@ -30,16 +40,32 @@ enum SpreadPattern {
 var spread_angle_deg: float = 3.0
 var fire_rate_bonus: float = 0.0
 var _recoil_spread_bonus_deg: float = 0.0
+var _feedback: GunFeedback
+@onready var _timer: Timer = $Timer
 
 func _ready():
-	_update_timer_interval()
-	$Timer.timeout.connect(on_timer_timeout)
+	var stats: Dictionary = JsonManager.get_category_by_id("主武器类型", "machine_gun")
+	fire_rate_per_minute = stats.get("FireRatePerMinute", fire_rate_per_minute)
+	bullet_speed = stats.get("BulletVelocity", bullet_speed)
+	if DisplayServer.get_name() != "headless":
+		_feedback = GunFeedback.new()
+		add_child(_feedback)
+	_timer.timeout.connect(on_timer_timeout)
 	GameEvents.ability_upgrade_added.connect(on_ability_upgrade_added)
 	
 	# 初始化时，根据已有升级重新计算属性
 	_recalculate_all_attributes(GameManager.current_upgrades)
 
-func _process(delta: float):
+func _physics_process(delta: float):
+	# 连射、过载会随开火和时间升降，临时加速也会在两次升级之间过期。
+	if GameManager.get_meta("shell_id", "") != _shell_id:
+		_recalculate_all_attributes(GameManager.current_upgrades)
+	_update_timer_interval()
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player:
+		var mount := player.get_node_or_null("Visuals/Mount") as Node2D
+		if mount:
+			_mounted_aim(player, mount, delta)
 	if _recoil_spread_bonus_deg <= 0.0:
 		return
 	_recoil_spread_bonus_deg = max(_recoil_spread_bonus_deg - RECOIL_SPREAD_DECAY_DEG_PER_SEC * delta, 0.0)
@@ -53,16 +79,70 @@ func _update_timer_interval():
 		modifier = WeaponUpgradeHandler.instance.get_fire_rate_modifier()
 	
 	# 加上原有的机炮专属射速加成
-	modifier += fire_rate_bonus
+	modifier += fire_rate_bonus + float(GameManager.get_meta("research_bonuses",{}).get("reload",0.0))
 	
 	var effective_rate = max(base_rate * (1.0 + modifier), FIRE_RATE_MIN)
-	$Timer.wait_time = 60.0 / effective_rate
+	var interval: float = 60.0 / effective_rate
+	if is_equal_approx(_timer.wait_time, interval):
+		return
+	# 保留这发已完成的装填比例。start 会同时写入 wait_time，故最后恢复完整周期。
+	if not _timer.is_stopped():
+		var remaining: float = _timer.time_left / _timer.wait_time
+		_timer.start(maxf(interval * remaining, 0.00001))
+	_timer.wait_time = interval
+
+func _mounted_aim(player: Node2D, mount: Node2D, delta: float) -> void:
+	var origin := player.global_position
+	_scan_in -= delta
+	if is_instance_valid(_locked) and (_locked.is_queued_for_deletion() or origin.distance_to(_locked.global_position) > MAX_RANGE):
+		_locked = null
+		_scan_in = 0.0
+	if not is_instance_valid(_locked) and _scan_in <= 0.0:
+		var best := INF
+		var depth := Shell.depth_mm(ammo)
+		for enemy: Node2D in get_tree().get_nodes_in_group("enemy"):
+			var offset := enemy.global_position-origin
+			if enemy.is_queued_for_deletion() or offset.length_squared() > MAX_RANGE*MAX_RANGE:
+				continue
+			var cost := offset.length() + absf(angle_difference(mount.global_rotation,offset.angle())) * 22.0
+			if cost >= best:
+				continue
+			if depth <= Cover.THICKNESS and Cover.intercept(get_tree(),origin,enemy.global_position,depth,false,ammo.id == "he") != Vector2.INF:
+				continue
+			best = cost
+			_locked = enemy
+		_scan_in = 0.05
+	var direction := Vector2.ZERO
+	if GameManager.current_upgrades.get("chaos_fire",{}).get("level",0)>0:
+		if _held_direction == Vector2.ZERO:
+			_held_direction = Vector2.from_angle(randf()*TAU)
+		direction = _held_direction
+	elif is_instance_valid(_locked):
+		direction = _resolve_fire_direction(origin,[_locked])
+	elif GameManager.current_upgrades.has("windmill") or GameManager.current_upgrades.has("sweep_fire"):
+		direction = _resolve_fire_direction(origin,[])
+	var windmill: bool = GameManager.current_upgrades.get("windmill",{}).get("level",0) > 0
+	if not mount.track(direction,delta,windmill) or direction == Vector2.ZERO or not _loaded:
+		return
+	_loaded = false
+	_timer.start()
+	_locked = null
+	_scan_in = 0.0
+	_held_direction = Vector2.ZERO
+	mount.kick()
+	_muzzle = mount.muzzle()
+	_shoot(origin,Vector2.from_angle(mount.global_rotation))
+
 
 func on_timer_timeout():
 	var player = get_tree().get_first_node_in_group("player") as Node2D
 	if player == null:
 		return
 
+	if player.has_node("Visuals/Mount"):
+		_timer.stop()
+		_loaded = true
+		return
 	var enemies = get_tree().get_nodes_in_group("enemy").filter(func(enemy: Node2D):
 		return enemy.global_position.distance_squared_to(player.global_position) < pow(MAX_RANGE, 2)
 	)
@@ -77,7 +157,10 @@ func on_timer_timeout():
 		if not has_fire_direction_change:
 			return
 
-	var player_position = player.global_position
+	_shoot(player.global_position, _resolve_fire_direction(player.global_position,enemies))
+
+
+func _shoot(player_position: Vector2, fire_direction: Vector2) -> void:
 	_apply_recoil_on_fire()
 	
 	# 通知 WeaponUpgradeHandler 武器发射
@@ -85,8 +168,6 @@ func on_timer_timeout():
 	if WeaponUpgradeHandler.instance:
 		extra_shot_count = WeaponUpgradeHandler.instance.on_weapon_fire()
 
-	# 正常射击：计算基础方向（指向最近敌人/顺时针旋转/随机方向）
-	var fire_direction = _resolve_fire_direction(player_position, enemies)
 	_fire_shot(player_position, fire_direction)
 	
 	# 散弹额外射击：每次额外射击使用随机方向
@@ -96,8 +177,7 @@ func on_timer_timeout():
 	
 	# 多路供弹：概率免费额外射击
 	if WeaponUpgradeHandler.instance and WeaponUpgradeHandler.instance.check_multi_feed():
-		var bonus_dir = _resolve_fire_direction(player_position, enemies)
-		_fire_shot(player_position, bonus_dir)
+		_fire_shot(player_position, fire_direction)
 
 func _get_spread_pattern() -> SpreadPattern:
 	"""根据当前升级返回弹道分布模式"""
@@ -139,12 +219,8 @@ func _fire_shot(player_position: Vector2, base_direction: Vector2):
 	执行一次射击（处理多弹道逻辑）
 	base_direction: 基础射击方向（由外部决定：指向敌人/顺时针旋转/随机方向）
 	"""
-	# 获取有效弹道数
-	var effective_spread_count = spread_count
-	if WeaponUpgradeHandler.instance:
-		effective_spread_count = WeaponUpgradeHandler.instance.get_spread_modifier(effective_spread_count)
-	
-	var shot_count = max(effective_spread_count, 1)
+	# 风车、扩散和机炮专属弹道已在 _recalculate_all_attributes 统一结算。
+	var shot_count = maxi(spread_count, 1)
 	var pattern = _get_spread_pattern()
 	_distribute_bullets(pattern, base_direction, shot_count, player_position)
 
@@ -168,7 +244,7 @@ func _distribute_bullets(pattern: SpreadPattern, base_direction: Vector2, shot_c
 		SpreadPattern.RANDOM:
 			# 随机分布：每发独立随机方向（乱射）
 			for i in range(shot_count):
-				var random_direction = Vector2.RIGHT.rotated(randf_range(0, TAU))
+				var random_direction = base_direction if i==0 else Vector2.RIGHT.rotated(randf_range(0, TAU))
 				_emit_bullet(player_position, random_direction)
 
 func _resolve_fire_direction(player_position: Vector2, enemies: Array) -> Vector2:
@@ -188,7 +264,10 @@ func _resolve_fire_direction(player_position: Vector2, enemies: Array) -> Vector
 				nearest_enemy = enemy
 		
 		if nearest_enemy != null:
-			var delta = nearest_enemy.global_position - player_position
+			var delta: Vector2 = nearest_enemy.global_position - player_position
+			if nearest_enemy is CharacterBody2D and WeaponUpgradeHandler.instance:
+				var lead: float = WeaponUpgradeHandler.instance.get_target_computer_accuracy_bonus()
+				delta += nearest_enemy.velocity * delta.length() / bullet_speed * lead
 			if delta.length_squared() >= 0.0001:
 				base_direction = delta.normalized()
 			else:
@@ -214,6 +293,7 @@ func _emit_bullet(player_position: Vector2, direction: Vector2):
 	bullet_instance.direction = direction
 	bullet_instance.rotation = direction.angle()
 	bullet_instance.bullet_lifetime = bullet_lifetime * lifetime_multiplier
+	bullet_instance.ammo = ammo
 	bullet_instance.penetration_capacity = bullet_penetration
 	bullet_instance.critical_chance = bullet_critical_chance
 	bullet_instance.critical_damage_multiplier = bullet_critical_damage_multiplier
@@ -234,6 +314,12 @@ func _emit_bullet(player_position: Vector2, direction: Vector2):
 	get_tree().get_first_node_in_group("foreground_layer").add_child(bullet_instance)
 	bullet_instance.set_base_damage(_compute_bullet_damage())
 	bullet_instance.set_hits_remaining(bullet_penetration + 1)
+	if _feedback:
+		_feedback.fire(player_position, direction, _muzzle)
+
+func show_impact(point: Vector2, direction: Vector2, critical: bool, killed: bool, pierced: bool, kind: String) -> void:
+	if _feedback:
+		_feedback.impact(point, direction, critical, killed, pierced, kind)
 
 func _compute_bullet_damage() -> float:
 	var damage = base_damage
@@ -261,6 +347,12 @@ func _recalculate_all_attributes(current_upgrades: Dictionary):
 	"""根据当前所有升级重新计算属性"""
 	# 先重置到基础值
 	_reset_to_base_values()
+	_shell_id = GameManager.get_meta("shell_id","")
+	ammo = Shell.current(0)
+	base_damage += ammo.damage_delta
+	bullet_penetration += ammo.pierce
+	_locked = null
+	_scan_in = 0.0
 	
 	# 遍历所有机炮相关升级，累加效果
 	for upgrade_id in current_upgrades.keys():

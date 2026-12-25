@@ -83,7 +83,7 @@ func update_info(id: Variant, table_name: String, vehicle_id: int) -> Dictionary
 
 	set_title(field.get("Name", ""))
 
-	# 图标：配件优先从 AbilityUpgradeData.upgrade_icons 读取
+	# 图标：配件优先从 AbilityUpgradeData.get_icon() 读取
 	var icon_texture: Texture2D = null
 	if not upgrade_id.is_empty():
 		icon_texture = AbilityUpgradeData.get_icon(upgrade_id)

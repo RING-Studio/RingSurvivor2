@@ -2,7 +2,7 @@
 
 **更新日期**：2026-02-21
 **用途**：在新对话中为 Ring Survivor 2 的升级选项绘制/重绘统一风格 icon。
-**相关文件**：`Scripts/AbilityUpgradeData.gd` 中的 `upgrade_icons` 字典、`Assets/Upgrades/` 目录。
+**相关文件**：`Scripts/AbilityUpgradeData.gd` 中的 `get_icon()`、`Assets/Upgrades/` 目录。
 
 ---
 
@@ -120,15 +120,7 @@ cmd /c copy "C:\Users\Administrator\.cursor\projects\d-tools-godot-Projects-Ring
 
 ### 3.5 接入代码
 
-复制完成后，修改 `Scripts/AbilityUpgradeData.gd` 中 `upgrade_icons` 字典：
-
-- 对于已有 `null` 的条目，改为 `preload`：
-```gdscript
-"{id}": preload("res://Assets/Upgrades/{id}.png"),
-```
-
-- 对于 `upgrade_icons` 中**完全没有条目**的 ID（如第二批 62 个后置强化），需在字典中**新增**对应行。
-  建议在字典末尾（`"thermal_bolt"` 之后、闭合 `}` 之前）按分组添加。
+2026-12-25 起按 ID 加载。将 PNG 保存为 `Assets/Upgrades/{id}.png`，确认 `AbilityUpgradeData.entries` 中有对应 ID，重新导入即可。`get_icon()` 在首次展示时读取并缓存纹理。下方历史批次中的 preload 记录仅描述当时的做法。
 
 ---
 

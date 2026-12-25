@@ -1,9 +1,11 @@
-[gd_scene load_steps=12 format=3 uid="uid://bfv1b28x6gory"]
+[gd_scene load_steps=16 format=3 uid="uid://bfv1b28x6gory"]
 
 [ext_resource type="Script" uid="uid://bhlwj7houqqaf" path="res://scenes/Levels/MilitaryCamp/MilitaryCamp.gd" id="1_usjsl"]
 [ext_resource type="PackedScene" uid="uid://d2yk5w6oa7ajm" path="res://scenes/Levels/MilitaryCamp/Player.tscn" id="2_17cg1"]
 [ext_resource type="Texture2D" uid="uid://g0xf5lmh33e8" path="res://Assets/MilitaryBackground.png" id="2_nt0gt"]
 [ext_resource type="Resource" uid="uid://bpgyeu0l4ve0j" path="res://DialogueData/Dialogue3.dialogue" id="2_wpgox"]
+[ext_resource type="Resource" uid="uid://b7nr4li0k22om" path="res://DialogueData/Dialogue2.dialogue" id="3_mechanic"]
+[ext_resource type="Resource" uid="uid://b1d8gxjecwyie" path="res://DialogueData/WaterTest.dialogue" id="4_water"]
 [ext_resource type="Script" uid="uid://bd8r4dnrd28hr" path="res://scenes/Levels/MilitaryCamp/Building.gd" id="3_nt0gt"]
 [ext_resource type="Texture2D" uid="uid://b7vv05gqjgmy7" path="res://Assets/车.png" id="6_miboc"]
 [ext_resource type="Texture2D" uid="uid://dlkmdsdekvi3g" path="res://Assets/NPC.png" id="7_g38c5"]
@@ -16,6 +18,20 @@ size = Vector2(262, 270)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mj6vd"]
 size = Vector2(334, 314)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_story"]
+bg_color = Color(0.08, 0.10, 0.14, 0.94)
+border_width_left = 5
+border_color = Color(0.85, 0.71, 0.4, 1)
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_story_hover"]
+bg_color = Color(0.20, 0.26, 0.28, 0.98)
+border_width_left = 5
+border_color = Color(1, 0.83, 0.47, 1)
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+
 [node name="MilitaryCamp" type="Node2D" node_paths=PackedStringArray("player")]
 script = ExtResource("1_usjsl")
 player = NodePath("Player")
@@ -23,7 +39,9 @@ next_scene = &"res://scenes/Levels/LevelTest/LevelTest.tscn"
 npc_scene = &"res://scenes/Levels/Avg.tscn"
 car_editor_scene = &"res://scenes/Levels/CarEditor.tscn"
 save_scene = &"res://scenes/Levels/SaveUI.tscn"
+npc_dialogue_resource = ExtResource("3_mechanic")
 qm_dialogue_resource = ExtResource("2_wpgox")
+water_story_resource = ExtResource("4_water")
 
 [node name="Background" type="Sprite2D" parent="."]
 scale = Vector2(1.875, 1.875)
@@ -135,3 +153,55 @@ shape = SubResource("RectangleShape2D_gmq1o")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Buildings/npc_quartermaster/Area2D"]
 shape = SubResource("RectangleShape2D_mj6vd")
+
+[node name="CampStory" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="StoryButton" type="Button" parent="CampStory"]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 384.0
+offset_bottom = 84.0
+tooltip_text = "阅读剧情，不消耗时段。点击或按回车继续。"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.89, 0.65, 1)
+theme_override_colors/font_hover_color = Color(1, 0.96, 0.82, 1)
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_story")
+theme_override_styles/hover = SubResource("StyleBoxFlat_story_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_story_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_story_hover")
+text = "十分钟的水"
+
+[node name="ReplayButton" type="MenuButton" parent="CampStory"]
+offset_left = 392.0
+offset_top = 20.0
+offset_right = 480.0
+offset_bottom = 84.0
+tooltip_text = "重读已解锁的前篇"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.89, 0.65, 1)
+theme_override_font_sizes/font_size = 23
+theme_override_styles/normal = SubResource("StyleBoxFlat_story")
+theme_override_styles/hover = SubResource("StyleBoxFlat_story_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_story_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_story_hover")
+text = "回顾"
+flat = false
+
+[node name="DepartureHint" type="Label" parent="CampStory"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -84.0
+offset_right = 544.0
+offset_bottom = -20.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
+theme_override_font_sizes/font_size = 25
+theme_override_styles/normal = SubResource("StyleBoxFlat_story")
+text = "WASD 移动　到右下角车库按 F 出击"
+horizontal_alignment = 1
+vertical_alignment = 1

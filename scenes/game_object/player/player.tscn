@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3 uid="uid://r6s7eqk3etrs"]
+[gd_scene load_steps=22 format=3 uid="uid://r6s7eqk3etrs"]
 
 [ext_resource type="Script" uid="uid://gr1e02d7fdlj" path="res://scenes/game_object/player/player.gd" id="1_eddko"]
 [ext_resource type="PackedScene" uid="uid://b5pwrnbjb564j" path="res://scenes/component/health_component.tscn" id="2_cdnaj"]
@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://fcrj4c0sq62w" path="res://Assets/Character/Tank.png" id="11_mxgtx"]
 [ext_resource type="Script" uid="uid://bhexx6mj1xv3q" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_2d.gd" id="12_mxgtx"]
 [ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="13_l1g56"]
+[ext_resource type="Script" path="res://scenes/game_object/player/drift_trail.gd" id="14_drift"]
 
 [sub_resource type="Animation" id="Animation_hs1c8"]
 length = 0.001
@@ -124,6 +125,7 @@ ease = 2
 
 [node name="Player" type="CharacterBody2D" groups=["player"]]
 collision_layer = 0
+collision_mask = 33
 motion_mode = 1
 script = ExtResource("1_eddko")
 
@@ -135,6 +137,11 @@ libraries = {
 [node name="VelocityComponent" parent="." instance=ExtResource("2_qiym6")]
 max_speed = 90
 acceleration = 25.0
+
+[node name="DriftTrail" type="Node2D" parent="."]
+top_level = true
+z_index = -1
+script = ExtResource("14_drift")
 
 [node name="HealthComponent" parent="." instance=ExtResource("2_cdnaj")]
 max_health = 999.0
@@ -150,12 +157,12 @@ wait_time = 0.5
 one_shot = true
 
 [node name="HealthBar" type="ProgressBar" parent="."]
+z_index = 2
 custom_minimum_size = Vector2(32, 6)
 offset_left = -40.0
 offset_top = -51.0
 offset_right = 44.0
 offset_bottom = -40.0
-pivot_offset = Vector2(16, 3)
 theme_override_styles/fill = SubResource("StyleBoxFlat_oc3gh")
 max_value = 1.0
 value = 0.5
@@ -171,6 +178,7 @@ collision_mask = 0
 shape = SubResource("CircleShape2D_dtsi1")
 
 [node name="Visuals" type="Node2D" parent="."]
+z_index = 1
 
 [node name="Sprite2D" type="Sprite2D" parent="Visuals"]
 texture = ExtResource("11_mxgtx")

@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/mission_flow.gd" id="1_runner"]
+
+[node name="MissionFlow" type="Node"]
+
+[node name="MissionFlowRunner" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("1_runner")

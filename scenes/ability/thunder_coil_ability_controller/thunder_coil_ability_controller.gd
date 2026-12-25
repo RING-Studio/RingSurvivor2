@@ -71,35 +71,7 @@ func _on_cooldown() -> void:
 	var radius_px: float = _get_radius_pixels()
 	var target_count: int = _get_target_count()
 	
-	var coil_area: Area2D = Area2D.new()
-	coil_area.collision_layer = 0
-	coil_area.collision_mask = 4
-	coil_area.global_position = center
-	var shape_node: CollisionShape2D = CollisionShape2D.new()
-	var circle: CircleShape2D = CircleShape2D.new()
-	circle.radius = radius_px
-	shape_node.shape = circle
-	coil_area.add_child(shape_node)
-	var layer = get_tree().get_first_node_in_group("foreground_layer")
-	if layer:
-		layer.add_child(coil_area)
-	else:
-		get_tree().current_scene.add_child(coil_area)
-	
-	await get_tree().physics_frame
-	
-	var candidates: Array[Node2D] = []
-	for area in coil_area.get_overlapping_areas():
-		if not area is HurtboxComponent:
-			continue
-		var enemy = area.get_parent()
-		if enemy == null or not is_instance_valid(enemy):
-			continue
-		if not enemy.is_in_group("enemy"):
-			continue
-		if not candidates.has(enemy):
-			candidates.append(enemy)
-	
+	var candidates := HurtboxComponent.targets_in_radius(get_tree(), center, radius_px)
 	# Sort by distance, pick up to target_count nearest
 	candidates.sort_custom(func(a: Node2D, b: Node2D) -> bool:
 		return a.global_position.distance_squared_to(center) < b.global_position.distance_squared_to(center)
@@ -108,8 +80,6 @@ func _on_cooldown() -> void:
 	var targets: Array[Node2D] = []
 	for i in range(min(target_count, candidates.size())):
 		targets.append(candidates[i])
-	
-	coil_area.queue_free()
 	
 	var base_dmg: float = _get_base_damage()
 	var dmg: float = base_dmg
@@ -148,4 +118,3 @@ func _on_cooldown() -> void:
 		var hurtbox = target.get_node_or_null("HurtboxComponent")
 		if hurtbox:
 			hurtbox.apply_damage(final_damage, "accessory", is_critical)
-			print("ThunderCoil hit ", target.name, " for ", final_damage)

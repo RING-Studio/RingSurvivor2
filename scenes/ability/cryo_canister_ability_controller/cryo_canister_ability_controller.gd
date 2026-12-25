@@ -93,7 +93,7 @@ func _on_cooldown():
 	
 	if nearest != null:
 		var dir = (nearest.global_position - player.global_position).normalized()
-		spawn_pos = player.global_position + dir * 100.0
+		spawn_pos = player.global_position + dir * minf(100.0, sqrt(best_d2))
 	else:
 		spawn_pos = player.global_position + Vector2.RIGHT.rotated(randf_range(0.0, TAU)) * randf_range(0.0, 100.0)
 	

@@ -5,6 +5,8 @@ class_name RustHulk
 @onready var visuals = $Visuals
 @onready var velocity_component = $VelocityComponent
 @onready var health_component = $HealthComponent
+const Motion = preload("res://scenes/game_object/creature_motion.gd")
+@onready var motion := Motion.new()
 
 @export var armor_thickness: float = 12.0
 @export var armorCoverage: float = 0.8
@@ -20,6 +22,7 @@ enum EnemyRank { NORMAL = 0, ELITE = 1, BOSS = 2 }
 
 
 func _ready():
+	motion.attach(self,Motion.Rig.HULK)
 	$HurtboxComponent.hit.connect(on_hit)
 	velocity_component.max_speed = 35
 	velocity_component.acceleration = 10.0
@@ -54,9 +57,7 @@ func _process(delta: float):
 	velocity_component.accelerate_to_player()
 	velocity_component.move(self)
 
-	var move_sign: float = sign(velocity.x)
-	if move_sign != 0:
-		visuals.scale = Vector2(-move_sign, 1)
+	motion.step(delta,velocity_component.velocity)
 
 
 func on_hit():

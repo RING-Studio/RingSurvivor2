@@ -5,6 +5,8 @@ class_name DuneBeetle
 @onready var visuals = $Visuals
 @onready var velocity_component = $VelocityComponent
 @onready var health_component = $HealthComponent
+const Motion = preload("res://scenes/game_object/creature_motion.gd")
+@onready var motion := Motion.new()
 
 @export var armor_thickness: float = 2.0
 @export var armorCoverage: float = 0.2
@@ -31,11 +33,12 @@ const CHARGE_TRIGGER_DIST: float = 200.0  # px
 
 var _state_timer: float = 0.0
 var _charge_direction: Vector2 = Vector2.ZERO
-var _original_max_speed: int = CHASE_SPEED
+var _bite_depth_mm: int = 0
 var _is_charging: bool = false  # 用于碰撞伤害倍率判断
 
 
 func _ready():
+	motion.attach(self,Motion.Rig.CHARGER)
 	$HurtboxComponent.hit.connect(on_hit)
 	velocity_component.max_speed = CHASE_SPEED
 	velocity_component.acceleration = 15.0
@@ -64,6 +67,7 @@ func initialize_enemy(properties: Dictionary = {}):
 		hardAttackMultiplierPercent = properties["hard_attack_multiplier_percent"]
 	if properties.has("hard_attack_depth_mm"):
 		hard_attack_depth_mm = properties["hard_attack_depth_mm"]
+		_bite_depth_mm = hard_attack_depth_mm
 
 
 func _process(delta: float):
@@ -81,9 +85,10 @@ func _process(delta: float):
 
 	velocity_component.move(self)
 
-	var move_sign: float = sign(velocity.x)
-	if move_sign != 0:
-		visuals.scale = Vector2(-move_sign, 1)
+	motion.sprint = _state == State.CHARGE
+	motion.dazed = _state == State.STUNNED
+	var windup := 1.0 - _state_timer / WINDUP_DURATION if _state == State.WINDUP else 0.0
+	motion.step(delta,_charge_direction if _state in [State.WINDUP,State.CHARGE] else velocity_component.velocity,windup)
 
 
 func _process_chase(_delta: float):
@@ -97,23 +102,24 @@ func _process_chase(_delta: float):
 		var dist: float = global_position.distance_to(player.global_position)
 		if dist <= CHARGE_TRIGGER_DIST:
 			_enter_state(State.WINDUP)
-			# 锁定方向
-			_charge_direction = (player.global_position - global_position).normalized()
+			# 起冲前锁死轨迹，玩家可避开或正面对撞。试泵甲虫有少量提前量。
+			var offset: Vector2 = player.global_position - global_position
+			if _bite_depth_mm > 0:
+				offset += (player.velocity * 0.48).limit_length(52.0)
+			_charge_direction = offset.normalized()
 
 
 func _process_windup(_delta: float):
 	velocity_component.decelerate()
-	# 视觉提示：闪烁（简单通过 modulate 实现占位）
-	visuals.modulate = Color(1, 0.3, 0.3) if fmod(_state_timer * 10, 2.0) > 1.0 else Color(1, 1, 1)
+	queue_redraw()
 
 	if _state_timer <= 0:
 		_enter_state(State.CHARGE)
-		visuals.modulate = Color(1, 1, 1)
 
 
 func _process_charge(_delta: float):
 	_is_charging = true
-	velocity_component.max_speed = CHARGE_SPEED
+	velocity_component.max_speed = 250 if _bite_depth_mm > 0 else CHARGE_SPEED
 	velocity_component.accelerate_in_direction(_charge_direction)
 
 	if _state_timer <= 0:
@@ -123,16 +129,29 @@ func _process_charge(_delta: float):
 
 func _process_stunned(_delta: float):
 	velocity_component.decelerate()
-	# 眩晕视觉：变灰
-	visuals.modulate = Color(0.6, 0.6, 0.6)
 
 	if _state_timer <= 0:
-		visuals.modulate = Color(1, 1, 1)
 		_enter_state(State.CHASE)
+
+
+func _draw() -> void:
+	if _state != State.WINDUP:
+		return
+	# 地表减速也会缩短冲锋距离。
+	var speed: float = 250.0 if _bite_depth_mm > 0 else CHARGE_SPEED
+	var end: Vector2 = _charge_direction * speed * CHARGE_DURATION * velocity_component.terrain_speed_multiplier
+	var start: Vector2 = _charge_direction * 11.0
+	var side: Vector2 = _charge_direction.orthogonal() * 4.0
+	draw_dashed_line(start, end, Color("8b291ba0"), 2.5, 7.0)
+	draw_line(start, start.lerp(end, 1.0 - _state_timer / WINDUP_DURATION), Color("ffd18e"), 1.0)
+	draw_line(end, end - _charge_direction * 7.0 + side, Color("b74931"), 2.0)
+	draw_line(end, end - _charge_direction * 7.0 - side, Color("b74931"), 2.0)
 
 
 func _enter_state(new_state: int):
 	_state = new_state
+	queue_redraw()
+	hard_attack_depth_mm = 320 if _bite_depth_mm > 0 and new_state == State.CHARGE else _bite_depth_mm
 	match new_state:
 		State.WINDUP:
 			_state_timer = WINDUP_DURATION

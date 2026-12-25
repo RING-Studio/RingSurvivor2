@@ -78,32 +78,7 @@ func _on_cooldown():
 		fx.setup(radius_px, Color(0.2, 0.9, 0.5, 36.0 / 255.0), 0.3)
 		layer.add_child(fx)
 	
-	var area: Area2D = Area2D.new()
-	area.collision_layer = 0
-	area.collision_mask = 4
-	area.global_position = player.global_position
-	var shape_node: CollisionShape2D = CollisionShape2D.new()
-	var circle: CircleShape2D = CircleShape2D.new()
-	circle.radius = radius_px
-	shape_node.shape = circle
-	area.add_child(shape_node)
-	if layer:
-		layer.add_child(area)
-	else:
-		get_tree().current_scene.add_child(area)
-	
-	await get_tree().physics_frame
-	
-	var until = Time.get_ticks_msec() + int(duration * 1000.0)
-	for a in area.get_overlapping_areas():
-		if not a is HurtboxComponent:
-			continue
-		var enemy = a.get_parent()
-		if enemy == null or not is_instance_valid(enemy):
-			continue
-		if not enemy.is_in_group("enemy"):
-			continue
+	var until = GameManager.combat_time_msec + int(duration * 1000.0)
+	for enemy in HurtboxComponent.targets_in_radius(get_tree(), player.global_position, radius_px):
 		enemy.set_meta("sonar_marked_until_msec", until)
 		enemy.set_meta("sonar_marked_bonus", bonus)
-	
-	area.queue_free()

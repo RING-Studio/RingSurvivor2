@@ -44,7 +44,7 @@ func _on_check():
 	var lvl = GameManager.current_upgrades.get("adrenaline_stim", {}).get("level", 0)
 	if lvl <= 0:
 		return
-	if Time.get_ticks_msec() < _cooldown_until_msec:
+	if GameManager.combat_time_msec < _cooldown_until_msec:
 		return
 	
 	var player = get_tree().get_first_node_in_group("player")
@@ -67,4 +67,4 @@ func _on_check():
 	if WeaponUpgradeHandler.instance:
 		WeaponUpgradeHandler.instance.apply_temporary_fire_rate_bonus(fire_rate_bonus, duration)
 	
-	_cooldown_until_msec = Time.get_ticks_msec() + int((duration + 5.0) * 1000.0)
+	_cooldown_until_msec = GameManager.combat_time_msec + int((duration + 5.0) * 1000.0)

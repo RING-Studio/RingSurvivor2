@@ -87,7 +87,7 @@ func _on_cooldown() -> void:
 		layer.add_child(warning_fx)
 	
 	# 延迟打击
-	var timer = get_tree().create_timer(delay_seconds)
+	var timer = get_tree().create_timer(delay_seconds, false)
 	timer.timeout.connect(func():
 		_apply_strike(target_pos)
 	)
@@ -118,32 +118,7 @@ func _apply_strike(center: Vector2) -> void:
 		fx.setup(strike_radius_px, Color(1.0, 0.5, 0.1, 80.0 / 255.0), 0.2)
 		layer.add_child(fx)
 	
-	# 使用 Area2D 检测打击范围内的敌人（单点打击，但有小范围）
-	var strike_area: Area2D = Area2D.new()
-	strike_area.collision_layer = 0
-	strike_area.collision_mask = 4
-	strike_area.global_position = center
-	var shape_node: CollisionShape2D = CollisionShape2D.new()
-	var circle: CircleShape2D = CircleShape2D.new()
-	circle.radius = strike_radius_px
-	shape_node.shape = circle
-	strike_area.add_child(shape_node)
-	if layer:
-		layer.add_child(strike_area)
-	else:
-		get_tree().current_scene.add_child(strike_area)
-	
-	await get_tree().physics_frame
-	
-	var enemies: Array[Node2D] = []
-	for area in strike_area.get_overlapping_areas():
-		if area is HurtboxComponent:
-			var enemy = area.get_parent()
-			if enemy and enemy.is_in_group("enemy") and is_instance_valid(enemy):
-				if not enemies.has(enemy):
-					enemies.append(enemy)
-	
-	strike_area.queue_free()
+	var enemies := HurtboxComponent.targets_in_radius(get_tree(), center, strike_radius_px)
 	
 	for enemy in enemies:
 		var is_critical = randf() < base_crit_rate
@@ -170,7 +145,6 @@ func _apply_strike(center: Vector2) -> void:
 		var hurtbox = enemy.get_node_or_null("HurtboxComponent")
 		if hurtbox:
 			hurtbox.apply_damage(final_damage, "accessory", is_critical)
-			print("[OrbitalPing] Strike hit ", enemy.name, " for ", final_damage)
 
 
 func _find_nearest_enemy(from: Vector2) -> Node2D:

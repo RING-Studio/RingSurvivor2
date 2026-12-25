@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://b1d8gxjecwyie"
+path="res://.godot/imported/WaterTest.dialogue-9ba38eff105b4f4c71da20663f704486.tres"
+
+[deps]
+
+source_file="res://DialogueData/WaterTest.dialogue"
+dest_files=["res://.godot/imported/WaterTest.dialogue-9ba38eff105b4f4c71da20663f704486.tres"]
+
+[params]
+
+defaults=true

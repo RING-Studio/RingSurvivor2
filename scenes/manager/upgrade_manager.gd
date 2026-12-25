@@ -54,6 +54,7 @@ const MAIN_WEAPON_EXCLUSIVE_PREFIXES: Dictionary = {
 	"machine_gun": "mg",
 	"howitzer": "howitzer",
 	"tank_gun": "tank_gun",
+	"breacher": "breacher",
 	"missile": "missile",
 }
 
@@ -61,6 +62,7 @@ const MAIN_WEAPON_EXCLUSIVE_IDS: Array[String] = [
 	"mg",
 	"howitzer",
 	"tank_gun",
+	"breacher",
 	"missile",
 ]
 
@@ -111,6 +113,8 @@ func initialize_active_pools():
 	for upgrade_id in upgrade_database:
 		var entry = upgrade_database[upgrade_id]
 		var exclusive_for = entry.get("exclusive_for", "")
+		if not _can_use(str(upgrade_id), str(main_weapon_id)):
+			continue
 		
 		# 检查专属条件
 		var should_add = true
@@ -145,6 +149,20 @@ func initialize_active_pools():
 			# 未满级才加入
 			if max_level == -1 or current_level < max_level:
 				active_pools[quality].add_item(upgrade_id, 1)
+
+
+func _can_use(id: String, weapon: String) -> bool:
+	if GameManager.get_meta("workshop_demo", false) and id == "breath_hold":
+		return false
+	if weapon in ["howitzer", "breacher", "tank_gun"]:
+		if id in ["ricochet", "split_shot", "recoil_compensator"]:
+			return false
+		# 定点爆破没有弹体穿透、弹丸寿命，也不使用风车类的方向改写。
+		if weapon != "tank_gun" and id in ["penetration", "long_barrel", "tandem_heat",
+				"shock_fragment", "tracer_rounds", "sweep_fire", "windmill", "chaos_fire"]:
+			return false
+	return true
+
 
 func equip_brought_in_accessories():
 	"""读取当前车辆配装中的「带入配件」，写入 current_upgrades 并加入专属池。不写入 session。"""
@@ -184,21 +202,11 @@ func apply_upgrade(upgrade_id: String):
 		push_warning("无法找到升级数据: %s" % upgrade_id)
 		return
 	
-	var upgrade_type = entry.get("upgrade_type", "enhancement")
-	
-	# 处理配件
-	if upgrade_type == "accessory":
-		if upgrade_id not in session_equipped_accessories:
-			# 首次获得配件
-			session_equipped_accessories.append(upgrade_id)
-			GameManager.current_upgrades[upgrade_id]["level"] = 1
-		else:
-			# 已拥有，升级
-			GameManager.current_upgrades[upgrade_id]["level"] += 1
-	else:
-		# 处理强化
-		GameManager.current_upgrades[upgrade_id]["level"] += 1
-	
+	# 带入配件已由 start_session 写入实际等级；第一次再选也要按卡面升一级。
+	if entry.get("upgrade_type") == "accessory" and upgrade_id not in session_equipped_accessories:
+		session_equipped_accessories.append(upgrade_id)
+	GameManager.current_upgrades[upgrade_id]["level"] += 1
+
 	# 添加该升级的衍生强化到池中（通用：配件、强化均适用）
 	# 同时重新检查以该升级为前置的衍生升级（升级可能达到新的等级门槛）
 	_add_exclusive_upgrades_for(upgrade_id)
@@ -228,10 +236,13 @@ func _add_exclusive_upgrades_for(parent_id: String):
 		return
 	
 	var parent_level: int = GameManager.current_upgrades.get(parent_id, {}).get("level", 0)
+	var weapon: String = str(GameManager.get_vehicle_config(GameManager.current_vehicle).get("主武器类型", ""))
 	
 	for upgrade_id in upgrade_database:
 		var entry = upgrade_database[upgrade_id]
 		if entry.get("exclusive_for", "") != parent_id:
+			continue
+		if not _can_use(str(upgrade_id), weapon):
 			continue
 		
 		# 检查前置等级门槛
@@ -382,8 +393,34 @@ func _pick_quality_with_retry(current_level: int, exclude: Array[String], max_re
 	push_error("无法找到可用的升级！")
 	return ""
 
+func _pick_loadout_card(level: int, exclude: Array[String]) -> String:
+	# 只读取已激活条目，满级、前置等级和互斥条件均由原池维护。首升认识
+	# 主炮，之后主炮与带入件轮流优先，防止低稀有度的单件抢走连续十次展示。
+	var config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
+	var weapon: String = _get_weapon_exclusive_prefix(config.get("主武器类型"))
+	var parts: Array = config.get("配件", [])
+	var gun_cards := WeightedTable.new()
+	var gear_cards := WeightedTable.new()
+	var odds := _get_quality_probabilities(level)
+	for quality: String in active_pools:
+		var weight := maxi(1, roundi(sqrt(odds[quality])))
+		for item: Dictionary in active_pools[quality].items:
+			var id: String = item.item
+			if id in exclude:
+				continue
+			var parent: String = upgrade_database[id].get("exclusive_for", "")
+			if weapon != "" and parent == weapon:
+				gun_cards.add_item(id, weight)
+			elif id in parts or parent in parts:
+				gear_cards.add_item(id, weight)
+	var pool := gun_cards if level % 2 == 0 else gear_cards
+	if pool.items.is_empty():
+		pool = gear_cards if pool == gun_cards else gun_cards
+	return "" if pool.items.is_empty() else pool.pick_item()
+
+
 func pick_upgrades() -> Array[Dictionary]:
-	"""从局内升级池中抽取（不再过滤）"""
+	"""从已激活的品质池抽取三项，初次侦察延后改变瞄准方式的卡。"""
 	if not database_initialized:
 		initialize_database()
 	var chosen_upgrades: Array[Dictionary] = []
@@ -394,7 +431,20 @@ func pick_upgrades() -> Array[Dictionary]:
 	if experience_manager != null:
 		current_level = experience_manager.current_level
 	
-	for i in 3:
+	var first_patrol: bool = (GameManager.current_mission_id == "recon_patrol"
+		and GameManager.get_mission_clear_count("recon_patrol") == 0)
+	if first_patrol and current_level < 5:
+		# 随机方向和风车在缺少弹道时容易错过整群目标。仅本次抽取排除，不改永久池。
+		exclude.append_array(["chaos_fire", "windmill", "sweep_fire"])
+
+	var workshop: bool = GameManager.get_meta("workshop_demo", false)
+	if workshop:
+		var linked: String = _pick_loadout_card(current_level, exclude)
+		if linked != "":
+			chosen_upgrades.append(upgrade_database[linked])
+			exclude.append(linked)
+
+	for i in range(chosen_upgrades.size(), 3):
 		# 判定品质
 		var quality = _pick_quality_with_retry(current_level, exclude)
 		if quality == "":
@@ -410,6 +460,17 @@ func pick_upgrades() -> Array[Dictionary]:
 		if entry != null:
 			chosen_upgrades.append(entry)
 	
+	# 初次巡逻前两次升级，优先提供射速或穿透。
+	if not workshop and first_patrol and current_level <= 3 and chosen_upgrades.size() == 3:
+		if not exclude.has("rapid_fire") and not exclude.has("long_barrel"):
+			var guaranteed: String = "rapid_fire"
+			if current_level == 3 and _can_use("long_barrel", str(GameManager.get_vehicle_config(GameManager.current_vehicle).get("主武器类型"))):
+				guaranteed = "long_barrel"
+			# 保留抽到的稀有和传说选项。
+			for slot in 3:
+				if chosen_upgrades[slot].quality in ["white", "blue"]:
+					chosen_upgrades[slot] = upgrade_database[guaranteed]
+					break
 	return chosen_upgrades
 
 

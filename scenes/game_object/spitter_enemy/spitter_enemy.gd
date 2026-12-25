@@ -5,6 +5,8 @@ class_name AcidSpitter
 @onready var visuals = $Visuals
 @onready var velocity_component = $VelocityComponent
 @onready var health_component = $HealthComponent
+const Motion = preload("res://scenes/game_object/creature_motion.gd")
+@onready var motion := Motion.new()
 
 @export var armor_thickness: float = 3.0
 @export var armorCoverage: float = 0.3
@@ -28,12 +30,14 @@ const PROJECTILE_LIFETIME: float = 3.0  # 弹丸存活时间
 
 enum State { APPROACH, ATTACK, RETREAT }
 var _state: int = State.APPROACH
+var _aiming_disabled_until_msec: int = 0
 var _fire_timer: float = FIRE_INTERVAL
 
 var SpitterProjectileScene: PackedScene = preload("res://scenes/game_object/spitter_enemy/spitter_projectile.tscn")
 
 
 func _ready():
+	motion.attach(self,Motion.Rig.NEEDLE if is_in_group("needle_lancer") else Motion.Rig.ACID)
 	$HurtboxComponent.hit.connect(on_hit)
 	velocity_component.max_speed = 55
 	velocity_component.acceleration = 15.0
@@ -75,7 +79,7 @@ func _process(delta: float):
 	var dist: float = global_position.distance_to(player.global_position)
 
 	# 更新瞄准状态
-	is_aiming_player = dist <= MAX_DIST and dist >= MIN_DIST
+	is_aiming_player = dist <= MAX_DIST and GameManager.combat_time_msec >= _aiming_disabled_until_msec
 
 	# 决定行为状态
 	if dist > MAX_DIST:
@@ -96,12 +100,13 @@ func _process(delta: float):
 
 	velocity_component.move(self)
 
-	var move_sign: float = sign(velocity.x)
-	if move_sign != 0:
-		visuals.scale = Vector2(move_sign, 1)
+	var focus: Vector2 = player.global_position - visuals.global_position
+	if hard_attack_depth_mm > 300 and is_aiming_player:
+		focus += (player.velocity * focus.length() / PROJECTILE_SPEED).limit_length(105.0)
+	motion.step(delta,focus,1.0-_fire_timer/0.58 if is_aiming_player else 0.0)
 
 	# 射击逻辑
-	if _state == State.ATTACK or (_state == State.RETREAT and dist <= MAX_DIST):
+	if is_aiming_player:
 		_fire_timer -= delta
 		if _fire_timer <= 0:
 			_fire_timer = FIRE_INTERVAL
@@ -109,14 +114,27 @@ func _process(delta: float):
 
 
 func _fire_projectile(target: Node2D):
-	var direction: Vector2 = (target.global_position - global_position).normalized()
+	motion.release()
+	var offset: Vector2 = target.global_position - visuals.global_position
+	# 精英会提前瞄准匀速直行的车辆，变向即可躲避。
+	if hard_attack_depth_mm > 300:
+		offset += (target.velocity * offset.length() / PROJECTILE_SPEED).limit_length(105.0)
+	var direction: Vector2 = offset.normalized()
 	var projectile: Node2D = SpitterProjectileScene.instantiate()
-	projectile.setup(direction, PROJECTILE_SPEED, float(base_damage), PROJECTILE_LIFETIME)
-	projectile.global_position = global_position
+	projectile.setup(direction, PROJECTILE_SPEED, float(base_damage), PROJECTILE_LIFETIME, hard_attack_depth_mm)
 
 	var entities_layer: Node = get_tree().get_first_node_in_group("entities_layer")
 	if entities_layer:
 		entities_layer.add_child(projectile)
+		projectile.global_position = visuals.global_position
+
+
+func disable_aiming(duration_seconds: float) -> void:
+	is_aiming_player = false
+	_aiming_disabled_until_msec = max(
+		_aiming_disabled_until_msec,
+		GameManager.combat_time_msec + int(duration_seconds * 1000.0)
+	)
 
 
 func on_hit():

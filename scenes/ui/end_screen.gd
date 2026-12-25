@@ -24,6 +24,7 @@ const MATERIAL_DISPLAY_NAMES: Dictionary = {
 
 
 func _ready():
+	panel_container.resized.connect(func(): panel_container.pivot_offset = panel_container.size / 2)
 	panel_container.pivot_offset = panel_container.size / 2
 	var tween: Tween = create_tween()
 	tween.tween_property(panel_container, "scale", Vector2.ZERO, 0)
@@ -56,6 +57,8 @@ func show_settlement(settlement: Dictionary) -> void:
 		return
 
 	settlement_container.visible = true
+	if settlement.get("mission_id") == "recon_patrol":
+		_patrol_report(settlement.get("result") == "victory")
 
 	# 损失描述
 	var loss_text: String = settlement.get("loss_desc", "")
@@ -104,7 +107,7 @@ func show_settlement(settlement: Dictionary) -> void:
 			vb_parts.append("%s ×%d" % [display_name, int(vb_mats[mat_type])])
 		var vb_label: Label = Label.new()
 		vb_label.text = "通关奖励：" + "，".join(vb_parts)
-		vb_label.add_theme_color_override("font_color", Color(0.4, 1.0, 0.4))
+		vb_label.add_theme_color_override("font_color", Color("96dec6"))
 		settlement_container.add_child(vb_label)
 
 	# 次要目标奖励
@@ -140,9 +143,37 @@ func show_settlement(settlement: Dictionary) -> void:
 			else:
 				unlock_parts.append(uid)
 		var unlock_label: Label = Label.new()
-		unlock_label.text = "🔓 新解锁配件：" + "，".join(unlock_parts)
-		unlock_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2))
+		unlock_label.text = "新解锁配件　" + "，".join(unlock_parts)
+		unlock_label.add_theme_color_override("font_color", Color("ffce87"))
 		settlement_container.add_child(unlock_label)
+
+	for label in settlement_container.get_children():
+		if label is Label:
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			label.add_theme_font_size_override("font_size", 23)
+	$%ContinueButton.grab_focus()
+
+
+func _patrol_report(won: bool) -> void:
+	$%TitleLabel.text = "试泵完成" if won else "试泵中断"
+	var report: Label = $%DescriptionLabel
+	var level: Node = get_parent()
+	var elapsed: int = mini(600, int(level.objective_manager.get_time_elapsed()))
+	var radio: String = "军需官　关泵。表上写「中断」，别填零。"
+	if won:
+		radio = "军需官　同一个泵号。水源镇，零升。拜拉达市立花园，九百升。"
+	report.text = "%s\n巡逻 %02d:%02d　　击杀 %d　　转换器等级 %d" % [
+		radio, elapsed / 60, elapsed % 60, level.patrol_kills, level.get_node("ExperienceManager").current_level]
+	report.add_theme_font_size_override("font_size", 27)
+	report.add_theme_color_override("font_color", Color("fff0cc"))
+	if won and GameManager.get_mission_clear_count("recon_patrol") == 1:
+		$%ContinueButton.text = "返回军营 · 送到哪儿"
+	# 避免背景停在 09:59，和报告的 10:00 冲突。
+	for node_name in ["ArenaTimeUI", "CanvasLayer", "ObjectiveHUDLayer"]:
+		var hud: CanvasLayer = level.get_node_or_null(node_name)
+		if hud:
+			hud.hide()
 
 
 func play_jingle(defeat: bool = false):

@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3 uid="uid://dwqj1cmy27rl3"]
+[gd_scene load_steps=8 format=3 uid="uid://dwqj1cmy27rl3"]
 
 [ext_resource type="Script" uid="uid://xdqgpo8cq64m" path="res://scenes/user_interface.gd" id="1_di1f0"]
 [ext_resource type="Texture2D" uid="uid://dvwqwyn5kedu2" path="res://Assets/UIAssets/Unitframe/HealthBarUnder.png" id="1_xpt2d"]
 [ext_resource type="Texture2D" uid="uid://emiu42ea7i7j" path="res://Assets/UIAssets/Unitframe/HealthBarOver.png" id="2_m32rf"]
 [ext_resource type="Texture2D" uid="uid://dt61wrbrwqkto" path="res://Assets/UIAssets/Unitframe/MainBar.png" id="3_odmdq"]
 [ext_resource type="Texture2D" uid="uid://cosrombo03vwo" path="res://Assets/UIAssets/Unitframe/BlueBar.png" id="4_fi4ec"]
+[ext_resource type="Script" path="res://scenes/ui/driving_hud.gd" id="5_drive"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_sl0uq"]
 font_size = 26
@@ -98,3 +99,17 @@ text = "1"
 label_settings = SubResource("LabelSettings_sl0uq")
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="DrivingHUD" type="Control" parent="."]
+process_mode = 1
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -134.0
+offset_right = 380.0
+offset_bottom = -32.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("5_drive")

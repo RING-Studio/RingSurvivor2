@@ -74,41 +74,7 @@ func _on_cooldown() -> void:
 		fx.global_position = center
 		fx.setup(radius_px, Color(0.2, 0.4, 1.0, 48.0 / 255.0), 0.3)
 		layer.add_child(fx)
-	
-	# Dynamic Area2D to detect overlapping HurtboxComponent
-	var pulse_area: Area2D = Area2D.new()
-	pulse_area.collision_layer = 0
-	pulse_area.collision_mask = 4
-	pulse_area.global_position = center
-	var shape_node: CollisionShape2D = CollisionShape2D.new()
-	var circle: CircleShape2D = CircleShape2D.new()
-	circle.radius = radius_px
-	shape_node.shape = circle
-	pulse_area.add_child(shape_node)
-	if layer:
-		layer.add_child(pulse_area)
-	else:
-		get_tree().current_scene.add_child(pulse_area)
-	
-	await get_tree().physics_frame
-	
-	for area in pulse_area.get_overlapping_areas():
-		if not area is HurtboxComponent:
-			continue
-		var enemy = area.get_parent()
-		if enemy == null or not is_instance_valid(enemy):
-			continue
-		if not enemy.is_in_group("ranged_enemy"):
-			continue
-		
+
+	for enemy in HurtboxComponent.targets_in_radius(get_tree(), player.global_position, radius_px, &"ranged_enemy"):
 		if enemy.has_method("disable_aiming"):
 			enemy.disable_aiming(duration)
-		else:
-			enemy.set("is_aiming_disabled", true)
-			var t = get_tree().create_timer(duration)
-			t.timeout.connect(func():
-				if is_instance_valid(enemy):
-					enemy.set("is_aiming_disabled", false)
-			)
-	
-	pulse_area.queue_free()

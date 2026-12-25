@@ -1,0 +1,10 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Levels/LevelDesert/LevelDesert.tscn" id="1_desert"]
+[ext_resource type="Script" path="res://demo/patrol.gd" id="2_patrol"]
+[ext_resource type="PackedScene" path="res://demo/demo.tscn" id="3_menu"]
+
+[node name="Patrol" instance=ExtResource("1_desert")]
+script = ExtResource("2_patrol")
+
+[node name="Dispatch" parent="." instance=ExtResource("3_menu")]

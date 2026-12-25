@@ -1,10 +1,34 @@
 extends CharacterBody2D
 
 const AoECircleEffect = preload("res://scenes/effects/aoe_circle_effect.gd")
+const VehicleImpact = preload("res://scenes/component/vehicle_impact.gd")
+const RamSparks = preload("res://scenes/component/ram_sparks.gd")
+
+signal ram_impact(target: Node2D, damage: float, killed: bool, frontal: bool)
+signal armor_struck(pierced: bool, depth_mm: int, amount: float)
+
+var armor_hits: int = 0
+var armor_pierced: int = 0
+var _chassis: Dictionary = {}
+var _research: Dictionary = {}
+var ram_hits: int = 0
+var ram_frontal_hits: int = 0
+var ram_kills: int = 0
+var ram_damage: float = 0.0
+var _impact: VehicleImpact = VehicleImpact.new()
+var _ram_until: Dictionary[int, int] = {}
+var _pivot_turn: bool = false
+var _ram_thud: AudioStreamPlayer
 
 @export var arena_time_manager: Node
 
 @export var rotation_speed: float = 1.0
+
+var current_terrain: String = "default"
+var _terrain_speed_multiplier: float = 1.0
+var _terrain_grip_multiplier: float = 1.0
+var _base_reverse_ratio: float = 0.35
+@onready var _base_rotation_speed: float = rotation_speed
 
 @onready var damage_interval_timer = $DamageIntervalTimer
 @onready var health_component = $HealthComponent
@@ -81,9 +105,25 @@ var _kinetic_barrier_reduction: float = 0.0
 var _kinetic_barrier_until_msec: int = 0
 
 func before_take_damage(amount: float, _hc: HealthComponent, context: Dictionary) -> float:
-	"""HealthComponent.damage 前一层：护盾吸收 → 减伤 → 一次性免死。返回最终伤害值。"""
+	"""敌方攻击先结算装甲，再处理护盾、减伤与一次性免死。污染和冲撞反作用不重复过装甲。"""
 	if amount <= 0:
 		return amount
+	var is_pierced: bool = bool(context.get("is_pierced", false))
+	if context.has("depth_mm"):
+		var depth_mm: int = context.depth_mm
+		is_pierced = depth_mm > _impact.armor_mm
+		# 只有硬攻穿过覆甲的部分受泄压阀等影响。未覆盖处至少受一点擦伤，
+		# 防止原有整数截断让 90% 覆甲的坦克在轻敌堆里停车时完全无伤。
+		var reduction: float = clampf(GameManager.get_player_armor_damage_reduction_percent() + _get_pierce_damage_reduction_ratio(), 0.0, 0.95)
+		amount = GlobalFomulaManager.calculate_damage(
+			amount, context.get("hard_multiplier", 1.0), context.get("soft_multiplier", 0.0),
+			depth_mm, int(_impact.armor_mm), _impact.coverage, reduction
+		)
+		if _impact.coverage < 1.0:
+			amount = maxf(amount, 1.0)
+		armor_hits += 1
+		armor_pierced += int(is_pierced)
+		armor_struck.emit(is_pierced, depth_mm, amount)
 	
 	# 护盾吸收（shield_emitter）：优先消耗护盾
 	var shield_ctrl: Node = _get_shield_emitter_controller()
@@ -94,7 +134,7 @@ func before_take_damage(amount: float, _hc: HealthComponent, context: Dictionary
 	
 	# 纳米装甲临时护盾
 	if _nano_overcap_shield > 0.0:
-		if Time.get_ticks_msec() >= _nano_overcap_until_msec:
+		if GameManager.combat_time_msec >= _nano_overcap_until_msec:
 			_nano_overcap_shield = 0.0
 		else:
 			var absorbed: float = min(amount, _nano_overcap_shield)
@@ -104,10 +144,8 @@ func before_take_damage(amount: float, _hc: HealthComponent, context: Dictionary
 				return 0.0
 	
 	# 动能屏障减伤（仅在持续时间内）
-	if _kinetic_barrier_reduction > 0.0 and Time.get_ticks_msec() < _kinetic_barrier_until_msec:
+	if _kinetic_barrier_reduction > 0.0 and GameManager.combat_time_msec < _kinetic_barrier_until_msec:
 		amount *= (1.0 - _kinetic_barrier_reduction)
-	
-	var is_pierced: bool = bool(context.get("is_pierced", false))
 	
 	# 动能缓冲：非击穿伤害减免 6%*lv
 	if kinetic_buffer_level > 0 and not is_pierced:
@@ -115,12 +153,12 @@ func before_take_damage(amount: float, _hc: HealthComponent, context: Dictionary
 		amount *= (1.0 - reduction)
 	
 	# 超压限制器：被连续命中后 2 秒内受伤 -8%*lv
-	if overpressure_limiter_level > 0 and Time.get_ticks_msec() < _overpressure_active_until_msec:
+	if overpressure_limiter_level > 0 and GameManager.combat_time_msec < _overpressure_active_until_msec:
 		var reduction: float = 0.08 * float(overpressure_limiter_level)
 		amount *= (1.0 - reduction)
 	# 记录本次受伤，激活超压限制器 2 秒
 	if overpressure_limiter_level > 0:
-		_overpressure_active_until_msec = Time.get_ticks_msec() + 2000
+		_overpressure_active_until_msec = GameManager.combat_time_msec + 2000
 	
 	# 仅玩家自身的 HealthComponent 会走到这里
 	var will_die = (health_component.current_health - amount) <= 0
@@ -137,7 +175,7 @@ func before_take_damage(amount: float, _hc: HealthComponent, context: Dictionary
 		era_block_charges -= 1
 		var rearm_level = GameManager.current_upgrades.get("era_rearm", {}).get("level", 0)
 		if rearm_level > 0 and era_block_charges < era_block_max_charges:
-			_era_rearm_at_msec = Time.get_ticks_msec() + int(_get_era_rearm_seconds(rearm_level) * 1000.0)
+			_era_rearm_at_msec = GameManager.combat_time_msec + int(_get_era_rearm_seconds(rearm_level) * 1000.0)
 		var shock_level = GameManager.current_upgrades.get("era_shockwave", {}).get("level", 0)
 		if shock_level > 0:
 			_trigger_era_shockwave(shock_level)
@@ -148,17 +186,26 @@ func before_take_damage(amount: float, _hc: HealthComponent, context: Dictionary
 		spall_liner_charges -= 1
 		var rearm_level = GameManager.current_upgrades.get("spall_reload", {}).get("level", 0)
 		if rearm_level > 0 and spall_liner_charges < spall_liner_max_charges:
-			_spall_rearm_at_msec = Time.get_ticks_msec() + int(_get_spall_rearm_seconds(rearm_level) * 1000.0)
+			_spall_rearm_at_msec = GameManager.combat_time_msec + int(_get_spall_rearm_seconds(rearm_level) * 1000.0)
 		return max(health_component.current_health - 1, 0)
 	
 	return amount
 
 func _ready():
+	if GameManager.get_meta("workshop_demo", false):
+		_research = GameManager.get_meta("research_bonuses", {})
+		# 首次升级会重设拾取区域的缩放，研究只改变内层碰撞形状。
+		$PickupArea2D/CollisionShape2D.scale = Vector2.ONE * (1.0 + _research.get("pickup", 0.0))
 	arena_time_manager.arena_difficulty_increased.connect(on_arena_difficulty_increased)
 	base_speed = velocity_component.max_speed
 	# 启用车辆物理
 	velocity_component.use_vehicle_physics = true
 	velocity_component._move_direction_angle = rotation
+	if AudioServer.get_driver_name() != "Dummy":
+		_ram_thud = AudioStreamPlayer.new()
+		_ram_thud.stream = preload("res://Assets/audio/impactGeneric_light_002.ogg")
+		_ram_thud.bus = &"Sound"
+		add_child(_ram_thud)
 	
 	$CollisionArea2D.body_entered.connect(on_body_entered)
 	$CollisionArea2D.body_exited.connect(on_body_exited)
@@ -196,6 +243,14 @@ func _ready():
 func init_player_data():
 	# 根据车型设置驾驶参数
 	_apply_vehicle_type_physics()
+	var config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
+	if config.get("车辆类型") == "improved_sedan":
+		var car: Sprite2D = $Visuals/Sprite2D
+		car.texture = preload("res://Assets/Character/improved_sedan.png")
+		car.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		# 原图含透明留边，将车身适配 80 × 50 的碰撞框。
+		car.scale = Vector2(85.0, 84.0) / car.texture.get_size()
+		car.offset = Vector2.ZERO
 	# 初始化时，根据已有升级重新计算属性
 	_recalculate_all_attributes(GameManager.current_upgrades)
 	_apply_health_bonus()
@@ -209,7 +264,7 @@ func _apply_health_bonus():
 	"""应用耐久加成：基础 + health + addon_armor - heat_sink，同时更新移速与维护工具箱"""
 	var base_health = GameManager.get_player_max_health()
 	var old_max = health_component.max_health
-	var new_max = base_health + global_health_bonus
+	var new_max = base_health + global_health_bonus + _research.get("health", 0)
 	var increase = new_max - old_max
 	
 	health_component.max_health = new_max
@@ -228,12 +283,11 @@ func _apply_health_bonus():
 		var penalty: float = 1.0 - final_speed_multiplier
 		final_speed_multiplier = 1.0 - penalty * 0.5
 	velocity_component.max_speed = int(base_speed * final_speed_multiplier)
+	_apply_terrain_speed()
 	
-	# 机动伺服：转向响应 +12%*lv
-	if mobility_servos_level > 0:
-		rotation_speed = 1.0 * (1.0 + 0.12 * float(mobility_servos_level))
-	else:
-		rotation_speed = 1.0
+	# 机动伺服：在车型基础转速上增加 12%*lv
+	rotation_speed = _base_rotation_speed * (1.0 + 0.12 * float(mobility_servos_level) + _research.get("turn", 0.0))
+	velocity_component.reverse_speed_ratio = _base_reverse_ratio * (1.0 + 0.08 * float(mobility_servos_level) + _research.get("reverse", 0.0))
 	
 	# 维护工具箱：刷新间隔并启停
 	_update_repair_kit_timer()
@@ -242,9 +296,17 @@ func get_global_crit_rate_bonus() -> float:
 	"""获取全局暴击率加成（供外部调用）"""
 	return global_crit_rate_bonus
 
-func _process(delta):
+func _physics_process(delta: float) -> void:
+	if not _ram_until.is_empty():
+		var expired: bool = false
+		for id: int in _ram_until.keys():
+			if GameManager.combat_time_msec >= _ram_until[id]:
+				_ram_until.erase(id)
+				expired = true
+		if expired and number_colliding_bodies > 0:
+			check_deal_damage()
 	# 临时速度加成到期
-	if _temp_speed_multiplier > 1.0 and Time.get_ticks_msec() >= _temp_speed_bonus_until_msec:
+	if _temp_speed_multiplier > 1.0 and GameManager.combat_time_msec >= _temp_speed_bonus_until_msec:
 		_temp_speed_multiplier = 1.0
 		_apply_health_bonus()
 	
@@ -254,25 +316,36 @@ func _process(delta):
 	# 有 GUI 正在接收输入时（如控制台），跳过移动
 	var console: Node = get_node_or_null("/root/DebugConsole")
 	if console != null and console.get("is_consuming_input"):
+		velocity_component.steer(delta, 0.0)
 		velocity_component.vehicle_update(delta, 0.0, rotation)
 		velocity_component.vehicle_move(self)
 	else:
 		# 转向：速度影响转向灵敏度，倒车时转向反转
-		var rotation_input: float = Input.get_action_strength("right") - Input.get_action_strength("left")
+		var forward: float = Input.get_action_strength("up")
+		var reverse: float = Input.get_action_strength("down")
+		var brake: bool = forward > 0.01 and reverse > 0.01
+		var rotation_input: float = velocity_component.steer(delta, Input.get_axis("left", "right"))
 		var speed_ratio: float = velocity_component.get_speed_ratio()
-		var turn_factor: float = _get_turn_speed_factor(speed_ratio)
-		# 倒车时转向反向（左打方向盘→车尾向左→车头向右）
-		if velocity_component.current_speed < -2.0:
+		var turn_factor: float = 1.0 if is_drifting() else _get_turn_speed_factor(speed_ratio)
+		# 提前松油或刹车可收紧转弯，不必等车速先掉下来。
+		if (forward < 0.01 or brake) and not _pivot_turn:
+			turn_factor = minf(1.0, turn_factor + 0.20 * speed_ratio)
+		# 方向盘倒车反向，差速履带则始终按车头指向控制。
+		if not _pivot_turn and velocity_component.current_speed < -2.0:
 			rotation_input = -rotation_input
 		rotation += rotation_input * rotation_speed * turn_factor * delta
 		
 		# 油门：W=前进加速, S=刹车/倒车
-		var throttle: float = Input.get_action_strength("up") - Input.get_action_strength("down")
-		velocity_component.vehicle_update(delta, throttle, rotation)
+		velocity_component.vehicle_update(delta, forward - reverse, rotation, brake)
 		velocity_component.vehicle_move(self)
 	
+	# 抵消车身旋转，让血条始终水平位于车顶。
+	if health_bar.visible:
+		health_bar.rotation = -rotation
+		health_bar.position = Vector2(-42, -58).rotated(-rotation)
+
 	# cabin_ac buff 结束时，刷新维护工具箱间隔（避免一直保持加速）
-	var cabin_ac_active_now: bool = (Time.get_ticks_msec() < cabin_ac_active_until_msec)
+	var cabin_ac_active_now: bool = (GameManager.combat_time_msec < cabin_ac_active_until_msec)
 	if _cabin_ac_last_active and not cabin_ac_active_now:
 		_update_repair_kit_timer()
 	_cabin_ac_last_active = cabin_ac_active_now
@@ -280,7 +353,7 @@ func _process(delta):
 	pass
 
 func _handle_passive_rearm() -> void:
-	var now = Time.get_ticks_msec()
+	var now = GameManager.combat_time_msec
 	# 纤维内衬复位
 	if has_spall_liner and spall_liner_charges < spall_liner_max_charges and _spall_rearm_at_msec > 0 and now >= _spall_rearm_at_msec:
 		spall_liner_charges += 1
@@ -381,8 +454,6 @@ func check_deal_damage():
 	if number_colliding_bodies == 0 || !damage_interval_timer.is_stopped():
 		return
 
-	var damage: float = 0
-	var pierced_any: bool = false
 	# 红外对抗：选取范围内“正在瞄准玩家”的最近远程敌人
 	var ir_target: Node2D = null
 	if has_ir_counter:
@@ -391,66 +462,83 @@ func check_deal_damage():
 		if ir_target != null and lock_seconds > 0.0 and ir_target.has_method("disable_aiming"):
 			ir_target.disable_aiming(lock_seconds)
 	
+	# 同一拍中的甲虫冲锋和普通擦伤分别过装甲，避免一个穿透把整组伤害误算为击穿。
+	# 成功撞开一只虫时仅它有接触保护，未发生受击就不锁住其它敌人的接触计时。
+	var attacked: bool = false
 	for body in enemys_in_contact:
-		if body.is_in_group("enemy"):
-			var player_armor_thickness = GameManager.get_player_armor_thickness()
-			var depth_mm: int = int(body.hard_attack_depth_mm)
-			# 红外对抗：对目标敌人的“穿甲率固定为0%”——这里实现为强制不击穿（hard_attack_depth_mm=0）
-			if ir_target != null and body == ir_target:
-				depth_mm = 0
-			var raw_damage: float = float(GlobalFomulaManager.calculate_damage(
-				body.base_damage,
-				body.hardAttackMultiplierPercent,
-				body.soft_attack_multiplier_percent,
-				depth_mm,
-				player_armor_thickness,
-				GameManager.get_player_armor_coverage(),
-				GameManager.get_player_armor_damage_reduction_percent()
-			))
-			
-			# 阶段三：击穿减伤（addon_armor / relief_valve）
-			var is_pierced: bool = (int(body.hard_attack_depth_mm) > int(player_armor_thickness))
-			if is_pierced:
-				pierced_any = true
-				raw_damage *= (1.0 - _get_pierce_damage_reduction_ratio())
-			
-			damage += raw_damage
-
-	health_component.damage(damage, {"is_pierced": pierced_any, "damage_source": "enemy_collision"})
-	damage_interval_timer.start()
+		if health_component.current_health <= 0.0:
+			break
+		if not is_instance_valid(body) or body.is_queued_for_deletion() or not body.is_in_group("enemy"):
+			continue
+		if _ram_until.has(body.get_instance_id()):
+			continue
+		var depth_mm: int = 0 if body == ir_target else int(body.hard_attack_depth_mm)
+		var power: float = body.get_contact_damage() if body.has_method("get_contact_damage") else body.base_damage
+		health_component.damage(power, {
+			"depth_mm": depth_mm, "damage_source": "enemy_collision",
+			"hard_multiplier": body.hardAttackMultiplierPercent,
+			"soft_multiplier": body.soft_attack_multiplier_percent,
+		})
+		attacked = true
+	if attacked:
+		damage_interval_timer.start()
 
 func update_health_display():
 	health_bar.value = health_component.get_health_percent()
+	# 满耐久时已有左上角状态栏，受损后再在车顶显示血条。
+	health_bar.visible = health_bar.value < 1.0
 	GameEvents.health_changed.emit(health_component.current_health, health_component.max_health)
 
 func on_body_entered(other_body: Node2D):
-	number_colliding_bodies += 1
-
-	if enemys_in_contact.has(other_body):
+	if not other_body.is_in_group("enemy") or enemys_in_contact.has(other_body):
 		return
 	enemys_in_contact.append(other_body)
-	
-	# 破障设备：撞击对敌人造成伤害（移速×耐久×系数），漂移中×1.5
-	if breach_equip_level > 0 and other_body.is_in_group("enemy"):
-		var spd: float = velocity.length()
-		var hp: float = float(health_component.current_health)
-		var coeff: float = UpgradeEffectManager.get_effect("breach_equip", breach_equip_level)
-		var ram_damage: float = spd * hp * coeff * 0.01
-		if velocity_component.is_drifting:
-			ram_damage *= 1.5
-		if ram_damage > 0.0:
-			var hb = other_body.get_node_or_null("HurtboxComponent")
-			if hb:
-				hb.apply_damage(ram_damage, "ram", false)
-	
+	number_colliding_bodies = enemys_in_contact.size()
+	if other_body is CharacterBody2D and not _ram_until.has(other_body.get_instance_id()):
+		_try_impact(other_body)
 	check_deal_damage()
 
 
-func on_body_exited(other_body: Node2D):
-	number_colliding_bodies -= 1
+func _try_impact(target: CharacterBody2D) -> void:
+	var hp: HealthComponent = target.get_node_or_null("HealthComponent")
+	var hurtbox: HurtboxComponent = target.get_node_or_null("HurtboxComponent")
+	if not hp or not hurtbox or hp.current_health <= 0.0 or health_component.current_health <= 0.0:
+		return
+	var hit: VehicleImpact.Hit = _impact.evaluate(self, target, health_component.current_health, breach_equip_level, is_drifting())
+	if not hit:
+		return
 
-	if enemys_in_contact.has(other_body):
-		enemys_in_contact.erase(other_body)
+	# 只有重新分离且间隔足够才可再次撞击。停在重甲旁仍会受到持续接触伤害。
+	_ram_until[target.get_instance_id()] = GameManager.combat_time_msec + 450
+	var before: float = hp.current_health
+	hurtbox.apply_damage(hit.damage, "ram", false)
+	var dealt: float = before - hp.current_health
+	var killed: bool = hp.current_health <= 0.0
+	var motion: Node = target.get_node_or_null("VelocityComponent")
+	if not killed and motion and motion.has_method("push") and not hit.push.is_zero_approx():
+		motion.push(hit.push)
+	velocity_component.absorb_impact(hit.speed_loss, hit.deflection)
+	velocity = velocity_component.velocity
+	if hit.recoil_damage > 0.0:
+		health_component.damage(hit.recoil_damage, {"is_pierced": false, "damage_source": "ram_recoil"})
+
+	ram_hits += 1
+	ram_frontal_hits += int(hit.frontal)
+	ram_damage += dealt
+	ram_kills += int(killed)
+	ram_impact.emit(target, dealt, killed, hit.frontal)
+	if _ram_thud and not _ram_thud.playing:
+		_ram_thud.pitch_scale = 0.62 if hit.frontal else 1.1
+		_ram_thud.volume_db = -7.0 if hit.frontal else -12.0
+		_ram_thud.play()
+	var sparks: RamSparks = RamSparks.new()
+	add_child(sparks)
+	sparks.flash(hit.point, rotation, hit.frontal)
+
+
+func on_body_exited(other_body: Node2D):
+	enemys_in_contact.erase(other_body)
+	number_colliding_bodies = enemys_in_contact.size()
 
 
 func on_damage_interval_timer_timeout():
@@ -504,6 +592,7 @@ func _reset_to_base_values():
 	overpressure_limiter_level = 0
 	mobility_servos_level = 0
 	target_computer_level = 0
+	breach_equip_level = 0
 
 func _recalculate_all_attributes(current_upgrades: Dictionary):
 	"""根据当前所有升级重新计算属性"""
@@ -608,7 +697,7 @@ func _get_cooling_speed_bonus() -> float:
 		bonus += diff * 0.001 * float(heat_sink_level)  # diff * 0.1*lv% => diff * 0.001 * lv
 	
 	# 车载空调：回复耐久时，冷却速度 +5lv%，持续3秒，不叠加
-	if cabin_ac_level > 0 and Time.get_ticks_msec() < cabin_ac_active_until_msec:
+	if cabin_ac_level > 0 and GameManager.combat_time_msec < cabin_ac_active_until_msec:
 		bonus += UpgradeEffectManager.get_effect("cabin_ac", cabin_ac_level)
 	
 	return max(bonus, 0.0)
@@ -651,9 +740,9 @@ func _on_player_healed(_amount: int):
 	# 车载空调：回复耐久时触发 3 秒冷却加速，不可叠加
 	if cabin_ac_level <= 0:
 		return
-	if Time.get_ticks_msec() < cabin_ac_active_until_msec:
+	if GameManager.combat_time_msec < cabin_ac_active_until_msec:
 		return
-	cabin_ac_active_until_msec = Time.get_ticks_msec() + 3000
+	cabin_ac_active_until_msec = GameManager.combat_time_msec + 3000
 	_update_repair_kit_timer()
 
 
@@ -679,14 +768,14 @@ func setup_equipped_abilities():
 	if vehicle_config.is_empty():
 		return
 
-	# 主武器（英文 id：machine_gun / howitzer / tank_gun / missile）
+	# 榴弹炮和破障炮使用同一套装填控制器，弹道由武器配置决定。
 	var main_weapon_id = vehicle_config.get("主武器类型")
 	if main_weapon_id is String:
 		match main_weapon_id:
 			"machine_gun":
 				var machine_gun_controller = preload("res://scenes/ability/machine_gun_ability_controller/machine_gun_ability_controller.tscn").instantiate()
 				abilities.add_child(machine_gun_controller)
-			"howitzer":
+			"howitzer", "breacher":
 				var howitzer_controller = preload("res://scenes/ability/howitzer_ability_controller/howitzer_ability_controller.tscn").instantiate()
 				abilities.add_child(howitzer_controller)
 			"tank_gun":
@@ -703,7 +792,7 @@ func setup_equipped_abilities():
 	if upgrade_manager and upgrade_manager.has_method("get_session_equipped_accessories"):
 		equipped_accessories.append_array(upgrade_manager.get_session_equipped_accessories())
 	for accessory_id in equipped_accessories:
-		if accessory_id is not String:
+		if accessory_id is not String or _has_accessory_controller(accessory_id):
 			continue
 		_instantiate_accessory_controller(accessory_id)
 
@@ -727,7 +816,7 @@ func _sync_passive_accessories(current_upgrades: Dictionary):
 	else:
 		var spall_reload_level = current_upgrades.get("spall_reload", {}).get("level", 0)
 		if spall_reload_level > 0 and spall_liner_charges < spall_liner_max_charges and _spall_rearm_at_msec == 0:
-			_spall_rearm_at_msec = Time.get_ticks_msec() + int(_get_spall_rearm_seconds(spall_reload_level) * 1000.0)
+			_spall_rearm_at_msec = GameManager.combat_time_msec + int(_get_spall_rearm_seconds(spall_reload_level) * 1000.0)
 	
 	# 爆反：最大次数固定为 1（后续如有储备升级可在此扩展）
 	var new_era_max = 1 if has_era_block else 0
@@ -742,7 +831,7 @@ func _sync_passive_accessories(current_upgrades: Dictionary):
 	else:
 		var rearm_level = current_upgrades.get("era_rearm", {}).get("level", 0)
 		if rearm_level > 0 and era_block_charges < era_block_max_charges and _era_rearm_at_msec == 0:
-			_era_rearm_at_msec = Time.get_ticks_msec() + int(_get_era_rearm_seconds(rearm_level) * 1000.0)
+			_era_rearm_at_msec = GameManager.combat_time_msec + int(_get_era_rearm_seconds(rearm_level) * 1000.0)
 
 func _get_nearest_aiming_ranged_enemy(range_m: float) -> Node2D:
 	var player = self as Node2D
@@ -763,66 +852,30 @@ func _get_nearest_aiming_ranged_enemy(range_m: float) -> Node2D:
 
 # ========== 车辆驾驶系统 ==========
 
-## 车型物理参数映射表
-## 格式: { vehicle_type_id: { forward_accel, brake_decel, natural_decel, reverse_ratio, grip, rotation_base } }
-const VEHICLE_PHYSICS_PRESETS: Dictionary = {
-	"improved_sedan": {
-		"forward_acceleration": 90.0,
-		"brake_deceleration": 160.0,
-		"natural_deceleration": 45.0,
-		"reverse_speed_ratio": 0.40,
-		"grip_factor": 7.0,
-		"rotation_speed_base": 1.1,
-	},
-	"wheeled_vehicle": {
-		"forward_acceleration": 75.0,
-		"brake_deceleration": 140.0,
-		"natural_deceleration": 35.0,
-		"reverse_speed_ratio": 0.35,
-		"grip_factor": 6.0,
-		"rotation_speed_base": 1.0,
-	},
-	"armored_car": {
-		"forward_acceleration": 55.0,
-		"brake_deceleration": 120.0,
-		"natural_deceleration": 30.0,
-		"reverse_speed_ratio": 0.30,
-		"grip_factor": 5.0,
-		"rotation_speed_base": 0.85,
-	},
-	"tank": {
-		"forward_acceleration": 40.0,
-		"brake_deceleration": 100.0,
-		"natural_deceleration": 25.0,
-		"reverse_speed_ratio": 0.25,
-		"grip_factor": 4.0,
-		"rotation_speed_base": 0.7,
-	},
-}
-
 func _apply_vehicle_type_physics() -> void:
-	"""根据当前车辆类型设置驾驶物理参数"""
-	var config: Dictionary = GameManager.get_vehicle_config(GameManager.current_vehicle)
-	if config.is_empty():
-		return
-	var vehicle_type_id: String = config.get("车辆类型", "improved_sedan") as String
-	var preset: Dictionary = VEHICLE_PHYSICS_PRESETS.get(vehicle_type_id, VEHICLE_PHYSICS_PRESETS["improved_sedan"])
-	velocity_component.forward_acceleration = float(preset.get("forward_acceleration", 80.0))
-	velocity_component.brake_deceleration = float(preset.get("brake_deceleration", 150.0))
-	velocity_component.natural_deceleration = float(preset.get("natural_deceleration", 40.0))
-	velocity_component.reverse_speed_ratio = float(preset.get("reverse_speed_ratio", 0.35))
-	velocity_component.grip_factor = float(preset.get("grip_factor", 6.0))
-	rotation_speed = float(preset.get("rotation_speed_base", 1.0))
+	_chassis = GameManager.get_vehicle_profile()
+	_impact.configure(_chassis)
+	_pivot_turn = _chassis.pivot_turn
+	base_speed = _chassis.speed
+	velocity_component.max_speed = base_speed
+	velocity_component.forward_acceleration = _chassis.forward_acceleration * (1.0 + _research.get("accel", 0.0))
+	velocity_component.brake_deceleration = _chassis.brake_deceleration * (1.0 + _research.get("brake", 0.0))
+	velocity_component.natural_deceleration = _chassis.natural_deceleration
+	_base_reverse_ratio = _chassis.reverse_speed_ratio
+	velocity_component.reverse_speed_ratio = _base_reverse_ratio
+	velocity_component.grip_factor = _chassis.grip_factor
+	_base_rotation_speed = _chassis.rotation_speed_base
+	rotation_speed = _base_rotation_speed
+	_apply_terrain_speed()
+
 
 func _get_turn_speed_factor(speed_ratio: float) -> float:
-	"""速度对转向灵敏度的影响曲线。
-	速度 0%→0.3x（原地几乎不能转），30%→1.0x（最灵活），100%→0.5x（高速不灵活）"""
-	if speed_ratio < 0.05:
-		return 0.3
-	elif speed_ratio < 0.3:
-		return lerp(0.3, 1.0, speed_ratio / 0.3)
-	else:
-		return lerp(1.0, 0.5, (speed_ratio - 0.3) / 0.7)
+	# 双履带差速，收油至静止时两侧可反转；轮式底盘必须有车速才能转弯。
+	if _pivot_turn:
+		return lerpf(1.75, 0.68, sqrt(speed_ratio))
+	if speed_ratio < 0.3:
+		return sqrt(speed_ratio / 0.3)
+	return lerpf(1.0, 0.64, (speed_ratio - 0.3) / 0.7)
 
 func get_drift_angle() -> float:
 	return velocity_component.drift_angle
@@ -830,18 +883,24 @@ func get_drift_angle() -> float:
 func is_drifting() -> bool:
 	return velocity_component.is_drifting
 
-func set_terrain(speed_mult: float, grip_mult: float) -> void:
-	"""由地形 Area2D 调用，设置当前地形修正。液气悬挂减半地形减速惩罚。"""
-	var effective_speed_mult: float = speed_mult
-	if hydro_pneumatic_half_penalty and effective_speed_mult < 1.0:
-		var penalty: float = 1.0 - effective_speed_mult
-		effective_speed_mult = 1.0 - penalty * 0.5
-	velocity_component.terrain_speed_multiplier = effective_speed_mult
-	velocity_component.terrain_grip_multiplier = grip_mult
+func set_terrain(speed_mult: float, grip_mult: float, terrain_id: String = "default") -> void:
+	current_terrain = terrain_id
+	_terrain_speed_multiplier = speed_mult
+	_terrain_grip_multiplier = grip_mult
+	_apply_terrain_speed()
+
+func _apply_terrain_speed() -> void:
+	# 保留地形原始倍率，区内获得液气悬挂也能即时生效，重复重算不会累积。
+	var multiplier := VehicleImpact.terrain_factor(_chassis, current_terrain, _terrain_speed_multiplier, hydro_pneumatic_half_penalty)
+	var grip: float = _terrain_grip_multiplier
+	if grip < 1.0:
+		grip = maxf(0.1, 1.0 + (grip - 1.0) * _chassis.get("slip", 1.0))
+	velocity_component.terrain_grip_multiplier = grip
+	velocity_component.terrain_speed_multiplier = multiplier
+	velocity_component.immersion_drag = 320.0 * (1.0 - multiplier) if current_terrain == "river" and _chassis.has("patrol_speed") else 0.0
 
 func reset_terrain() -> void:
-	velocity_component.terrain_speed_multiplier = 1.0
-	velocity_component.terrain_grip_multiplier = 1.0
+	set_terrain(1.0, 1.0)
 
 func on_arena_difficulty_increased(difficulty: int):
 	var health_regeneration_quantity = MetaProgression.get_upgrade_count("health_regeneration")
@@ -976,6 +1035,10 @@ func _has_accessory_controller(accessory_id: String) -> bool:
 func _instantiate_accessory_controller(accessory_id: String) -> void:
 	"""实例化配件控制器并添加到 abilities 节点"""
 	if not ACCESSORY_CONTROLLER_MAP.has(accessory_id):
+		# 被动配件由属性或武器处理，无需独立的定时控制器。
+		var data: Variant = AbilityUpgradeData.get_entry(accessory_id)
+		if data is Dictionary and data.get("upgrade_type") == "accessory":
+			return
 		push_warning("未知配件 ID: %s" % accessory_id)
 		return
 	var entry = ACCESSORY_CONTROLLER_MAP[accessory_id]
@@ -1006,7 +1069,7 @@ func apply_temporary_speed_bonus(multiplier: float, duration_seconds: float) -> 
 	_temp_speed_multiplier = max(_temp_speed_multiplier, multiplier)
 	_temp_speed_bonus_until_msec = max(
 		_temp_speed_bonus_until_msec,
-		Time.get_ticks_msec() + int(duration_seconds * 1000.0)
+		GameManager.combat_time_msec + int(duration_seconds * 1000.0)
 	)
 	_apply_health_bonus()
 
@@ -1016,11 +1079,11 @@ func apply_nano_overcap_shield(amount: float, duration_seconds: float) -> void:
 	_nano_overcap_shield += amount
 	_nano_overcap_until_msec = max(
 		_nano_overcap_until_msec,
-		Time.get_ticks_msec() + int(duration_seconds * 1000.0)
+		GameManager.combat_time_msec + int(duration_seconds * 1000.0)
 	)
 
 func apply_kinetic_barrier(reduction: float, duration_seconds: float) -> void:
 	if reduction <= 0.0 or duration_seconds <= 0.0:
 		return
 	_kinetic_barrier_reduction = clamp(reduction, 0.0, 0.95)
-	_kinetic_barrier_until_msec = Time.get_ticks_msec() + int(duration_seconds * 1000.0)
+	_kinetic_barrier_until_msec = GameManager.combat_time_msec + int(duration_seconds * 1000.0)

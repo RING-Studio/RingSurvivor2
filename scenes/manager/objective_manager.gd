@@ -161,7 +161,12 @@ func _set_state(obj: Dictionary, new_state: String) -> void:
 
 	if new_state == "completed":
 		_unlock_after(obj["id"])
-		if _all_primary_done():
+		if obj["primary"] and _all_primary_done():
+			# 没有单独倒计时的生存副目标（如据点保持半血）需维持到主任务结束。
+			for side in _objectives:
+				if (not side["primary"] and side["survive"] and side["time_limit"] < 0
+						and side["state"] == "active"):
+					_set_state(side, "completed")
 			_finished = true
 			all_primary_completed.emit()
 

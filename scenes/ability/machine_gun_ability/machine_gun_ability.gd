@@ -2,6 +2,12 @@ extends Node2D
 class_name MachineGunAbility
 
 const BleedEffectScene: PackedScene = preload("res://scenes/effects/bleed_effect.tscn")
+const MainGunHit = preload("res://scenes/ability/main_gun_hit.gd")
+const Shell = preload("res://scenes/ability/shell_profile.gd")
+const Cover = preload("res://scenes/Levels/LevelDesert/patrol_cover.gd")
+const FX = preload("res://scenes/effects/ordnance_fx.gd")
+var _leg_start: Vector2
+var ammo: Dictionary
 const SPLASH_RADIUS = 80
 
 @onready var hitbox_component: HitboxComponent = $HitboxComponent
@@ -29,18 +35,46 @@ var lethal_strike_active: bool = false
 var _has_hit_anything: bool = false
 
 func _ready():
-	var timer = get_tree().create_timer(bullet_lifetime)
+	_leg_start = global_position if is_split_bullet else FX.muzzle(get_tree(), global_position, direction)
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF
+	z_index = 2
+	var timer = get_tree().create_timer(bullet_lifetime, false, true)
 	timer.timeout.connect(_on_lifetime_expired)
 	hitbox_component.area_entered.connect(_on_hitbox_area_entered)
 	set_hits_remaining()
 
 func _on_lifetime_expired():
+	if is_queued_for_deletion():
+		return
 	if not _has_hit_anything and WeaponUpgradeHandler.instance:
 		WeaponUpgradeHandler.instance.on_weapon_miss()
+	_trail(global_position)
 	queue_free()
 
-func _process(delta):
-	global_position += direction.normalized() * bullet_speed * delta
+func _trail(point: Vector2) -> void:
+	FX.afterimage(get_tree(), _leg_start, point, direction, ammo.get("id", "ap"), false)
+
+func _physics_process(delta: float) -> void:
+	# 本步已在 area_entered 爆炸的机炮弹不能在随后扫线时再炸一次。
+	if is_queued_for_deletion():
+		return
+	# 30 FPS 渲染下仍按 60 Hz 物理步移动，避免单步越过近身甲虫。
+	var end := global_position + direction.normalized() * bullet_speed * delta
+	if get_tree().has_group("patrol_cover"):
+		var blocked := Cover.intercept(get_tree(),global_position,end,Shell.depth_mm(ammo))
+		if blocked != Vector2.INF:
+			_hits_remaining = 0
+			if ammo.get("id") == "he":
+				_detonate_he(blocked)
+			_trail(blocked)
+			queue_free()
+			return
+	if _leg_start.distance_squared_to(global_position) < FX.LIGHT_LENGTH * FX.LIGHT_LENGTH:
+		queue_redraw()
+	global_position = end
+
+func _draw() -> void:
+	FX.straight_round(self, _leg_start, ammo.get("id", "ap"), false)
 
 func set_base_damage(amount: float):
 	_base_damage = amount
@@ -71,64 +105,28 @@ func _on_hitbox_area_entered(area: Area2D):
 	var target = area.get_parent()
 	if !target or not target.is_in_group("enemy"):
 		return
-	
-	# 记录已处理的hurtbox
+	var base: float = _base_damage * (spread_damage_ratio if has_spread_effect else 1.0)
+	var result: Dictionary = MainGunHit.apply(hurtbox, base, 0, _hits_remaining > 1,
+		critical_chance, critical_damage_multiplier, ammo)
+	if result.is_empty():
+		return
 	_hit_hurtboxes.append(hurtbox)
-
-	# 通知 WeaponUpgradeHandler 命中
-	if WeaponUpgradeHandler.instance:
-		WeaponUpgradeHandler.instance.on_weapon_hit(target)
-
-	var damage: float = _compute_damage_against(target)
-	var damage_source: String = "weapon"
-	var is_critical: bool = false
-
-	# 计算最终暴击率（使用 WeaponUpgradeHandler）
-	var base_crit_rate = critical_chance + GameManager.get_global_crit_rate()
-	var final_crit_chance = base_crit_rate
-	if WeaponUpgradeHandler.instance:
-		final_crit_chance = WeaponUpgradeHandler.instance.get_crit_rate_modifier(base_crit_rate, target)
-	
-	# 致命一击：如果激活，暴击伤害翻倍
-	if WeaponUpgradeHandler.instance:
-		lethal_strike_active = WeaponUpgradeHandler.instance.is_lethal_strike_active()
-	
-	if randf() < final_crit_chance:
-		is_critical = true
-		# 应用暴击伤害（使用 WeaponUpgradeHandler）
-		var crit_rate_bonus = final_crit_chance - base_crit_rate
-		var effective_crit_multiplier = critical_damage_multiplier
-		if WeaponUpgradeHandler.instance:
-			effective_crit_multiplier = WeaponUpgradeHandler.instance.get_crit_damage_modifier(
-				critical_damage_multiplier, crit_rate_bonus
-			)
-		# 致命一击：暴击伤害翻倍
-		if lethal_strike_active:
-			effective_crit_multiplier *= 2.0
-		damage *= effective_crit_multiplier
-		
-		# 通知controller触发激射效果
-		if _controller != null:
+	_has_hit_anything = true
+	var damage: float = result.damage
+	var is_critical: bool = result.critical
+	if is_instance_valid(_controller):
+		_controller.show_impact(global_position, direction, is_critical, result.killed, result.pierced, ammo.get("id", "ap"))
+		if is_critical:
 			_controller.on_critical_hit()
-		
-		# 通知 WeaponUpgradeHandler 暴击
-		if WeaponUpgradeHandler.instance:
-			WeaponUpgradeHandler.instance.on_weapon_critical(target)
-
-	# 主目标扣血 + 伤害数字
-	apply_damage_to_hurtbox(hurtbox, damage, damage_source, is_critical)
-	
-	# 击杀检测（在伤害应用后）
-	var enemy_health = target.get_node_or_null("HealthComponent")
-	if enemy_health and enemy_health.current_health <= 0:
-		if WeaponUpgradeHandler.instance:
-			WeaponUpgradeHandler.instance.on_enemy_killed(target)
-			# 收割：暴击击杀
-			if is_critical:
-				WeaponUpgradeHandler.instance.on_enemy_killed_by_critical(target)
 
 	# 溅射
 	_trigger_splash(target, damage)
+	if ammo.get("id") == "he":
+		_trail(global_position)
+		_detonate_he(target.global_position, target)
+		_hits_remaining = 0
+		queue_free()
+		return
 
 	# 溅血（只有暴击且有升级层数时）
 	if is_critical and bleed_layers > 0:
@@ -147,6 +145,8 @@ func _on_hitbox_area_entered(area: Area2D):
 				var nearest_enemy = _find_nearest_enemy_for_ricochet(target)
 				if nearest_enemy != null:
 					# 弹射成功：改变方向弹射，不消耗穿透次数
+					_trail(global_position)
+					_leg_start = global_position
 					direction = (nearest_enemy.global_position - global_position).normalized()
 					rotation = direction.angle()
 					ricochet_success = true
@@ -160,9 +160,22 @@ func _on_hitbox_area_entered(area: Area2D):
 		_trigger_split()
 
 	# 消耗穿透次数
-	_hits_remaining -= 1
+	_hits_remaining = _hits_remaining - 1 if result.pierced else 0
 	if _hits_remaining <= 0:
+		_trail(global_position)
 		queue_free()
+
+func _detonate_he(center: Vector2, primary: Node2D = null) -> void:
+	var radius: float = ammo.radius * GlobalFomulaManager.METERS_TO_PIXELS
+	var base := _base_damage * (spread_damage_ratio if has_spread_effect else 1.0)
+	FX.blast(get_tree(), center, radius, "he")
+	Cover.blast(get_tree(), center, radius)
+	for other: Node2D in get_tree().get_nodes_in_group("enemy"):
+		if other == primary or other.global_position.distance_squared_to(center) > radius * radius:
+			continue
+		var hb := other.get_node_or_null("HurtboxComponent") as HurtboxComponent
+		if hb:
+			MainGunHit.apply(hb,base * 0.8,0,false,critical_chance,critical_damage_multiplier,ammo)
 
 func _trigger_splash(target: Node2D, source_damage: float):
 	if splash_count <= 0:
@@ -190,44 +203,6 @@ func _trigger_bleed(target: Node2D):
 
 func apply_damage_to_hurtbox(hurtbox: HurtboxComponent, amount: float, damage_source: String, is_critical: bool):
 	hurtbox.apply_damage(amount, damage_source, is_critical)
-
-func _compute_damage_against(enemy: Node2D) -> float:
-	var base_damage = _base_damage
-	
-	# 扩散伤害比例
-	if has_spread_effect:
-		base_damage *= spread_damage_ratio
-	
-	# 目标相关伤害加成（弱点标定/护甲破拆/处决协议等）
-	if WeaponUpgradeHandler.instance:
-		base_damage = WeaponUpgradeHandler.instance.get_target_damage_modifier(base_damage, enemy)
-	
-	var armor_thickness: int = 0
-	var armor_coverage: float = 0.0
-	var hard_attack_damage_reduction: float = 0.0
-
-	if enemy.get("armor_thickness") != null:
-		armor_thickness = int(enemy.get("armor_thickness"))
-	elif enemy.get("armor") != null:
-		armor_thickness = int(enemy.get("armor"))
-
-	if enemy.get("armorCoverage") != null:
-		armor_coverage = float(enemy.get("armorCoverage"))
-	elif enemy.get("armor_coverage") != null:
-		armor_coverage = float(enemy.get("armor_coverage"))
-
-	if enemy.get("hardAttackDamageReductionPercent") != null:
-		hard_attack_damage_reduction = float(enemy.get("hardAttackDamageReductionPercent"))
-
-	return GlobalFomulaManager.calculate_damage(
-		base_damage,
-		GameManager.get_player_hard_attack_multiplier_percent(),
-		GameManager.get_player_soft_attack_multiplier_percent(),
-		GameManager.get_player_hard_attack_depth_mm(),
-		armor_thickness,
-		armor_coverage,
-		hard_attack_damage_reduction
-	)
 
 func _find_nearest_enemy_for_ricochet(exclude_target: Node2D) -> Node2D:
 	"""查找最近敌人用于弹射（攻击范围内）"""
@@ -262,6 +237,7 @@ func _trigger_split():
 	for i in range(split_count):
 		var split_bullet = bullet_scene.instantiate() as MachineGunAbility
 		split_bullet.global_position = global_position
+		split_bullet.ammo = ammo
 		# 复制当前状态，避免立即命中同一目标
 		split_bullet._hit_hurtboxes = _hit_hurtboxes.duplicate()
 		split_bullet.is_split_bullet = true  # 标记为分裂子弹

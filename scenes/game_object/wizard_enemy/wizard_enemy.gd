@@ -72,7 +72,7 @@ func _process(delta):
 	# MARK（待细化）：当前“瞄准判定”使用简化口径——5米内视为正在瞄准玩家。
 	# 后续可替换为更真实的状态机（例如：停下→进入瞄准→开火→冷却/丢失目标等）。
 	var player = get_tree().get_first_node_in_group("player") as Node2D
-	if Time.get_ticks_msec() < _aiming_disabled_until_msec:
+	if GameManager.combat_time_msec < _aiming_disabled_until_msec:
 		is_aiming_player = false
 	elif player:
 		var aim_range_px = 5.0 * GlobalFomulaManager.METERS_TO_PIXELS
@@ -102,5 +102,5 @@ func on_hit():
 func disable_aiming(duration_seconds: float) -> void:
 	_aiming_disabled_until_msec = max(
 		_aiming_disabled_until_msec,
-		Time.get_ticks_msec() + int(duration_seconds * 1000.0)
+		GameManager.combat_time_msec + int(duration_seconds * 1000.0)
 	)

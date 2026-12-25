@@ -199,10 +199,15 @@ static var upgrade_configs: Dictionary = {
 		"max_level": 5
 	},
 	
-	# 坦克炮·穿深：每级 +2mm
+	"breacher_radius": {"type": "linear", "per_level_value": 0.25, "max_level": 3},
+	"breacher_liner": {"type": "linear", "per_level_value": 40.0, "max_level": 1},
+	"breacher_ram": {"type": "linear", "per_level_value": 0.15, "max_level": 3},
+
+	# 坦克炮·穿深：每级 +2mm，同时提高硬攻
 	"tank_gun_depth": {
 		"type": "linear",
 		"per_level_value": 2.0,
+		"hard_attack_per_level": 0.10,
 		"max_level": 5
 	},
 	
@@ -288,17 +293,16 @@ static var upgrade_configs: Dictionary = {
 		"max_level": 5
 	},
 
-	# 克里斯蒂悬挂：移速 +10%*等级
+	# 永久提速保留底盘之间的速度差，将短时爆发留给燃料增压。
 	"christie_suspension": {
 		"type": "linear",
-		"per_level_value": 0.10,
+		"per_level_value": 0.04,
 		"max_level": 5
 	},
 
-	# 燃气轮机：移速 +15%*等级
 	"gas_turbine": {
 		"type": "linear",
-		"per_level_value": 0.15,
+		"per_level_value": 0.07,
 		"max_level": 3
 	},
 

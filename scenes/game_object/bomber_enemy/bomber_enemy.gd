@@ -5,6 +5,8 @@ class_name BloatTick
 @onready var visuals = $Visuals
 @onready var velocity_component = $VelocityComponent
 @onready var health_component = $HealthComponent
+const Motion = preload("res://scenes/game_object/creature_motion.gd")
+@onready var motion := Motion.new()
 
 @export var armor_thickness: float = 0.0
 @export var armorCoverage: float = 0.0
@@ -29,6 +31,7 @@ var _has_exploded: bool = false
 
 
 func _ready():
+	motion.attach(self,Motion.Rig.TICK)
 	$HurtboxComponent.hit.connect(on_hit)
 	velocity_component.max_speed = 80
 	velocity_component.acceleration = 30.0
@@ -68,8 +71,8 @@ func _process(delta: float):
 
 	if _exploding:
 		_explode_timer -= delta
-		# 闪烁警告
-		visuals.modulate = Color(1, 0.2, 0.2) if fmod(_explode_timer * 20, 2.0) > 1.0 else Color(1, 1, 0)
+		motion.step(delta,Vector2.ZERO,1.0-_explode_timer/EXPLODE_DELAY)
+		queue_redraw()
 		if _explode_timer <= 0:
 			_do_explode(1.0)
 		return
@@ -78,9 +81,7 @@ func _process(delta: float):
 	velocity_component.accelerate_to_player()
 	velocity_component.move(self)
 
-	var move_sign: float = sign(velocity.x)
-	if move_sign != 0:
-		visuals.scale = Vector2(-move_sign, 1)
+	motion.step(delta,velocity_component.velocity)
 
 	# 检查是否到达自爆距离
 	var player: Node2D = get_tree().get_first_node_in_group("player") as Node2D
@@ -88,6 +89,11 @@ func _process(delta: float):
 		var dist: float = global_position.distance_to(player.global_position)
 		if dist <= EXPLODE_TRIGGER_DIST:
 			_start_explode()
+
+
+func get_contact_damage() -> int:
+	# 触发时先轻咬，真正的威胁来自延迟爆炸，不在同一帧重复计算两次重击。
+	return 2 if hard_attack_depth_mm > 0 else base_damage
 
 
 func _start_explode():
@@ -113,9 +119,8 @@ func _do_explode(damage_mult: float):
 			# 通过 HealthComponent 对玩家造成伤害
 			if player.has_node("HealthComponent"):
 				var player_health: Node = player.get_node("HealthComponent")
-				player_health.damage(explosion_damage)
+				player_health.damage(explosion_damage, {"depth_mm": hard_attack_depth_mm, "damage_source": "enemy_shot"})
 
-	# 视觉占位：画一个红色扩散圆
 	_play_explosion_effect()
 
 	# 自杀（如果还活着）
@@ -132,8 +137,17 @@ func _on_died():
 		_do_explode(DEATH_EXPLOSION_DAMAGE_MULT)
 
 
+func _draw() -> void:
+	if not _exploding or _has_exploded:
+		return
+	var radius := EXPLODE_RADIUS / global_scale.x
+	var progress := clampf(1.0-_explode_timer/EXPLODE_DELAY,0.0,1.0)
+	draw_circle(Vector2.ZERO,radius,Color(0.94,0.2,0.06,0.06+0.1*progress))
+	draw_arc(Vector2.ZERO,radius,0,TAU,56,Color("833426bb"),1.8,true)
+	draw_arc(Vector2.ZERO,radius,-PI*0.5,-PI*0.5+TAU*progress,56,Color("ffdd75"),1.0,true)
+
+
 func _play_explosion_effect():
-	"""爆炸视觉占位：红色扩散圆"""
 	var ExplosionScene: PackedScene = load("res://scenes/game_object/bomber_enemy/bomber_explosion_effect.tscn")
 	var effect: Node2D = ExplosionScene.instantiate()
 	effect.setup(EXPLODE_RADIUS)

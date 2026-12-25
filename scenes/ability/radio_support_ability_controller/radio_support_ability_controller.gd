@@ -88,7 +88,7 @@ func _on_cooldown():
 	var barrage_count = _get_barrage_count()
 	
 	# 延迟打击
-	var timer = get_tree().create_timer(strike_delay_seconds)
+	var timer = get_tree().create_timer(strike_delay_seconds, false)
 	timer.timeout.connect(func():
 		if is_instance_valid(warning_fx):
 			warning_fx.queue_free()
@@ -118,31 +118,7 @@ func _apply_strike(center: Vector2, radius_px: float, base_damage: float):
 	if crit_damage_level > 0:
 		crit_damage_multiplier += UpgradeEffectManager.get_effect("crit_damage", crit_damage_level)
 	
-	# 动态 Area2D 检测范围内敌人
-	var strike_area: Area2D = Area2D.new()
-	strike_area.collision_layer = 0
-	strike_area.collision_mask = 4
-	strike_area.global_position = center
-	var shape_node: CollisionShape2D = CollisionShape2D.new()
-	var circle: CircleShape2D = CircleShape2D.new()
-	circle.radius = radius_px
-	shape_node.shape = circle
-	strike_area.add_child(shape_node)
-	if layer:
-		layer.add_child(strike_area)
-	else:
-		get_tree().current_scene.add_child(strike_area)
-	
-	# 等一帧让物理引擎检测重叠
-	await get_tree().physics_frame
-	
-	var enemies: Array[Node2D] = []
-	for area in strike_area.get_overlapping_areas():
-		if area is HurtboxComponent:
-			var enemy = area.get_parent()
-			if enemy and enemy.is_in_group("enemy") and is_instance_valid(enemy):
-				if not enemies.has(enemy):
-					enemies.append(enemy)
+	var enemies := HurtboxComponent.targets_in_radius(get_tree(), center, radius_px)
 	
 	# 玩家友伤检测（玩家不在 mask=4，保留距离判断）
 	var player_in_range: bool = false
@@ -150,8 +126,6 @@ func _apply_strike(center: Vector2, radius_px: float, base_damage: float):
 	if player:
 		if player.global_position.distance_squared_to(center) <= radius_px * radius_px:
 			player_in_range = true
-	
-	strike_area.queue_free()
 	
 	for enemy in enemies:
 		var is_critical = randf() < base_crit_rate

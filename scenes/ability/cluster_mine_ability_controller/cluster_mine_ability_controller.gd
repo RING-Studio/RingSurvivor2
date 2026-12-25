@@ -85,7 +85,7 @@ func _on_cooldown():
 		warn.setup(radius_px, Color(1.0, 0.6, 0.2, 40.0 / 255.0), trigger_delay_seconds)
 		layer.add_child(warn)
 	
-	var t = get_tree().create_timer(trigger_delay_seconds)
+	var t = get_tree().create_timer(trigger_delay_seconds, false)
 	t.timeout.connect(func():
 		_explode_cluster(center, radius_px, base_damage, sub_count, sub_radius_px)
 	)
@@ -98,7 +98,7 @@ func _explode_cluster(center: Vector2, radius_px: float, base_damage: float, sub
 		fx.setup(radius_px, Color(1.0, 0.2, 0.2, 64.0 / 255.0), 0.2)
 		layer.add_child(fx)
 	
-	await _apply_area_damage(center, radius_px, base_damage)
+	_apply_area_damage(center, radius_px, base_damage)
 	
 	for i in range(sub_count):
 		var offset = Vector2.RIGHT.rotated(randf_range(0.0, TAU)) * randf_range(0.0, radius_px * 0.6)
@@ -108,35 +108,10 @@ func _explode_cluster(center: Vector2, radius_px: float, base_damage: float, sub
 			sub_fx.global_position = sub_center
 			sub_fx.setup(sub_radius_px, Color(1.0, 0.4, 0.2, 64.0 / 255.0), 0.18)
 			layer.add_child(sub_fx)
-		await _apply_area_damage(sub_center, sub_radius_px, base_damage * 0.6)
+		_apply_area_damage(sub_center, sub_radius_px, base_damage * 0.6)
 
 func _apply_area_damage(center: Vector2, radius_px: float, base_damage: float) -> void:
-	var layer = get_tree().get_first_node_in_group("foreground_layer")
-	var strike_area: Area2D = Area2D.new()
-	strike_area.collision_layer = 0
-	strike_area.collision_mask = 4
-	strike_area.global_position = center
-	var shape_node: CollisionShape2D = CollisionShape2D.new()
-	var circle: CircleShape2D = CircleShape2D.new()
-	circle.radius = radius_px
-	shape_node.shape = circle
-	strike_area.add_child(shape_node)
-	if layer:
-		layer.add_child(strike_area)
-	else:
-		get_tree().current_scene.add_child(strike_area)
-	
-	await get_tree().physics_frame
-	
-	var enemies: Array[Node2D] = []
-	for area in strike_area.get_overlapping_areas():
-		if area is HurtboxComponent:
-			var enemy = area.get_parent()
-			if enemy and enemy.is_in_group("enemy") and is_instance_valid(enemy):
-				if not enemies.has(enemy):
-					enemies.append(enemy)
-	
-	strike_area.queue_free()
+	var enemies := HurtboxComponent.targets_in_radius(get_tree(), center, radius_px)
 	
 	var damage_bonus_level = GameManager.current_upgrades.get("damage_bonus", {}).get("level", 0)
 	var base_crit_rate = GameManager.get_global_crit_rate()

@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scenes/Levels/LevelDesert/level_desert.gd" id="1_level"]
 [ext_resource type="PackedScene" uid="uid://7axbopas4824" path="res://scenes/ui/end_screen.tscn" id="2_endscr"]
@@ -12,13 +12,12 @@
 [ext_resource type="PackedScene" uid="uid://dwqj1cmy27rl3" path="res://scenes/ui/user_interface.tscn" id="10_ui"]
 [ext_resource type="Script" path="res://scenes/manager/objective_manager.gd" id="11_objmgr"]
 [ext_resource type="Script" path="res://scenes/ui/objective_hud.gd" id="12_objhud"]
-[ext_resource type="Script" path="res://scenes/component/terrain_zone.gd" id="13_terrain"]
+[ext_resource type="Script" path="res://scenes/Levels/LevelDesert/desert_terrain.gd" id="13_terrain"]
+[ext_resource type="Material" path="res://Assets/environment/sand_material.tres" id="14_sand"]
+[ext_resource type="Script" path="res://scenes/component/battlefield.gd" id="15_boundary"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_play"]
 size = Vector2(19200, 10800)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_soft_sand"]
-size = Vector2(1200, 800)
 
 [node name="LevelDesert" type="Node" node_paths=PackedStringArray("objective_manager")]
 script = ExtResource("1_level")
@@ -51,9 +50,12 @@ limit_bottom = 10800
 
 [node name="Background" type="ColorRect" parent="."]
 z_index = -10
+material = ExtResource("14_sand")
+script = ExtResource("15_boundary")
+mouse_filter = 2
 offset_right = 19200.0
 offset_bottom = 10800.0
-color = Color(0.76, 0.68, 0.52, 1)
+color = Color(1, 1, 1, 1)
 
 [node name="Entities" type="Node2D" parent="." groups=["entities_layer"]]
 
@@ -82,23 +84,9 @@ position = Vector2(9600, 5400)
 shape = SubResource("RectangleShape2D_play")
 
 [node name="TerrainZones" type="Node2D" parent="Regions"]
-
-[node name="SoftSandTest" type="Area2D" parent="Regions/TerrainZones"]
-position = Vector2(10400, 5400)
-collision_layer = 0
-collision_mask = 10
+position = Vector2(9600, 5400)
+rotation = 0.33
 script = ExtResource("13_terrain")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Regions/TerrainZones/SoftSandTest"]
-shape = SubResource("RectangleShape2D_soft_sand")
-
-[node name="Visual" type="ColorRect" parent="Regions/TerrainZones/SoftSandTest"]
-z_index = -9
-offset_left = -600.0
-offset_top = -400.0
-offset_right = 600.0
-offset_bottom = 400.0
-color = Color(0.62, 0.5, 0.28, 0.22)
 
 [node name="ObjectiveManager" type="Node" parent="."]
 script = ExtResource("11_objmgr")
@@ -110,10 +98,10 @@ layer = 10
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -300.0
-offset_top = 8.0
-offset_right = -8.0
-offset_bottom = 280.0
+offset_left = -412.0
+offset_top = 32.0
+offset_right = -32.0
+offset_bottom = 33.0
 grow_horizontal = 0
 script = ExtResource("12_objhud")
 objective_manager = NodePath("../../ObjectiveManager")

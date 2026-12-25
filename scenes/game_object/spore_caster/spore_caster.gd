@@ -5,6 +5,8 @@ class_name SporeCaster
 @onready var visuals = $Visuals
 @onready var velocity_component = $VelocityComponent
 @onready var health_component = $HealthComponent
+const Motion = preload("res://scenes/game_object/creature_motion.gd")
+@onready var motion := Motion.new()
 
 @export var armor_thickness: float = 1.0
 @export var armorCoverage: float = 0.1
@@ -34,6 +36,7 @@ var SporeProjectileScene: PackedScene = preload("res://scenes/game_object/spore_
 
 
 func _ready():
+	motion.attach(self,Motion.Rig.SPORE)
 	$HurtboxComponent.hit.connect(on_hit)
 	velocity_component.max_speed = MOVE_SPEED
 	velocity_component.acceleration = 15.0
@@ -69,7 +72,7 @@ func _process(delta: float):
 	var player: Node2D = get_tree().get_first_node_in_group("player") as Node2D
 
 	# 更新瞄准状态
-	if Time.get_ticks_msec() < _aiming_disabled_until_msec:
+	if GameManager.combat_time_msec < _aiming_disabled_until_msec:
 		is_aiming_player = false
 	elif player:
 		var aim_dist: float = global_position.distance_to(player.global_position)
@@ -95,13 +98,12 @@ func _process(delta: float):
 
 	velocity_component.move(self)
 
-	if _is_moving:
-		var move_sign: float = sign(velocity.x)
-		if move_sign != 0:
-			visuals.scale = Vector2(move_sign, 1)
+	var focus: Vector2 = player.global_position - visuals.global_position
+	# 让菌盖蓄光与即将出手的孢子弹同步。
+	motion.step(delta,focus,1.0-_fire_timer/0.58 if is_aiming_player else 0.0)
 
 	# 射击逻辑：在射程内时开火
-	if not _is_moving:
+	if is_aiming_player and not _is_moving:
 		_fire_timer -= delta
 		if _fire_timer <= 0:
 			_fire_timer = FIRE_INTERVAL
@@ -109,20 +111,22 @@ func _process(delta: float):
 
 
 func _fire_projectile(target: Node2D):
-	var direction: Vector2 = (target.global_position - global_position).normalized()
+	motion.release()
+	var direction: Vector2 = (target.global_position - visuals.global_position).normalized()
 	var projectile: Node2D = SporeProjectileScene.instantiate()
-	projectile.setup(direction, PROJECTILE_SPEED, float(base_damage), PROJECTILE_LIFETIME)
-	projectile.global_position = global_position
+	projectile.setup(direction, PROJECTILE_SPEED, float(base_damage), PROJECTILE_LIFETIME, hard_attack_depth_mm)
 
 	var entities_layer: Node = get_tree().get_first_node_in_group("entities_layer")
 	if entities_layer:
 		entities_layer.add_child(projectile)
+		projectile.global_position = visuals.global_position
 
 
 func disable_aiming(duration_seconds: float) -> void:
+	is_aiming_player = false
 	_aiming_disabled_until_msec = max(
 		_aiming_disabled_until_msec,
-		Time.get_ticks_msec() + int(duration_seconds * 1000.0)
+		GameManager.combat_time_msec + int(duration_seconds * 1000.0)
 	)
 
 

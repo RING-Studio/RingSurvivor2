@@ -1,0 +1,737 @@
+{
+  "version": "06",
+  "date": "2026-12-25",
+  "method": "Godot 4.5.1，60 Hz 隔离空档。源工程用 tests/patrol_run.gd 组装车辆、输入和选牌。发行版从标题页经工坊和营地出击，用外部 tests/demo_flow.gd 输入键盘。双方未修改战斗时钟、伤害、生命、生成率和掉落。两种驱动的启动时序、选牌和细分转向并不完全一致。即使种子相同，路径变化也会影响掉落和后续选牌。不可据此估计玩家胜率。",
+  "raw": "../qa/（相对仓库根目录）",
+  "exe_sha256": "21c249ca986e343716ae4366c8e41264c70652cead38461c50f1037e2bb4b132",
+  "zip_sha256": "d44d320e7d1e62faff8abc4d05c5036376e06c47503393d9b346870b2f05a071",
+  "source_runs": [
+    {
+      "log": "fit-s06-0.log",
+      "arguments": "kite 1702 kit0 fieldgun advanced dodge",
+      "kit": {
+        "车辆类型": "wheeled_vehicle",
+        "主武器类型": "tank_gun",
+        "弹种": "he",
+        "装甲类型": "homogeneous_steel",
+        "配件": [
+          "mine",
+          "fuel_injector_module",
+          "nano_armor",
+          "external_missile"
+        ],
+        "配件等级": {
+          "mine": 1,
+          "fuel_injector_module": 1,
+          "nano_armor": 1,
+          "external_missile": 1
+        }
+      },
+      "ammo": [
+        "5 apfsds",
+        "10 guided"
+      ],
+      "t": 347.33,
+      "hp": 0.0,
+      "kills": 391,
+      "lv": 18,
+      "spawns": 400,
+      "shots": 205,
+      "hits": 478,
+      "vials": 232,
+      "pickups": 187,
+      "first_shot": 176,
+      "first_kill": 188,
+      "first_dmg": 3898,
+      "impacts": 5,
+      "rams": 1,
+      "ram_damage": 31,
+      "swarm": 0,
+      "returned": 0,
+      "repair": 25,
+      "result": "defeat",
+      "reversals": 0,
+      "needle_hits": 6,
+      "strikes": {
+        "count": 9,
+        "hit": 0,
+        "kills": 1
+      }
+    },
+    {
+      "log": "fit-s06-1.log",
+      "arguments": "outward 72 kit2 advanced dodge",
+      "kit": {
+        "车辆类型": "armored_car",
+        "主武器类型": "howitzer",
+        "弹种": "he",
+        "装甲类型": "homogeneous_steel",
+        "配件": [
+          "grav_trap",
+          "mine",
+          "nano_armor",
+          "med_spray"
+        ],
+        "配件等级": {
+          "grav_trap": 1,
+          "mine": 1,
+          "nano_armor": 1,
+          "med_spray": 1
+        }
+      },
+      "ammo": [
+        "5 sap",
+        "10 heat"
+      ],
+      "t": 589.18,
+      "hp": 0.0,
+      "kills": 822,
+      "lv": 26,
+      "spawns": 874,
+      "shots": 476,
+      "hits": 1166,
+      "vials": 476,
+      "pickups": 386,
+      "first_shot": 210,
+      "first_kill": 249,
+      "first_dmg": 936,
+      "impacts": 128,
+      "rams": 67,
+      "ram_damage": 1762,
+      "swarm": 175,
+      "returned": 33,
+      "repair": 25,
+      "result": "defeat",
+      "reversals": 0,
+      "needle_hits": 3,
+      "strikes": {
+        "count": 15,
+        "hit": 0,
+        "kills": 11
+      }
+    },
+    {
+      "log": "fit-s06-3.log",
+      "arguments": "charge 72 kit3 plated dodge",
+      "kit": {
+        "车辆类型": "tank",
+        "主武器类型": "breacher",
+        "弹种": "he",
+        "装甲类型": "composite",
+        "配件": [
+          "breach_equip",
+          "mobility_servos",
+          "med_spray",
+          "addon_armor"
+        ],
+        "配件等级": {
+          "breach_equip": 3,
+          "mobility_servos": 1,
+          "med_spray": 1,
+          "addon_armor": 3
+        }
+      },
+      "ammo": [],
+      "t": 284.53,
+      "hp": 0.0,
+      "kills": 289,
+      "lv": 15,
+      "spawns": 314,
+      "shots": 101,
+      "hits": 310,
+      "vials": 152,
+      "pickups": 143,
+      "first_shot": 276,
+      "first_kill": 285,
+      "first_dmg": 1800,
+      "impacts": 80,
+      "rams": 69,
+      "ram_damage": 1234,
+      "swarm": 0,
+      "returned": 0,
+      "repair": 25,
+      "result": "defeat",
+      "reversals": 0,
+      "needle_hits": 14,
+      "strikes": {
+        "count": 7,
+        "hit": 0,
+        "kills": 13
+      }
+    },
+    {
+      "log": "fit-s06-4.log",
+      "arguments": "charge 72 kit3 plated hunt dodge advanced",
+      "kit": {
+        "车辆类型": "tank",
+        "主武器类型": "breacher",
+        "弹种": "he",
+        "装甲类型": "composite",
+        "配件": [
+          "breach_equip",
+          "mobility_servos",
+          "med_spray",
+          "addon_armor"
+        ],
+        "配件等级": {
+          "breach_equip": 3,
+          "mobility_servos": 1,
+          "med_spray": 1,
+          "addon_armor": 3
+        }
+      },
+      "ammo": [
+        "5 rocket",
+        "10 rocket"
+      ],
+      "t": 586.9,
+      "hp": 0.0,
+      "kills": 796,
+      "lv": 29,
+      "spawns": 856,
+      "shots": 235,
+      "hits": 846,
+      "vials": 510,
+      "pickups": 475,
+      "first_shot": 276,
+      "first_kill": 285,
+      "first_dmg": 1800,
+      "impacts": 213,
+      "rams": 188,
+      "ram_damage": 3886,
+      "swarm": 159,
+      "returned": 25,
+      "repair": 25,
+      "result": "defeat",
+      "reversals": 0,
+      "needle_hits": 7,
+      "strikes": {
+        "count": 15,
+        "hit": 0,
+        "kills": 31
+      }
+    },
+    {
+      "log": "fit-s06-5.log",
+      "arguments": "outward 611 kit2 advanced dodge",
+      "kit": {
+        "车辆类型": "armored_car",
+        "主武器类型": "howitzer",
+        "弹种": "he",
+        "装甲类型": "homogeneous_steel",
+        "配件": [
+          "grav_trap",
+          "mine",
+          "nano_armor",
+          "med_spray"
+        ],
+        "配件等级": {
+          "grav_trap": 1,
+          "mine": 1,
+          "nano_armor": 1,
+          "med_spray": 1
+        }
+      },
+      "ammo": [
+        "5 sap",
+        "10 heat"
+      ],
+      "t": 297.78,
+      "hp": 0.0,
+      "kills": 323,
+      "lv": 17,
+      "spawns": 335,
+      "shots": 220,
+      "hits": 456,
+      "vials": 186,
+      "pickups": 170,
+      "first_shot": 208,
+      "first_kill": 247,
+      "first_dmg": 439,
+      "impacts": 16,
+      "rams": 9,
+      "ram_damage": 163,
+      "swarm": 0,
+      "returned": 0,
+      "repair": 25,
+      "result": "defeat",
+      "reversals": 0,
+      "needle_hits": 7,
+      "strikes": {
+        "count": 7,
+        "hit": 0,
+        "kills": 4
+      }
+    },
+    {
+      "log": "fit-s06-6.log",
+      "arguments": "evade 1702 kit0 fieldgun advanced dodge",
+      "kit": {
+        "车辆类型": "wheeled_vehicle",
+        "主武器类型": "tank_gun",
+        "弹种": "he",
+        "装甲类型": "homogeneous_steel",
+        "配件": [
+          "mine",
+          "fuel_injector_module",
+          "nano_armor",
+          "external_missile"
+        ],
+        "配件等级": {
+          "mine": 1,
+          "fuel_injector_module": 1,
+          "nano_armor": 1,
+          "external_missile": 1
+        }
+      },
+      "ammo": [
+        "5 apfsds",
+        "10 guided"
+      ],
+      "t": 444.8,
+      "hp": 0.0,
+      "kills": 534,
+      "lv": 20,
+      "spawns": 539,
+      "shots": 221,
+      "hits": 619,
+      "vials": 331,
+      "pickups": 245,
+      "first_shot": 175,
+      "first_kill": 187,
+      "first_dmg": 3184,
+      "impacts": 21,
+      "rams": 11,
+      "ram_damage": 301,
+      "swarm": 0,
+      "returned": 0,
+      "repair": 25,
+      "result": "defeat",
+      "reversals": 2,
+      "needle_hits": 3,
+      "strikes": {
+        "count": 11,
+        "hit": 0,
+        "kills": 3
+      }
+    },
+    {
+      "log": "fit-s06-7.log",
+      "arguments": "charge 72 kit3 plated dodge advanced",
+      "kit": {
+        "车辆类型": "tank",
+        "主武器类型": "breacher",
+        "弹种": "he",
+        "装甲类型": "composite",
+        "配件": [
+          "breach_equip",
+          "mobility_servos",
+          "med_spray",
+          "addon_armor"
+        ],
+        "配件等级": {
+          "breach_equip": 3,
+          "mobility_servos": 1,
+          "med_spray": 1,
+          "addon_armor": 3
+        }
+      },
+      "ammo": [
+        "5 rocket",
+        "10 rocket"
+      ],
+      "t": 311.47,
+      "hp": 0.0,
+      "kills": 331,
+      "lv": 16,
+      "spawns": 351,
+      "shots": 113,
+      "hits": 348,
+      "vials": 188,
+      "pickups": 163,
+      "first_shot": 276,
+      "first_kill": 285,
+      "first_dmg": 1800,
+      "impacts": 107,
+      "rams": 98,
+      "ram_damage": 1797,
+      "swarm": 0,
+      "returned": 0,
+      "repair": 25,
+      "result": "defeat",
+      "reversals": 0,
+      "needle_hits": 15,
+      "strikes": {
+        "count": 8,
+        "hit": 0,
+        "kills": 22
+      }
+    },
+    {
+      "log": "fit-s06-8.log",
+      "arguments": "kite 1702 kit0 fieldgun advanced dodge amphibious",
+      "kit": {
+        "车辆类型": "wheeled_vehicle",
+        "主武器类型": "tank_gun",
+        "弹种": "he",
+        "装甲类型": "homogeneous_steel",
+        "配件": [
+          "mine",
+          "fuel_injector_module",
+          "nano_armor",
+          "external_missile"
+        ],
+        "配件等级": {
+          "mine": 1,
+          "fuel_injector_module": 1,
+          "nano_armor": 1,
+          "external_missile": 1
+        },
+        "两栖化": true
+      },
+      "ammo": [
+        "5 apfsds",
+        "10 guided"
+      ],
+      "t": 402.02,
+      "hp": 0.0,
+      "kills": 468,
+      "lv": 21,
+      "spawns": 476,
+      "shots": 200,
+      "hits": 627,
+      "vials": 291,
+      "pickups": 255,
+      "first_shot": 176,
+      "first_kill": 188,
+      "first_dmg": 3489,
+      "impacts": 24,
+      "rams": 3,
+      "ram_damage": 116,
+      "swarm": 0,
+      "returned": 0,
+      "repair": 25,
+      "result": "defeat",
+      "reversals": 0,
+      "needle_hits": 3,
+      "strikes": {
+        "count": 10,
+        "hit": 0,
+        "kills": 5
+      }
+    },
+    {
+      "log": "fit-s06-9.log",
+      "arguments": "charge 72 kit3 plated hunt dodge",
+      "kit": {
+        "车辆类型": "tank",
+        "主武器类型": "breacher",
+        "弹种": "he",
+        "装甲类型": "composite",
+        "配件": [
+          "breach_equip",
+          "mobility_servos",
+          "med_spray",
+          "addon_armor"
+        ],
+        "配件等级": {
+          "breach_equip": 3,
+          "mobility_servos": 1,
+          "med_spray": 1,
+          "addon_armor": 3
+        }
+      },
+      "ammo": [],
+      "t": 506.97,
+      "hp": 0.0,
+      "kills": 616,
+      "lv": 25,
+      "spawns": 643,
+      "shots": 197,
+      "hits": 651,
+      "vials": 377,
+      "pickups": 359,
+      "first_shot": 276,
+      "first_kill": 285,
+      "first_dmg": 1800,
+      "impacts": 162,
+      "rams": 151,
+      "ram_damage": 2941,
+      "swarm": 0,
+      "returned": 0,
+      "repair": 25,
+      "result": "defeat",
+      "reversals": 0,
+      "needle_hits": 12,
+      "strikes": {
+        "count": 13,
+        "hit": 0,
+        "kills": 30
+      }
+    }
+  ],
+  "windows_runs": [
+    {
+      "log": "e06-win.log",
+      "arguments": "outward artillery seed=72",
+      "kit": {
+        "车辆类型": "armored_car",
+        "主武器类型": "howitzer",
+        "弹种": "he",
+        "装甲类型": "homogeneous_steel",
+        "配件": [
+          "grav_trap",
+          "mine",
+          "nano_armor",
+          "med_spray"
+        ],
+        "配件等级": {
+          "grav_trap": 1,
+          "mine": 1,
+          "nano_armor": 1,
+          "med_spray": 1
+        }
+      },
+      "ammo": [
+        "5 sap",
+        "10 heat"
+      ],
+      "result": "victory",
+      "t": 600.02,
+      "kills": 903,
+      "cards": 27,
+      "wave": 3
+    },
+    {
+      "log": "e06-roll.log",
+      "arguments": "outward artillery seed=611",
+      "kit": {
+        "车辆类型": "armored_car",
+        "主武器类型": "howitzer",
+        "弹种": "he",
+        "装甲类型": "homogeneous_steel",
+        "配件": [
+          "grav_trap",
+          "mine",
+          "nano_armor",
+          "med_spray"
+        ],
+        "配件等级": {
+          "grav_trap": 1,
+          "mine": 1,
+          "nano_armor": 1,
+          "med_spray": 1
+        }
+      },
+      "ammo": [
+        "5 sap",
+        "10 heat"
+      ],
+      "result": "defeat",
+      "t": 584.07,
+      "kills": 802,
+      "cards": 25,
+      "wave": 3
+    },
+    {
+      "log": "e06-loss.log",
+      "arguments": "park",
+      "kit": {
+        "车辆类型": "wheeled_vehicle",
+        "主武器类型": "machine_gun",
+        "弹种": "ap",
+        "装甲类型": "homogeneous_steel",
+        "配件": [
+          "mine",
+          "fuel_injector_module",
+          "nano_armor"
+        ],
+        "配件等级": {
+          "mine": 1,
+          "fuel_injector_module": 1,
+          "nano_armor": 1
+        }
+      },
+      "ammo": [
+        "5 apfsds"
+      ],
+      "result": "defeat",
+      "t": 203.68,
+      "kills": 210,
+      "cards": 7,
+      "wave": 0
+    },
+    {
+      "log": "e06-rig.log",
+      "arguments": "outward fieldgun seed=611",
+      "kit": {
+        "车辆类型": "wheeled_vehicle",
+        "主武器类型": "tank_gun",
+        "弹种": "he",
+        "装甲类型": "homogeneous_steel",
+        "配件": [
+          "mine",
+          "external_missile",
+          "nano_armor"
+        ],
+        "配件等级": {
+          "mine": 1,
+          "external_missile": 1,
+          "nano_armor": 1
+        }
+      },
+      "ammo": [
+        "5 apfsds",
+        "10 guided"
+      ],
+      "result": "defeat",
+      "t": 453.25,
+      "kills": 539,
+      "cards": 19,
+      "wave": 0
+    },
+    {
+      "log": "e06-cross.log",
+      "arguments": "outward fieldgun amphibious seed=1702",
+      "kit": {
+        "车辆类型": "wheeled_vehicle",
+        "主武器类型": "tank_gun",
+        "弹种": "he",
+        "装甲类型": "homogeneous_steel",
+        "配件": [
+          "mine",
+          "external_missile",
+          "nano_armor"
+        ],
+        "配件等级": {
+          "mine": 1,
+          "external_missile": 1,
+          "nano_armor": 1
+        },
+        "两栖化": true
+      },
+      "ammo": [
+        "5 apfsds",
+        "10 guided"
+      ],
+      "result": "defeat",
+      "t": 341.2,
+      "kills": 378,
+      "cards": 17,
+      "wave": 0,
+      "strikes": {
+        "count": 9,
+        "hit": 0,
+        "kills": 4,
+        "reversals": 0
+      }
+    },
+    {
+      "log": "e06-more.log",
+      "arguments": "outward artillery seed=1702",
+      "kit": {
+        "车辆类型": "armored_car",
+        "主武器类型": "howitzer",
+        "弹种": "he",
+        "装甲类型": "homogeneous_steel",
+        "配件": [
+          "grav_trap",
+          "mine",
+          "nano_armor",
+          "med_spray"
+        ],
+        "配件等级": {
+          "grav_trap": 1,
+          "mine": 1,
+          "nano_armor": 1,
+          "med_spray": 1
+        }
+      },
+      "ammo": [
+        "5 sap",
+        "10 heat"
+      ],
+      "result": "defeat",
+      "t": 596.32,
+      "kills": 861,
+      "cards": 27,
+      "wave": 3,
+      "strikes": {
+        "count": 15,
+        "hit": 0,
+        "kills": 14,
+        "reversals": 0
+      }
+    },
+    {
+      "log": "e06-hunt.log",
+      "arguments": "charge breach seed=72",
+      "kit": {
+        "车辆类型": "tank",
+        "主武器类型": "breacher",
+        "弹种": "he",
+        "装甲类型": "composite",
+        "配件": [
+          "breach_equip",
+          "mobility_servos",
+          "med_spray"
+        ],
+        "配件等级": {
+          "breach_equip": 1,
+          "mobility_servos": 1,
+          "med_spray": 1
+        }
+      },
+      "ammo": [
+        "5 rocket",
+        "10 rocket"
+      ],
+      "result": "defeat",
+      "t": 304.0,
+      "kills": 323,
+      "cards": 16,
+      "wave": 0,
+      "strikes": {
+        "count": 8,
+        "hit": 0,
+        "kills": 13,
+        "reversals": 0
+      }
+    }
+  ],
+  "regression": {
+    "e06-icons.log": "ICONS PASS",
+    "e06-learn.log": "LESSONS PASS",
+    "e06-view.log": "DEMO SHORT PASS",
+    "final06-amphibious.log": "AMPHIBIOUS PASS",
+    "final06-creature_motion.log": "CREATURE MOTION PASS",
+    "final06-driver_recovery.log": "DRIVER PASS",
+    "final06-field.log": "PASS 未启用试玩模式时不注入新地形或怪物",
+    "final06-guidance.log": "[guidance] PASS",
+    "final06-hazards.log": "HAZARDS PASS",
+    "final06-ordnance_fx.log": "[ordnance_fx] PASS graphics=false",
+    "final06-research.log": "RESEARCH PASS",
+    "final06-terrain06.log": "PASS 破障炮 HE 自动锁定房后目标并炸损一格",
+    "final06-tracks.log": "PASS 超速时遵守压印预算",
+    "final06-training.log": "TRAINING PASS 12",
+    "final06-turret_ammo.log": "[turret_ammo] PASS",
+    "final06-workshop.log": "WORKSHOP PASS",
+    "final06b-driving.log": "[driving] PASS",
+    "final06b-machine_gun.log": "[machine_gun] PASS close_hits=10",
+    "final06b-main_guns.log": "[main_guns] PASS drafts=320",
+    "final06b-mission_flow.log": "[mission_flow] PASS",
+    "final06b-patrol_swarm.log": "[swarm] PASS",
+    "final06b-ramming.log": "[ramming] PASS",
+    "final06b-upgrade_values.log": "[upgrade_values] PASS 185 cards, 811 previews, 52 cooldown checks",
+    "final06b-water_story.log": "[water_story] PASS",
+    "map06b.log": "HAZARDS PASS",
+    "swift06-fast06.log": "FAST PASS",
+    "water-terrain-06/verify.log": "PACK_OK 185 icons"
+  },
+  "notes": [
+    "工程车同种子 72，3 为初始 HE，7 仅换火箭增程弹，9 仅追针脊虫，4 两者同时启用。每格一次。",
+    "两栖改装对照为 0 和 8。另见 final06-amphibious.log 的直线涉水测速。",
+    "baseline06-guidance.log 是修改前的失败对照，草地急袭靶在 30、60、120 Hz 均未捕获。修改后的正式记录见 final06-guidance.log。",
+    "首轮图形脚本 e06-draw.log 在标题页打开了营地，未进入预期的设置页。脚本增加聚焦和截图后的帧等待，用相同发行程序重新检查，见 e06-view.log。"
+  ]
+}

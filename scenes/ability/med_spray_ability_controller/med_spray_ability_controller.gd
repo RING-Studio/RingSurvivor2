@@ -3,9 +3,9 @@ class_name MedSprayAbilityController
 
 const AoECircleEffect = preload("res://scenes/effects/aoe_circle_effect.gd")
 
-@export var base_cooldown_seconds: float = 20.0
-@export var duration_seconds: float = 5.0
-@export var tick_interval_seconds: float = 0.5
+@export var base_cooldown_seconds: float = 26.0
+@export var duration_seconds: float = 4.0
+@export var tick_interval_seconds: float = 1.0
 @export var base_radius_m: float = 2.0
 
 var _cooldown_timer: Timer
@@ -74,7 +74,8 @@ func _on_cooldown() -> void:
 	if player == null:
 		return
 	
-	_heal_active_until_msec = Time.get_ticks_msec() + int(duration_seconds * 1000.0)
+	var duration: float = duration_seconds + 0.5 * GameManager.current_upgrades.get("med_radius", {}).get("level", 0)
+	_heal_active_until_msec = GameManager.combat_time_msec + int(duration * 1000.0) + 40
 	
 	# Visual: AoECircleEffect green alpha=32 at player pos, duration=5s
 	var radius_px: float = _get_radius_pixels()
@@ -82,14 +83,14 @@ func _on_cooldown() -> void:
 	if layer:
 		var fx = AoECircleEffect.new()
 		fx.global_position = player.global_position
-		fx.setup(radius_px, Color(0.2, 1.0, 0.3, 32.0 / 255.0), duration_seconds)
+		fx.setup(radius_px, Color(0.2, 1.0, 0.3, 32.0 / 255.0), duration)
 		layer.add_child(fx)
 	
 	_tick_timer.wait_time = _get_tick_interval()
 	_tick_timer.start()
 
 func _on_tick() -> void:
-	if Time.get_ticks_msec() >= _heal_active_until_msec:
+	if GameManager.combat_time_msec >= _heal_active_until_msec:
 		_tick_timer.stop()
 		return
 	

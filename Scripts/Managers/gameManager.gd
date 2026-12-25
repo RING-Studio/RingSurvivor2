@@ -90,6 +90,11 @@ var pollution_energy: int:
 	set(value): materials["pollution_energy"] = value
 
 # ========== 单局会话数据（不存档，每局开始重置） ==========
+# 战斗效果共用对局时间，暂停选卡时冻结。累计秒数后再取整，避免逐帧舍入造成偏差。
+var _combat_seconds: float = 0.0
+var combat_time_msec: int:
+	get: return roundi(_combat_seconds * 1000.0)
+
 # 当局收集到的素材（类型 → 数量）
 var session_materials: Dictionary = {}
 # 当局玩家是否死亡（用于结算损失比例判定）
@@ -105,8 +110,21 @@ const QUALITY_BASE_VALUE: Dictionary = {
 	"red": 20,
 }
 
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	# 从编辑器直接运行军营或配装场景时也需要完整的初始数据。
+	init_game()
+
+func _process(delta: float) -> void:
+	_combat_seconds += delta
+
 func init_game():
 	"""初始化新游戏数据"""
+	for key in ["workshop_demo", "research_bonuses", "shell_id", "training_id"]:
+		if has_meta(key):
+			remove_meta(key)
+	set_process(false)
+	_combat_seconds = 0.0
 	# 重置游戏状态
 	day = 1
 	time_phase = 1
@@ -120,6 +138,7 @@ func init_game():
 	materials = {"pollution_energy": 100000}
 	mission_resolved = false
 	current_mission_id = ""
+	_last_settlement = {}
 	chapter = 1
 	_hud_mission_text = "待出击"
 
@@ -143,6 +162,7 @@ func init_game():
 
 	# 初始化升级数据
 	current_upgrades = {}
+	roll_points = 0
 	session_materials = {}
 	session_player_died = false
 	session_acquired_upgrades = []
@@ -333,15 +353,18 @@ func get_player_hard_attack_depth_mm():
 	var values = get_player_property("HardAttackDepthMm")
 	return values[0] + values[1] + values[2]
 
-# 装甲厚度
+func get_vehicle_profile() -> Dictionary:
+	var config: Dictionary = get_vehicle_config(current_vehicle)
+	return preload("res://scenes/component/vehicle_impact.gd").profile(
+		config.get("车辆类型") if config.get("车辆类型") else _default_vehicle_type_by_slot(current_vehicle),
+		config.get("装甲类型"), get_meta("workshop_demo", false), config.get("两栖化", false) == true)
+
 func get_player_armor_thickness():
-	var values = get_player_property("ArmorThickness")  # [vehicle, armor, equipment]
-	return values[0] + values[1] * (1.0 + values[2])  # vehicle + armor * (1 + equipment)
+	return get_vehicle_profile().armor_mm
 
 # 覆甲率
 func get_player_armor_coverage():
-	var values = get_player_property("ArmorCoverage")
-	return values[0] + values[1] + values[2]
+	return get_vehicle_profile().coverage
 
 # 击穿伤害减免
 func get_player_armor_damage_reduction_percent():
@@ -640,9 +663,14 @@ func select_mission(mission_id: String) -> bool:
 func get_remaining_time_phases() -> int:
 	return max(PHASES_PER_DAY - time_phase + 1, 0)
 
-func start_mission():
+func start_mission(level: Node = null):
 	"""进入关卡时调用，重置任务结算状态和局内升级。"""
 	mission_resolved = false
+	_combat_seconds = 0.0
+	set_process(true)
+	if level != null:
+		# 暂停菜单直接退出关卡时没有结算。
+		level.tree_exiting.connect(set_process.bind(false), CONNECT_ONE_SHOT)
 	# Roguelike 核心：每局开始时清空上一局的升级
 	current_upgrades = {}
 	roll_points = 0
@@ -703,6 +731,7 @@ func apply_mission_result(result: String, completed_obj_ids: Array[String] = [],
 	if mission_resolved:
 		return false
 	mission_resolved = true
+	set_process(false)
 	var mission: Dictionary = MissionData.get_mission(current_mission_id)
 	var time_cost: int = MissionData.get_time_cost(mission)
 	_advance_time_phase_by(time_cost)
@@ -743,15 +772,19 @@ func _build_settlement(result: String, completed_obj_ids: Array[String], victory
 	"""构建结算信息字典并实际发放带出物品。
 	- 升级返还能量：品质基准 × 等级 / max(等级上限, 等级) × 10
 	- 素材带出：session_materials 按损失比例保留
-	- 损失规则：胜利 100%，失败存活损失 10-30%，失败死亡损失 60-90%
+	- 胜利保留 100%，失败存活损失 10-30%，阵亡损失 60-90%，独立试玩阵亡保留 15-42%
 	- 胜利奖励：victory_bonus 通关奖励 + objective_rewards 次要目标奖励"""
 
 	# 1. 计算升级返还能量
 	var total_upgrade_energy: int = 0
 	var upgrade_details: Array[Dictionary] = []
+	# 试玩的出击配额免费补给，只回收局内新获得的等级。
+	var issued: Array = get_brought_in_accessories() if get_meta("workshop_demo", false) else []
 	for upgrade_id in current_upgrades.keys():
 		var upgrade_entry: Dictionary = current_upgrades[upgrade_id]
 		var level: int = int(upgrade_entry.get("level", 0))
+		if upgrade_id in issued:
+			level -= get_brought_in_accessory_level(current_vehicle, upgrade_id)
 		if level <= 0:
 			continue
 		var data: Dictionary = _find_upgrade_data(upgrade_id)
@@ -776,9 +809,12 @@ func _build_settlement(result: String, completed_obj_ids: Array[String], victory
 		keep_ratio = 1.0
 		loss_desc = "胜利：全部带出"
 	elif session_player_died:
-		var loss: float = randf_range(0.6, 0.9)
-		keep_ratio = 1.0 - loss
-		loss_desc = "失败（阵亡）：损失 %d%%" % int(loss * 100)
+		if get_meta("workshop_demo",false):
+			# 首巡中断时，泵站每坚守一分钟多回收 3%，以战斗时钟结算，暂停不计。
+			keep_ratio = (15 + 3 * clampi(floori(_combat_seconds / 60.0),0,9)) / 100.0
+		else:
+			keep_ratio = 1.0 - randf_range(0.6, 0.9)
+		loss_desc = "失败（阵亡）：损失 %d%%" % roundi((1.0 - keep_ratio) * 100)
 	else:
 		var loss: float = randf_range(0.1, 0.3)
 		keep_ratio = 1.0 - loss

@@ -33,7 +33,7 @@ var _player_health_component: Node = null
 # ========== 生命周期 ==========
 
 func _ready() -> void:
-	GameManager.start_mission()
+	GameManager.start_mission(self)
 	var player: Node2D = _get_player()
 	if player and player.has_node("HealthComponent"):
 		var hc: Node = player.get_node("HealthComponent")

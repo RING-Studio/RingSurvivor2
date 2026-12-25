@@ -1,136 +1,69 @@
-extends Node
+extends "res://scenes/ability/cannon_controller.gd"
 class_name TankGunAbilityController
 
-const MAX_RANGE_PX = 300.0
-const FIRE_RATE_MIN = 1.0
+var penetration_capacity: int = 2
+const Missile = preload("res://scenes/ability/external_missile_ability/missile.tscn")
 
-@export var shell_scene: PackedScene
-@export var fire_rate_per_minute: float = 60.0  # ap_single：约 1.0s/发（再由强化修正）
-@export var shell_speed: float = 860.0
 
-var _base_damage: float = 0.0
-var _exclusive_depth_bonus_mm: float = 0.0
-var _exclusive_penetration_bonus: int = 0
-
-func _ready():
-	$Timer.timeout.connect(_on_timeout)
-	GameEvents.ability_upgrade_added.connect(_on_upgrade_added)
-	_recalculate_all_attributes(GameManager.current_upgrades)
-	_update_timer_interval()
-
-func _on_upgrade_added(_upgrade_id: String, current_upgrades: Dictionary):
-	_recalculate_all_attributes(current_upgrades)
-	_update_timer_interval()
-
-func _recalculate_all_attributes(current_upgrades: Dictionary):
-	_base_damage = GameManager.get_player_base_damage()
-	_exclusive_depth_bonus_mm = 0.0
-	_exclusive_penetration_bonus = 0
-	
-	var lvl_depth = current_upgrades.get("tank_gun_depth", {}).get("level", 0)
-	if lvl_depth > 0:
-		_exclusive_depth_bonus_mm = 2.0 * float(lvl_depth)
-	
-	var lvl_pen = current_upgrades.get("tank_gun_penetration", {}).get("level", 0)
-	if lvl_pen > 0:
-		_exclusive_penetration_bonus = int(lvl_pen)
-
-func _update_timer_interval():
-	var base_rate = fire_rate_per_minute
-	var modifier = 0.0
+func _recalculate_all_attributes(upgrades: Dictionary) -> void:
+	_depth_bonus = int(_effect(upgrades, "tank_gun_depth"))
+	penetration_capacity = 2 + int(ammo.pierce) + int(_effect(upgrades, "tank_gun_penetration"))
 	if WeaponUpgradeHandler.instance:
-		modifier = WeaponUpgradeHandler.instance.get_fire_rate_modifier()
-	var effective_rate = max(base_rate * (1.0 + modifier), FIRE_RATE_MIN)
-	$Timer.wait_time = 60.0 / effective_rate
+		penetration_capacity = WeaponUpgradeHandler.instance.get_penetration_modifier(penetration_capacity)
 
-func _on_timeout():
-	var player = get_tree().get_first_node_in_group("player") as Node2D
-	if player == null or shell_scene == null:
+
+func _choose_target(origin: Vector2, candidates: Array[Node2D]) -> Node2D:
+	# 兼顾穿甲、贯穿与自保。远处的一只重甲不能一直吸走炮口。
+	var best: Node2D
+	var score := INF
+	for enemy in candidates:
+		var line := origin.direction_to(enemy.global_position)
+		var cost := origin.distance_to(enemy.global_position) + 152.0 * _turn_cost(line)
+		if ammo.id == "guided" and ExternalMissile.swift(enemy):
+			cost -= _range_px + 180.0
+		if "armor_thickness" in enemy and enemy.armor_thickness > 20:
+			cost -= 115.0
+		var through := 0
+		for other in candidates:
+			if other == enemy:
+				continue
+			var offset := other.global_position - origin
+			if offset.dot(line) > 0 and absf(offset.cross(line)) < 12.0:
+				through += 1
+				if through >= penetration_capacity:
+					break
+		if ammo.id in ["ap","apfsds"]:
+			cost -= 57.0 * through
+		if line.dot(_player.velocity) > 30.0:
+			cost -= 45.0
+		if cost < score:
+			score = cost
+			best = enemy
+	return best
+
+
+func _launch(origin: Vector2, direction: Vector2, _distance: float, velocity: float, damage: float) -> void:
+	if ammo.id == "guided":
+		var missile = Missile.instantiate()
+		var layer := get_tree().get_first_node_in_group("foreground_layer") as Node2D
+		missile.position = layer.to_local(_mount.muzzle() if _mount else origin)
+		missile.speed_pixels_per_second = velocity
+		missile.ammo = ammo
+		missile.depth_bonus = _depth_bonus
+		layer.add_child(missile)
+		missile.setup(_locked, damage, ammo.radius * GlobalFomulaManager.METERS_TO_PIXELS)
+		missile.global_rotation = direction.angle()
+		if _feedback:
+			missile.detonated.connect(_feedback.blast)
 		return
-	
-	var enemies = get_tree().get_nodes_in_group("enemy").filter(func(enemy: Node2D):
-		return enemy.global_position.distance_squared_to(player.global_position) < pow(MAX_RANGE_PX, 2)
-	)
-	# 无敌人时：仅当拥有扫射/风车/乱射（射击方向变更）时仍射击
-	if enemies.size() == 0:
-		var current_upgrades = GameManager.current_upgrades
-		var has_fire_direction_change = (
-			current_upgrades.get("sweep_fire", {}).get("level", 0) > 0 or
-			current_upgrades.get("windmill", {}).get("level", 0) > 0 or
-			current_upgrades.get("chaos_fire", {}).get("level", 0) > 0
-		)
-		if not has_fire_direction_change:
-			return
-	
-	var player_pos = player.global_position
-	
-	# 通知 WeaponUpgradeHandler 武器发射（散弹等）
-	var extra_shot_count = 0
+	var shell := shell_scene.instantiate() as TankGunShell
+	shell.position = origin
+	shell.ammo = ammo
+	shell.speed_pixels_per_second = velocity
 	if WeaponUpgradeHandler.instance:
-		extra_shot_count = WeaponUpgradeHandler.instance.on_weapon_fire()
-	
-	var base_dir = _resolve_fire_direction(player_pos, enemies)
-	_fire_shells(player_pos, base_dir)
-	
-	for i in range(extra_shot_count):
-		var random_dir = Vector2.RIGHT.rotated(randf_range(0, TAU))
-		_fire_shells(player_pos, random_dir)
-
-func _resolve_fire_direction(player_position: Vector2, enemies: Array) -> Vector2:
-	var base_direction: Vector2
-	if enemies.size() == 0:
-		base_direction = Vector2.RIGHT.rotated(randf_range(0, TAU))
-	else:
-		var nearest_enemy: Node2D = null
-		var nearest_distance_squared: float = INF
-		for enemy in enemies:
-			var delta = enemy.global_position - player_position
-			var dsq = delta.length_squared()
-			if dsq < nearest_distance_squared:
-				nearest_distance_squared = dsq
-				nearest_enemy = enemy
-		if nearest_enemy != null:
-			var d = nearest_enemy.global_position - player_position
-			base_direction = d.normalized() if d.length_squared() >= 0.0001 else Vector2.RIGHT
-		else:
-			base_direction = Vector2.RIGHT
-	
-	if WeaponUpgradeHandler.instance:
-		return WeaponUpgradeHandler.instance.get_fire_direction_modifier(base_direction, player_position)
-	return base_direction
-
-func _fire_shells(origin: Vector2, base_direction: Vector2):
-	# 弹道数（扩散/风车等会改动）
-	var shot_count = 1
-	if WeaponUpgradeHandler.instance:
-		shot_count = max(WeaponUpgradeHandler.instance.get_spread_modifier(shot_count), 1)
-	
-	var damage_ratio: float = 1.0
-	if WeaponUpgradeHandler.instance and shot_count > 1:
-		damage_ratio = WeaponUpgradeHandler.instance.get_spread_damage_ratio()
-	
-	var speed_multiplier = 1.0
-	var lifetime_multiplier = 1.0
-	if WeaponUpgradeHandler.instance:
-		speed_multiplier = WeaponUpgradeHandler.instance.get_bullet_speed_modifier()
-		lifetime_multiplier = WeaponUpgradeHandler.instance.get_bullet_lifetime_modifier()
-	
-	# 穿透：通用强化 penetration + 专属加成
-	var pen_capacity = 0
-	if WeaponUpgradeHandler.instance:
-		pen_capacity = WeaponUpgradeHandler.instance.get_penetration_modifier(pen_capacity)
-	pen_capacity += _exclusive_penetration_bonus
-	
-	var spread_angle_deg = 4.0
-	if WeaponUpgradeHandler.instance:
-		spread_angle_deg *= WeaponUpgradeHandler.instance.get_spread_angle_modifier()
-	for i in range(shot_count):
-		var angle_offset = (float(i) - float(shot_count - 1) / 2.0) * deg_to_rad(spread_angle_deg)
-		var dir = base_direction.rotated(angle_offset)
-		var shell = shell_scene.instantiate() as TankGunShell
-		shell.lifetime_seconds *= lifetime_multiplier
-		shell.global_position = origin
-		shell.speed_pixels_per_second = shell_speed * speed_multiplier
-		get_tree().get_first_node_in_group("foreground_layer").add_child(shell)
-		shell.setup(dir, _base_damage, pen_capacity, damage_ratio, _exclusive_depth_bonus_mm)
-
+		shell.lifetime_seconds *= WeaponUpgradeHandler.instance.get_bullet_lifetime_modifier()
+	if _feedback:
+		shell.struck.connect(_feedback.impact)
+		shell.detonated.connect(_feedback.blast)
+	shell.setup(direction, damage, penetration_capacity, _depth_bonus)
+	get_tree().get_first_node_in_group("foreground_layer").add_child(shell)

@@ -6,7 +6,7 @@ var pause_menu_scene = preload("res://scenes/ui/pause_menu.tscn")
 
 
 func _ready():
-	GameManager.start_mission()
+	GameManager.start_mission(self)
 	$%Player.health_component.died.connect(on_player_died)
 	Transitions.transition(Transitions.transition_type.Diamond, true)
 	setup_region_detection()

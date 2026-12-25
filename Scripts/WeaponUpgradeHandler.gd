@@ -24,7 +24,7 @@ var windmill_angle: float = 0.0
 var weakpoint_strike_counter: int = 0  # 弱点打击连续命中计数
 var weakpoint_strike_target: Node2D = null
 var kill_chain_active_until_msec: int = 0  # 击杀链激活截止时间
-var _bleed_stacks: Dictionary = {}  # enemy_id -> {stacks: int, timer: Timer}
+var _bleed_stacks: Dictionary = {}  # enemy_id -> {stacks, target, tick_accumulator}
 
 # 临时射速加成（由配件触发）
 var _temp_fire_rate_bonus: float = 0.0
@@ -35,6 +35,7 @@ var _suppressive_net_hit_times: Array = []
 var _suppressive_net_active_until_msec: int = 0
 var _thermal_bolt_stacks: int = 0
 var _fallback_firing_bonus: float = 0.0
+var _scrap_ready_at: int = 0
 
 # 计时器
 var chain_fire_timer: Timer
@@ -141,7 +142,7 @@ func get_fire_rate_modifier() -> float:
 	
 	# 压制网：同时命中3+敌人时射速加成（3秒持续）
 	var suppressive_level = current_upgrades.get("suppressive_net", {}).get("level", 0)
-	if suppressive_level > 0 and Time.get_ticks_msec() < _suppressive_net_active_until_msec:
+	if suppressive_level > 0 and GameManager.combat_time_msec < _suppressive_net_active_until_msec:
 		modifier += UpgradeEffectManager.get_effect("suppressive_net", suppressive_level)
 	
 	# 热切换枪机：连续暴击层数射速加成
@@ -151,7 +152,7 @@ func get_fire_rate_modifier() -> float:
 	
 	# 临时射速加成（配件触发）
 	if _temp_fire_rate_bonus > 0.0:
-		if Time.get_ticks_msec() >= _temp_fire_rate_bonus_until_msec:
+		if GameManager.combat_time_msec >= _temp_fire_rate_bonus_until_msec:
 			_temp_fire_rate_bonus = 0.0
 		else:
 			modifier += _temp_fire_rate_bonus
@@ -217,7 +218,7 @@ func get_damage_modifier(base_damage: float, target: Node2D = null) -> float:
 	
 	# 击杀链：连续 5 秒有击杀时全伤害 +6%*lv
 	var kill_chain_level = current_upgrades.get("kill_chain", {}).get("level", 0)
-	if kill_chain_level > 0 and Time.get_ticks_msec() < kill_chain_active_until_msec:
+	if kill_chain_level > 0 and GameManager.combat_time_msec < kill_chain_active_until_msec:
 		damage *= (1.0 + 0.06 * kill_chain_level)
 	
 	# 长倍径炮管：伤害 -5%*lv
@@ -308,14 +309,9 @@ func get_spread_damage_ratio() -> float:
 # ========== 暴击相关接口 ==========
 
 func get_crit_rate_modifier(base_crit_rate: float, target: Node2D = null) -> float:
-	"""获取暴击率修正"""
+	"""四种主武器传入的基础值都已包含玩家全局暴击率（含 crit_rate 强化）。"""
 	var modifier = base_crit_rate
 	var current_upgrades = GameManager.current_upgrades
-	
-	# 暴击强化
-	var crit_level = current_upgrades.get("crit_rate", {}).get("level", 0)
-	if crit_level > 0:
-		modifier += 0.03 * crit_level  # 每级 +3%
 	
 	# 专注（对同一目标）
 	var focus_level = current_upgrades.get("focus", {}).get("level", 0)
@@ -355,10 +351,10 @@ func get_crit_damage_modifier(base_crit_damage: float, crit_rate_bonus: float = 
 	if breath_level > 0:
 		modifier += breath_hold_timer * 0.10 * breath_level
 	
-	# 暴击转换
+	# 调用方传入命中目标带来的额外暴击率，转换时也要计入玩家已有的全局加成。
 	var conversion_level = current_upgrades.get("crit_conversion", {}).get("level", 0)
 	if conversion_level > 0:
-		modifier += crit_rate_bonus  # 暴击率加成转换为暴击伤害加成
+		modifier += GameManager.get_global_crit_rate() + crit_rate_bonus
 	
 	# 半穿甲弹：暴击伤害 +30%*lv
 	var sap_level = current_upgrades.get("sap_round", {}).get("level", 0)
@@ -420,7 +416,7 @@ func get_spread_modifier(base_spread: int) -> int:
 func on_weapon_fire() -> int:
 	"""武器发射时调用，返回额外射击次数（散弹）"""
 	var current_upgrades = GameManager.current_upgrades
-	last_shot_time = Time.get_ticks_msec() / 1000.0
+	last_shot_time = GameManager.combat_time_msec / 1000.0
 	breath_hold_timer = 0.0  # 屏息重置
 	
 	var extra_shot_count = 0
@@ -491,11 +487,15 @@ func on_weapon_hit(target: Node2D):
 		var slow_duration: float = 0.4 * float(shock_level)
 		if target.has_method("apply_slow"):
 			target.apply_slow(0.5, slow_duration)  # 50% 减速
+		else:
+			var motion := target.get_node_or_null("VelocityComponent")
+			if motion and motion.has_method("apply_slow"):
+				motion.apply_slow(0.5, slow_duration)
 	
 	# 压制网：记录命中时间戳
 	var suppressive_level = current_upgrades.get("suppressive_net", {}).get("level", 0)
 	if suppressive_level > 0:
-		var now: int = Time.get_ticks_msec()
+		var now: int = GameManager.combat_time_msec
 		_suppressive_net_hit_times.append(now)
 		while _suppressive_net_hit_times.size() > 0 and _suppressive_net_hit_times[0] < now - 500:
 			_suppressive_net_hit_times.pop_front()
@@ -551,11 +551,11 @@ func on_enemy_killed(_target: Node2D):
 	# 击杀链：击杀后 5 秒内全伤害加成，再次击杀刷新
 	var kill_chain_level = current_upgrades.get("kill_chain", {}).get("level", 0)
 	if kill_chain_level > 0:
-		kill_chain_active_until_msec = Time.get_ticks_msec() + 5000
+		kill_chain_active_until_msec = GameManager.combat_time_msec + 5000
 	
 	# 废料回收器：击杀概率回复耐久
 	var scrap_level = current_upgrades.get("scrap_collector", {}).get("level", 0)
-	if scrap_level > 0:
+	if scrap_level > 0 and GameManager.combat_time_msec >= _scrap_ready_at:
 		var chance = 0.10 + 0.03 * float(scrap_level)
 		var bonus_level = current_upgrades.get("scrap_drop_rate", {}).get("level", 0)
 		if bonus_level > 0:
@@ -569,7 +569,8 @@ func on_enemy_killed(_target: Node2D):
 			var player = get_tree().get_first_node_in_group("player")
 			if player:
 				var hc = player.get_node_or_null("HealthComponent")
-				if hc:
+				if hc and hc.current_health > 0 and hc.current_health < hc.max_health:
+					_scrap_ready_at = GameManager.combat_time_msec + 5000
 					hc.heal(heal_amount)
 
 func _process(delta):
@@ -579,12 +580,20 @@ func _process(delta):
 	# 屏息计时
 	var breath_level = current_upgrades.get("breath_hold", {}).get("level", 0)
 	if breath_level > 0:
-		var current_time = Time.get_ticks_msec() / 1000.0
+		var current_time = GameManager.combat_time_msec / 1000.0
 		if current_time - last_shot_time > 0.01:
 			breath_hold_timer += delta
 		else:
 			breath_hold_timer = 0.0
 	
+	# 流血 DoT tick
+	if _bleed_stacks.size() > 0:
+		_process_bleed_ticks(delta)
+
+
+func _physics_process(delta: float) -> void:
+	# 和炮塔按同一时钟推进。否则低帧率时多步合并的转角会被限速器截掉。
+	var current_upgrades = GameManager.current_upgrades
 	# 扫射：每 0.16 秒检测最近敌人，计算旋转方向和角速度
 	var sweep_level = current_upgrades.get("sweep_fire", {}).get("level", 0)
 	if sweep_level > 0:
@@ -596,10 +605,6 @@ func _process(delta):
 		sweep_fire_angle += deg_to_rad(sweep_fire_angular_velocity) * delta
 		# 保持角度在 [0, TAU) 范围内
 		sweep_fire_angle = wrapf(sweep_fire_angle, 0.0, TAU)
-	
-	# 流血 DoT tick
-	if _bleed_stacks.size() > 0:
-		_process_bleed_ticks(delta)
 	
 	# 风车角度旋转
 	var windmill_level = current_upgrades.get("windmill", {}).get("level", 0)
@@ -763,7 +768,7 @@ func apply_temporary_fire_rate_bonus(bonus: float, duration_seconds: float) -> v
 	_temp_fire_rate_bonus = max(_temp_fire_rate_bonus, bonus)
 	_temp_fire_rate_bonus_until_msec = max(
 		_temp_fire_rate_bonus_until_msec,
-		Time.get_ticks_msec() + int(duration_seconds * 1000.0)
+		GameManager.combat_time_msec + int(duration_seconds * 1000.0)
 	)
 
 # ========== 破片/流血 DoT 系统 ==========
@@ -798,8 +803,8 @@ func _process_bleed_ticks(delta: float):
 	var to_remove: Array = []
 	for target_id in _bleed_stacks:
 		var data = _bleed_stacks[target_id]
-		var target = data.get("target") as Node2D
-		if not is_instance_valid(target):
+		var target: Variant = data.get("target")
+		if not is_instance_valid(target) or target.is_queued_for_deletion():
 			to_remove.append(target_id)
 			continue
 		

@@ -15,9 +15,19 @@ extends Node2D
 @export var npc_char_right: Texture2D
 ## 军需官对话资源
 @export var qm_dialogue_resource: DialogueResource
+## 独立剧情不消耗 NPC 日常对话进度
+@export var water_story_resource: DialogueResource
+
+@onready var _camp_story: CanvasLayer = $CampStory
+@onready var _story_button: Button = $CampStory/StoryButton
+@onready var _replay_button: MenuButton = $CampStory/ReplayButton
+
+const WATER_STORY_TITLES: Array[String] = ["before_patrol", "after_patrol", "after_salvage"]
+const WATER_STORY_NAMES: Array[String] = ["别让桶响", "送到哪儿", "干着跑"]
 
 const MissionMapScene: PackedScene = preload("res://scenes/ui/mission_map.tscn")
 var _mission_map: MissionMap = null
+var _hud: ProgressionHUD
 
 # NPC 对话序列定义（14.2）— 按顺序播放，每次对话推进索引
 # 格式: { "npc_id": [Array of dialogue title strings] }
@@ -29,15 +39,41 @@ const NPC_DIALOGUE_SEQUENCES: Dictionary = {
 
 func _ready() -> void:
 	Transitions.transition( Transitions.transition_type.Diamond , true)
-	var hud: ProgressionHUD = ProgressionHUD.new()
-	add_child(hud)
-	
+	_hud = ProgressionHUD.new()
+	add_child(_hud)
+	var latest: int = _water_story_index()
+	_story_button.text = "十分钟的水 · " + WATER_STORY_NAMES[latest]
+	_story_button.pressed.connect(play_water_story)
+	_replay_button.visible = latest > 0
+	var menu: PopupMenu = _replay_button.get_popup()
+	menu.add_theme_font_size_override("font_size", 24)
+	for index in range(latest):
+		menu.add_item(WATER_STORY_NAMES[index], index)
+	menu.id_pressed.connect(play_water_story)
+
+func _water_story_index() -> int:
+	if GameManager.get_mission_clear_count("recon_patrol") == 0:
+		return 0
+	if GameManager.get_mission_clear_count("salvage_run") == 0:
+		return 1
+	return 2
+
+func get_water_story_title() -> String:
+	return WATER_STORY_TITLES[_water_story_index()]
+
+func play_water_story(index: int = -1) -> void:
+	var latest: int = _water_story_index()
+	if index < -1 or index > latest or not _camp_story.visible:
+		return
+	var title: String = get_water_story_title() if index == -1 else WATER_STORY_TITLES[index]
+	_show_camp_dialogue(water_story_resource, title, {
+		"mode": "fullscreen",
+		"bg_color": Color(0.04, 0.06, 0.08, 0.48),
+	})
+
 func depart():
 	if not can_depart():
 		return
-	# 初始化新游戏数据（如果还没有存档）
-	if not GlobalSaveData.HasSave("autosave"):
-		GameManager.init_game()
 	_open_mission_map()
 
 func can_depart() -> bool:
@@ -63,7 +99,11 @@ func _on_mission_canceled() -> void:
 
 func _set_player_control(enabled: bool) -> void:
 	"""启用或禁用玩家移动与交互"""
+	_camp_story.visible = enabled
+	_hud.visible = enabled
 	if player:
+		if not enabled:
+			player.interaction_hint.visible = false
 		player.set_process_input(enabled)
 		player.set_physics_process(enabled)
 		player.set_process(enabled)
@@ -100,9 +140,6 @@ func npc_quartermaster():
 	_start_npc_dialogue("npc_quartermaster", qm_dialogue_resource)
 
 func _start_npc_dialogue(npc_id: String, resource: DialogueResource) -> void:
-	if not resource:
-		push_warning("[MilitaryCamp] 对话资源为空: %s" % npc_id)
-		return
 	var sequence: Array = NPC_DIALOGUE_SEQUENCES.get(npc_id, ["start"])
 	var title: String = GameManager.get_npc_dialogue_title(npc_id, sequence)
 
@@ -118,11 +155,21 @@ func _start_npc_dialogue(npc_id: String, resource: DialogueResource) -> void:
 		config["char_left"] = npc_char_left
 	if npc_char_right:
 		config["char_right"] = npc_char_right
+	_show_camp_dialogue(resource, title, config)
+
+func _show_camp_dialogue(resource: DialogueResource, title: String, config: Dictionary) -> void:
+	if not resource or not resource.titles.has(title):
+		push_warning("[MilitaryCamp] 找不到对话段落 %s" % title)
+		return
+	if DialogueRunner.is_active() or get_tree().paused or Transitions.next_scene != &"":
+		return
+	if _mission_map != null and _mission_map.visible:
+		return
 	_set_player_control(false)
-	DialogueRunner.dialogue_ended.connect(_on_npc_dialogue_ended, CONNECT_ONE_SHOT)
+	DialogueRunner.dialogue_ended.connect(_on_camp_dialogue_ended, CONNECT_ONE_SHOT)
 	DialogueRunner.start(resource, title, config)
 
-func _on_npc_dialogue_ended(_resource: DialogueResource) -> void:
+func _on_camp_dialogue_ended(_resource: DialogueResource) -> void:
 	_set_player_control(true)
 
 func car_editor():
@@ -165,7 +212,7 @@ func _process(delta: float) -> void:
 	if _mission_map != null and _mission_map.visible:
 		player.interaction_hint.visible = false
 		return
-	if can_interact() != null:
-		player.interaction_hint.visible = true
-	else:
-		player.interaction_hint.visible = false
+	var building: Building = can_interact()
+	player.interaction_hint.visible = building != null
+	if building != null:
+		player.interaction_hint.text = "F 出击" if building.name == "Depart" else "F 交互"

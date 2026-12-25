@@ -5,7 +5,6 @@
 [ext_resource type="AudioStream" uid="uid://bxfchkjnlc7av" path="res://Assets/audio/jingles_victory.ogg" id="2_dmg40"]
 [ext_resource type="AudioStream" uid="uid://j67adia0x2ml" path="res://Assets/audio/jingles_defeat.ogg" id="3_jqah1"]
 [ext_resource type="Shader" uid="uid://ck37gsdwfvg4d" path="res://Shader/SimpleBlur.gdshader" id="4_e4cmn"]
-[ext_resource type="Texture2D" uid="uid://co53hmtb1xmjb" path="res://Assets/UIAssets/gameUIset_16_01_blue_append_v104/log_bg.png" id="5_dlhjq"]
 
 [sub_resource type="Animation" id="Animation_momv2"]
 length = 0.001
@@ -66,19 +65,41 @@ _data = {
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_dlhjq"]
 shader = ExtResource("4_e4cmn")
 shader_parameter/blur_amount = 0.553
-shader_parameter/mix_amount = 0.268
-shader_parameter/color_over = Color(0.551013, 0.33269, 0.469083, 1)
+shader_parameter/mix_amount = 0.72
+shader_parameter/color_over = Color(0.08, 0.065, 0.09, 1)
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_eok5x"]
-texture = ExtResource("5_dlhjq")
+[sub_resource type="StyleBoxFlat" id="Style_result"]
+bg_color = Color(0.13, 0.115, 0.145, 0.98)
+border_width_top = 5
+border_color = Color(1, 0.78, 0.45, 1)
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.32)
+shadow_size = 12
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h1n6l"]
-bg_color = Color(0.812712, 0.499252, 0.51417, 1)
+[sub_resource type="StyleBoxFlat" id="Style_primary"]
+bg_color = Color(0.73, 0.51, 0.24, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w8f1j"]
-bg_color = Color(0.812712, 0.499252, 0.51417, 1)
+[sub_resource type="StyleBoxFlat" id="Style_quit"]
+bg_color = Color(0.235, 0.21, 0.245, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_hover"]
+bg_color = Color(0.29, 0.49, 0.45, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
 
 [node name="EndScreen" type="CanvasLayer"]
+layer = 20
 process_mode = 3
 script = ExtResource("1_xf2cy")
 continue_scene = &"res://scenes/Levels/MilitaryCamp/MilitaryCamp.tscn"
@@ -119,27 +140,27 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_styles/panel = SubResource("StyleBoxTexture_eok5x")
+theme_override_styles/panel = SubResource("Style_result")
 
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer/PanelContainer"]
 custom_minimum_size = Vector2(253.275, 0)
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 32
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer"]
-custom_minimum_size = Vector2(800, 600)
+custom_minimum_size = Vector2(960, 0)
 layout_mode = 2
-theme_override_constants/separation = 32
+theme_override_constants/separation = 22
 
 [node name="TitleLabel" type="Label" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
-theme_override_colors/font_color = Color(0.479422, 0.678308, 0.743958, 1)
-theme_override_font_sizes/font_size = 77
+theme_override_colors/font_color = Color(1, 0.82, 0.5, 1)
+theme_override_font_sizes/font_size = 53
 text = "Victory"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -148,20 +169,20 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
-theme_override_colors/font_color = Color(0.597998, 0.360593, 0.707033, 1)
-theme_override_font_sizes/font_size = 41
+theme_override_colors/font_color = Color(1, 0.93, 0.83, 1)
+theme_override_font_sizes/font_size = 29
 text = "You won!"
 horizontal_alignment = 1
 
 [node name="SettlementContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 8
 
 [node name="SettlementTitle" type="Label" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/SettlementContainer"]
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
-theme_override_colors/font_color = Color(0.8, 0.7, 0.3, 1)
+theme_override_colors/font_color = Color(0.96, 0.79, 0.54, 1)
 theme_override_font_sizes/font_size = 24
 text = "— 带出物品 —"
 horizontal_alignment = 1
@@ -169,41 +190,49 @@ horizontal_alignment = 1
 [node name="LossLabel" type="Label" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/SettlementContainer"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.6, 0.4, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.91, 0.83, 0.73, 1)
+theme_override_font_sizes/font_size = 22
 text = ""
 horizontal_alignment = 1
 
 [node name="EnergyLabel" type="Label" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/SettlementContainer"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.8, 1.0, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.48, 0.87, 0.88, 1)
+theme_override_font_sizes/font_size = 22
 text = ""
 horizontal_alignment = 1
 
 [node name="MaterialsLabel" type="Label" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/SettlementContainer"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.9, 0.5, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.84, 0.85, 0.78, 1)
+theme_override_font_sizes/font_size = 22
 text = ""
 horizontal_alignment = 1
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer"]
+[node name="Actions" type="HBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 40
 
-[node name="ContinueButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" instance=ExtResource("2_cswyq")]
+[node name="ContinueButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/Actions" instance=ExtResource("2_cswyq")]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 31
-theme_override_styles/normal = SubResource("StyleBoxFlat_h1n6l")
-text = "Continue"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 64)
+theme_override_font_sizes/font_size = 26
+theme_override_styles/pressed = SubResource("Style_hover")
+theme_override_styles/hover = SubResource("Style_hover")
+theme_override_styles/normal = SubResource("Style_primary")
+text = "返回军营"
 
-[node name="QuitButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" instance=ExtResource("2_cswyq")]
+[node name="QuitButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/Actions" instance=ExtResource("2_cswyq")]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 31
-theme_override_styles/normal = SubResource("StyleBoxFlat_w8f1j")
-text = "Quit to Menu"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 64)
+theme_override_font_sizes/font_size = 26
+theme_override_styles/pressed = SubResource("Style_hover")
+theme_override_styles/hover = SubResource("Style_hover")
+theme_override_styles/normal = SubResource("Style_quit")
+text = "回到标题"

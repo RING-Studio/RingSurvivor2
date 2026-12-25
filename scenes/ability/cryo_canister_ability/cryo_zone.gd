@@ -64,7 +64,10 @@ func _on_tick():
 			continue
 		if enemy.has_method("apply_slow"):
 			enemy.apply_slow(slow_percent, slow_duration)
-		# else: just note it (no action)
+		else:
+			var motion: Node = enemy.get_node_or_null("VelocityComponent")
+			if motion and motion.has_method("apply_slow"):
+				motion.apply_slow(slow_percent, slow_duration)
 
 
 func _on_expire():

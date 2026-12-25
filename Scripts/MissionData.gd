@@ -57,7 +57,7 @@ const MISSIONS: Array[Dictionary] = [
 	{
 		"id": "recon_patrol",
 		"name": "野外侦察",
-		"description": "在广阔的沙漠巡逻区域存活 10 分钟，熟悉各类敌人。",
+		"description": "水源镇试开旧泵。在外围巡逻 10 分钟，等军需官抄完水表。沿旧公路加速，绕过虫群，靠近能量即可回收。",
 		"destination_id": "patrol_zone",
 		"difficulty": 1,
 		"time_cost": 1,
